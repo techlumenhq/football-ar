@@ -1,6 +1,7 @@
 # Generates static content pages (About, Contact, Privacy, Terms, articles) from one template.
 import json,os
 REPO='https://github.com/techlumenhq/football-ar'
+BASE='https://techlumenhq.github.io/football-ar'
 NAV=[('index.html','المباريات'),('articles.html','مقالات'),('about.html','من نحن'),('contact.html','اتصل بنا'),('privacy.html','سياسة الخصوصية'),('terms.html','شروط الاستخدام')]
 CSS="""<style>:root{--bg:#0e1511;--card:#17211a;--line:#26352b;--g:#2ecc71;--t:#eef5f0;--m:#93a79a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.9}
 nav{display:flex;flex-wrap:wrap;gap:6px 16px;padding:12px 16px;max-width:760px;margin:auto;border-bottom:1px solid var(--line)}nav a{color:var(--m);text-decoration:none;font-size:14px}nav a.on,nav a:hover{color:var(--g)}
@@ -9,7 +10,7 @@ main{max-width:760px;margin:auto;padding:16px}h1{font-size:26px}h2{color:var(--g
 footer{max-width:760px;margin:auto;padding:16px;color:var(--m);font-size:12px;border-top:1px solid var(--line)}</style>"""
 def page(fn,title,body,desc=''):
     nav=''.join(f'<a href="{h}" class="{"on" if h==fn else ""}">{t}</a>' for h,t in NAV)
-    open(fn,'w',encoding='utf-8').write(f'''<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} | لايف كورة (Livekoora)</title><meta name="description" content="{desc or title}">{CSS}</head><body><nav>{nav}</nav><main>{body}</main><footer>جدول مباريات ونتائج بتوقيت المغرب. أماكن المشاهدة هي القنوات الرسمية فقط. Football data provided by the Football-Data.org API.</footer></body></html>''')
+    open(fn,'w',encoding='utf-8').write(f'''<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} | لايف كورة (Livekoora)</title><meta name="description" content="{desc or title}"><link rel="canonical" href="{BASE}/{fn}"><meta property="og:type" content="website"><meta property="og:locale" content="ar_MA"><meta property="og:site_name" content="لايف كورة"><meta property="og:title" content="{title} | لايف كورة"><meta property="og:description" content="{desc or title}"><meta property="og:url" content="{BASE}/{fn}">{CSS}</head><body><nav>{nav}</nav><main>{body}</main><footer>جدول مباريات ونتائج بتوقيت المغرب. أماكن المشاهدة هي القنوات الرسمية فقط. Football data provided by the Football-Data.org API.</footer></body></html>''')
 ARTS=[
 ('legal-watch-morocco','أين تشاهد كرة القدم قانونيا في المغرب؟','دليل القنوات الرسمية للدوري المغربي والدوريات الأوروبية وكأس العالم.',
 '''<p>مشاهدة المباريات عبر مواقع البث المقرصن مشكلة قانونية، وغالبا ما تأتي مع إعلانات مزعجة وبرامج خبيثة وجودة متقطعة. الخبر الجيد أن أغلب المباريات الكبرى لها ناقل رسمي واضح، وبعضها مجاني.</p>
