@@ -30,6 +30,16 @@ for(const [id] of Object.entries(LG)){
 const L=await get(`${B}/livescore.php?s=Soccer`);
 if(L)for(const x of L.livescore||[]){const e=E[x.idEvent];if(!e)continue;
   e.status=x.strStatus||e.status;e.homeScore=x.intHomeScore??e.homeScore;e.awayScore=x.intAwayScore??e.awayScore;e.minute=x.strProgress||'';e.liveAt=new Date().toISOString()}
+// fallback for started matches the live feed did not refresh: single-event lookup (max 6 per run)
+let lk=0;
+for(const e of Object.values(E)){
+  if(lk>=6)break;
+  const el=now-Date.parse(e.date);
+  if(el<0||el>5*3600e3||ST(e.status)==='post'||(e.liveAt&&now-Date.parse(e.liveAt)<4*60e3))continue;
+  const j=await get(`${B}/lookupevent.php?id=${e.id.slice(1)}`);lk++;await sleep(2300);
+  const x=j&&j.events&&j.events[0];if(!x)continue;
+  e.status=x.strStatus||e.status;e.homeScore=x.intHomeScore??e.homeScore;e.awayScore=x.intAwayScore??e.awayScore;
+}
 for(const [k,e] of Object.entries(E)){if(now-Date.parse(e.date)>4*864e5)delete E[k]}
 fs.writeFileSync('arab.json',JSON.stringify({updated:new Date().toISOString(),events:E}));
 const D=JSON.parse(fs.readFileSync('data.json','utf8'));
@@ -44,4 +54,4 @@ for(const e of Object.values(E)){
     minute:live&&e.minute?e.minute:undefined,ht:live&&/^HT$/i.test(e.status)?1:undefined,src:'tsdb'});
 }
 fs.writeFileSync('data.json',JSON.stringify(D));
-console.log('arab ok',ok,'fail',fail,'events',Object.keys(E).length,'live',!!L);
+console.log('lookups',lk,'arab ok',ok,'fail',fail,'events',Object.keys(E).length,'live',!!L);
