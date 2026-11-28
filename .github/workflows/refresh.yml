@@ -26,6 +26,9 @@ jobs:
         env:
           FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
         run: node fetch_standings.mjs
+      - name: Arab leagues (TheSportsDB free)
+        continue-on-error: true
+        run: node fetch_arab.mjs
       - name: Install tzdata
         run: pip install tzdata
       - name: Add Morocco time and Arabic names
@@ -40,5 +43,5 @@ jobs:
         run: |
           git config user.name "refresh-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add -A details data.json standings.json index.html match league team standings teams news sitemap.xml robots.txt
+          git add -A details data.json arab.json standings.json index.html match league team standings teams news sitemap.xml robots.txt
           git diff --cached --quiet || (git commit -m "Update data" && git pull --rebase -X theirs && git push)
