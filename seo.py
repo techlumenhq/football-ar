@@ -7,7 +7,7 @@ except Exception:pass
 import json,os,re,html
 from datetime import datetime,timezone
 from zoneinfo import ZoneInfo
-BASE='https://techlumenhq.github.io/football-ar'
+BASE='https://livekooraofficial.com'
 Z=ZoneInfo('UTC')
 CN={'ma':('المغرب','Africa/Casablanca'),'sa':('السعودية','Asia/Riyadh'),'eg':('مصر','Africa/Cairo'),'dz':('الجزائر','Africa/Algiers'),'ae':('الإمارات','Asia/Dubai')}
 D=json.load(open('data.json',encoding='utf-8'));ms=D['matches']
