@@ -1,7 +1,7 @@
 # Generates static content pages (About, Contact, Privacy, Terms, articles) from one template.
 import json,os
 REPO='https://github.com/techlumenhq/football-ar'
-BASE='https://techlumenhq.github.io/football-ar'
+BASE='https://livekooraofficial.com'
 NAV=[('index.html','المباريات'),('articles.html','مقالات'),('about.html','من نحن'),('contact.html','اتصل بنا'),('privacy.html','سياسة الخصوصية'),('terms.html','شروط الاستخدام')]
 CSS="""<style>:root{--bg:#0e1511;--card:#17211a;--line:#26352b;--g:#2ecc71;--t:#eef5f0;--m:#93a79a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.9}
 nav{display:flex;flex-wrap:wrap;gap:6px 16px;padding:12px 16px;max-width:760px;margin:auto;border-bottom:1px solid var(--line)}nav a{color:var(--m);text-decoration:none;font-size:14px}nav a.on,nav a:hover{color:var(--g)}
