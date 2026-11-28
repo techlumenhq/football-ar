@@ -27,12 +27,37 @@ def ev(m):
       'sport':'Association football','url':f"{BASE}/match/{m['id']}/",'inLanguage':'ar',
       'homeTeam':{'@type':'SportsTeam','name':m['home']},'awayTeam':{'@type':'SportsTeam','name':m['away']},
       'organizer':{'@type':'SportsOrganization','name':m['league']}}
+import glob
+def rd(i):
+    try:return json.load(open(f'details/{i}.json',encoding='utf-8'))
+    except Exception:return None
+for f in glob.glob('details/*.json'):
+    if f.endswith('_probe.json'):continue
+    dd=json.load(open(f,encoding='utf-8'))
+    if dd['summary']['id'] not in {x['id'] for x in ms}:ms.append(dd['summary'])
+def plist(T):
+    if not T['lineup']:return ''
+    return f"<p class='m'>{e(T.get('formation') or '')} {('· المدرب: '+e(T['coach'])) if T.get('coach') else ''}</p><p>"+'، '.join(f"{p['no'] or ''} {e(p['n'])}" for p in T['lineup'])+'</p>'
+def extra(m):
+    d=rd(m['id'])
+    if not d:return '<p class="m">إحصائيات المباراة تظهر هنا عندما تتوفر من مزود البيانات.</p>'
+    o=''
+    if d.get('venue') or d.get('attendance') or d.get('referees'):
+        o+='<h2>معلومات</h2><p>'+' · '.join(x for x in [('الملعب: '+e(d['venue'])) if d.get('venue') else '',('الحضور: '+str(d['attendance'])) if d.get('attendance') else '',('الحكم: '+e(', '.join(d['referees']))) if d.get('referees') else '',('الجولة: '+str(d['matchday'])) if d.get('matchday') else ''] if x)+'</p>'
+    if d.get('goals'):o+='<h2>الأهداف</h2>'+''.join(f"<div class='row'><span>{g['min']}' {e(g['scorer'] or '')}</span><span class='m'>{e(g['team'] or '')}{(' · تمريرة: '+e(g['assist'])) if g.get('assist') else ''}</span></div>" for g in d['goals'])
+    if d.get('bookings'):o+='<h2>البطاقات</h2>'+''.join(f"<div class='row'><span>{b['min']}' {e(b['player'] or '')}</span><span class='m'>{'صفراء' if 'YELLOW' in (b['card'] or '') and 'RED' not in (b['card'] or '') else 'حمراء'} · {e(b['team'] or '')}</span></div>" for b in d['bookings'])
+    if d['home']['lineup'] or d['away']['lineup']:o+=f"<h2>التشكيلة: {e(m['homeAr'])}</h2>{plist(d['home'])}<h2>التشكيلة: {e(m['awayAr'])}</h2>{plist(d['away'])}"
+    if d.get('subs'):o+='<h2>التبديلات</h2>'+''.join(f"<div class='row'><span>{s['min']}' ↓ {e(s['out'] or '')} ↑ {e(s['in'] or '')}</span><span class='m'>{e(s['team'] or '')}</span></div>" for s in d['subs'])
+    h=d.get('h2h')
+    if h and h.get('matches'):
+        o+='<h2>المواجهات السابقة</h2>'+''.join(f"<div class='row'><span>{e(x['home'])} {x['hs'] if x['hs'] is not None else '-'} - {x['as'] if x['as'] is not None else '-'} {e(x['away'])}</span><span class='m'>{x['date'][:10]}</span></div>" for x in h['matches'])
+    return o
 # match pages
 for m in ms:
     t=lt(m);tv=m.get('tv') or 'غير مؤكد'
     ti=f"{m['homeAr']} ضد {m['awayAr']}"
     d=f"موعد مباراة {ti} في {m['leagueAr']} يوم {t:%Y-%m-%d} الساعة {t:%H:%M} بتوقيت المغرب، والقناة الرسمية الناقلة: {tv}."
-    body=f"<h1>{e(ti)}</h1><p>{e(m['leagueAr'])} · {t:%Y-%m-%d} · {t:%H:%M} بتوقيت المغرب</p><h2>النتيجة</h2><p style='font-size:28px;direction:ltr'>{e(m['homeAr'])} {sc(m)} {e(m['awayAr'])}</p><h2>أين تشاهد</h2><p>{e(tv)} (القناة الرسمية حسب الإعلانات المنشورة، تأكد من مزودك).</p><p><a href='{BASE}/league/{SLUG.get(m['league'],slug(m['league']))}/'>{e(m['leagueAr'])}</a> · <a href='{BASE}/team/{slug(m['home'])}/'>{e(m['homeAr'])}</a> · <a href='{BASE}/team/{slug(m['away'])}/'>{e(m['awayAr'])}</a></p>"
+    body=f"<h1>{e(ti)}</h1><p>{e(m['leagueAr'])} · {t:%Y-%m-%d} · {t:%H:%M} بتوقيت المغرب</p><h2>النتيجة</h2><p style='font-size:28px;direction:ltr'>{e(m['homeAr'])} {sc(m)} {e(m['awayAr'])}</p><h2>أين تشاهد</h2><p>{e(tv)} (القناة الرسمية حسب الإعلانات المنشورة، تأكد من مزودك).</p><p><a href='{BASE}/league/{SLUG.get(m['league'],slug(m['league']))}/'>{e(m['leagueAr'])}</a> · <a href='{BASE}/team/{slug(m['home'])}/'>{e(m['homeAr'])}</a> · <a href='{BASE}/team/{slug(m['away'])}/'>{e(m['awayAr'])}</a></p>"+extra(m)
     write(f"match/{m['id']}/index.html",f"{ti} | {t:%Y-%m-%d}",d,body,ev(m))
 # league pages
 leagues={}
