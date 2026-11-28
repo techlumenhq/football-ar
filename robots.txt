@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Sitemap: https://livekooraofficial.com/sitemap.xml
+Sitemap: https://livekooraofficial.com/news-sitemap.xml
