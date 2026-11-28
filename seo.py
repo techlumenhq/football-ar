@@ -145,7 +145,7 @@ open('index.html','w',encoding='utf-8').write(h)
 # sitemap, robots
 import glob as _g
 NEWS=sorted(os.path.basename(x) for x in _g.glob('news-*.html'))
-static=['','about.html','contact.html','privacy.html','terms.html','articles.html','legal-watch-morocco.html','how-to-read-standings.html','champions-league-format.html','botola-guide.html']+NEWS
+static=['','live/','about.html','contact.html','privacy.html','terms.html','articles.html','legal-watch-morocco.html','how-to-read-standings.html','champions-league-format.html','botola-guide.html']+NEWS
 allu=[BASE+'/'+s for s in static]+urls
 now=datetime.now(timezone.utc).strftime('%Y-%m-%d')
 open('sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{u}</loc><lastmod>{now}</lastmod></url>' for u in allu)+'</urlset>')
