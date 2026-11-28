@@ -38,6 +38,6 @@ footer{max-width:860px;margin:auto;padding:14px 16px 40px;color:var(--m);font-si
 @media(max-width:560px){.top nav a{padding:6px 8px;font-size:12.5px}.logo{font-size:17px}}
 </style>'''
 def header(on=''):
-    items=[('','المباريات','index'),('standings/','الترتيب','standings'),('teams/','الأندية','teams'),('articles.html','مقالات','articles'),('about.html','من نحن','about'),('contact.html','اتصل بنا','contact')]
+    items=[('','المباريات','index'),('live/','المباشر','live'),('standings/','الترتيب','standings'),('teams/','الأندية','teams'),('articles.html','مقالات','articles'),('about.html','من نحن','about'),('contact.html','اتصل بنا','contact')]
     return '<header class="top"><div><a class="logo" href="%s/">⚽ لايف <b>كورة</b></a><nav>'%BASE+''.join('<a href="%s/%s"%s>%s</a>'%(BASE,h,' class="on"' if k==on else '',t) for h,t,k in items)+'</nav></div></header>'
 FOOT='<footer><a href="%s/privacy.html">سياسة الخصوصية</a> · <a href="%s/terms.html">شروط الاستخدام</a><br>كل الأوقات بتوقيت غرينتش (GMT). النتائج قد تتأخر بضع دقائق عن البث. أماكن المشاهدة هي القنوات الرسمية فقط. Football data provided by the Football-Data.org API.</footer>'%(BASE,BASE)
