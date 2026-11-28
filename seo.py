@@ -147,6 +147,18 @@ def gl(n):
 def mb(n):
     return 'مباراة واحدة' if n==1 else 'مباراتان' if n==2 else f'{n} مباريات' if 3<=n<=10 else f'{n} مباراة'
 def gi(m):return int(m['homeScore'] or 0),int(m['awayScore'] or 0)
+
+def scard(m,day):
+    h,a=gi(m);hl=e(m.get('homeLogo') or '');al=e(m.get('awayLogo') or '')
+    img=lambda u,x:(f'<image href="{u}" x="{x}" y="70" width="90" height="90" preserveAspectRatio="xMidYMid meet"/>' if u else '')
+    return (f'<figure class="hero"><svg viewBox="0 0 800 300" role="img" aria-label="بطاقة نتيجة {e(m["homeAr"])} {h}-{a} {e(m["awayAr"])}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;border-radius:16px;background:#071a12">'
+      f'<rect width="800" height="300" fill="#071a12"/><rect x="0" y="0" width="800" height="6" fill="#2fd47a"/>'
+      f'<text x="400" y="42" fill="#9fc9b2" font-size="20" text-anchor="middle">{e(m["leagueAr"])} · {day}</text>'
+      +img(hl,100)+img(al,610)+
+      f'<text x="145" y="195" fill="#e8fff2" font-size="24" text-anchor="middle" font-weight="700">{e(m["homeAr"])}</text><text x="655" y="195" fill="#e8fff2" font-size="24" text-anchor="middle" font-weight="700">{e(m["awayAr"])}</text>'
+      f'<text x="400" y="165" fill="#ffffff" font-size="72" text-anchor="middle" font-weight="800" direction="ltr">{h} - {a}</text>'
+      f'<text x="400" y="270" fill="#6f9a83" font-size="16" text-anchor="middle">لايف كورة</text></svg>'
+      f'<figcaption class="m">بطاقة نتيجة من تصميم لايف كورة. شارات الأندية من واجهة بيانات المصدر وتعود لأصحابها.</figcaption></figure>')
 try:NL=json.load(open('news/list.json',encoding='utf-8'))
 except Exception:NL={}
 bydays={}
@@ -162,12 +174,12 @@ for day,L in sorted(bydays.items()):
     hi=f"أكثر المباريات تسجيلا كانت مباراة {top['homeAr']} و{top['awayAr']} في {top['leagueAr']}، وانتهت {gi(top)[0]}-{gi(top)[1]} بمجموع {gl(sum(gi(top)))}."
     if abs(gi(big)[0]-gi(big)[1])>=3:hi+=f" وأكبر فارق في النتيجة سجل في مباراة {big['homeAr']} و{big['awayAr']} ({gi(big)[0]}-{gi(big)[1]})."
     hi+=f" وفي {mb(cs).replace('مباراتان','مباراتين')} لم تهتز شباك أحد الفريقين."
-    body=f"<h1>{e(title)}</h1><p class='m'>تقرير آلي من نتائج المباريات المنتهية · لايف كورة</p><p>{e(intro)}</p><p>{e(hi)}</p>"
+    body=f"<h1>{e(title)}</h1><p class='m'>تقرير آلي من نتائج المباريات المنتهية · لايف كورة</p><p>{e(intro)}</p>{scard(top,day)}<p>{e(hi)}</p>"
     gm={}
     for x in L:gm.setdefault(x['leagueAr'],[]).append(x)
     for lg_,xs in gm.items():
         body+=f"<h2>{e(lg_)}</h2>"+''.join(row(x) for x in xs)
-    body+=f"<p class='m'>الأرقام من نتائج نهائية منشورة عبر واجهة Football-Data.org ويمكن أن تُصحح لاحقا. راجع <a href='{BASE}/standings/'>الترتيب المحدث</a>.</p>"
+    body+=f"<p class='m'>الأرقام من نتائج نهائية منشورة عبر واجهات Football-Data.org وTheSportsDB ويمكن أن تُصحح لاحقا. راجع <a href='{BASE}/standings/'>الترتيب المحدث</a>.</p>"
     ldn={'@context':'https://schema.org','@type':'NewsArticle','headline':title,'inLanguage':'ar','datePublished':day,'author':{'@type':'Organization','name':'لايف كورة'},'publisher':{'@type':'Organization','name':'لايف كورة'},'mainEntityOfPage':f'{BASE}/news/{day}/'}
     write(f"news/{day}/index.html",title,intro,body,ldn,on='news')
     NL[day]={'title':title,'desc':intro}
