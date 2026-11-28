@@ -35,7 +35,8 @@ tr.z1 td.pos{box-shadow:inset -3px 0 var(--g)}tr.zd td.pos{box-shadow:inset -3px
 .grid a{display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--t);font-weight:700;font-size:14px}
 .grid a img{width:26px;height:26px;object-fit:contain}.grid a:hover{border-color:#2f4a3a;text-decoration:none}
 footer{max-width:860px;margin:auto;padding:14px 16px 40px;color:var(--m);font-size:12px;line-height:1.9;border-top:1px solid var(--line)}
-@media(max-width:560px){.top nav a{padding:6px 8px;font-size:12.5px}.logo{font-size:17px}}
+.logo{white-space:nowrap}bdi.ap{direction:ltr;unicode-bidi:isolate}
+@media(max-width:560px){.top div{flex-wrap:wrap;gap:2px 8px;padding:8px 14px}.top nav{width:100%;margin:0}.top nav a{padding:5px 9px;font-size:12.5px}.logo{font-size:18px}}
 </style>'''
 def header(on=''):
     items=[('','المباريات','index'),('live/','المباشر','live'),('standings/','الترتيب','standings'),('teams/','الأندية','teams'),('articles.html','مقالات','articles'),('about.html','من نحن','about'),('contact.html','اتصل بنا','contact')]
