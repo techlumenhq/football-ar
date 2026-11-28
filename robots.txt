@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://techlumenhq.github.io/football-ar/sitemap.xml
