@@ -19,7 +19,7 @@ for(const q of QS){
       const key=dom+'|'+title;if(seen.has(key))continue;seen.add(key);
       out.push({t:title.slice(0,140),d:dom,u:a.url,s:a.seendate||''});
     }
-  }catch(e){lastErr=String(e).slice(0,60)}
+  }catch(e){lastErr=(String(e)+' '+String(e.cause&&(e.cause.code||e.cause.message||e.cause))).slice(0,120)}
   await sleep(7000);
 }
 if(ok&&out.length){P={updated:Date.now(),items:out.slice(0,30)}}else{P.updated=Date.now()-30*60e3;P.err=lastErr}
