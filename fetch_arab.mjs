@@ -13,6 +13,7 @@ const iso=t=>t.toISOString().slice(0,10),now=Date.now();
 const ST=s=>/^(NS|TBD|)$/i.test(s||'')?'pre':/^(FT|AET|PEN|AOT|AWD|WO)$/i.test(s)?'post':/^(PST|CANC|ABD|SUSP|INT)$/i.test(s)?'skip':'in';
 let cache={};try{cache=JSON.parse(fs.readFileSync('arab.json','utf8'))}catch{}
 const E=cache.events||{};
+const L=await get(`${B}/livescore.php?s=Soccer`);await sleep(2500); // live feed first, one call, before any throttling
 let ok=0,fail=0,consec=0,lastErr='';
 outer:for(const k of [0,1,-1,2]){
   for(const id of Object.keys(LG)){
@@ -28,7 +29,6 @@ outer:for(const k of [0,1,-1,2]){
   }
 }
 // live scores (current minute): used when the free endpoint answers
-const L=await get(`${B}/livescore.php?s=Soccer`);
 if(L)for(const x of L.livescore||[]){const e=E[x.idEvent];if(!e)continue;
   e.status=x.strStatus||e.status;e.homeScore=x.intHomeScore??e.homeScore;e.awayScore=x.intAwayScore??e.awayScore;e.minute=x.strProgress||'';e.liveAt=new Date().toISOString()}
 // fallback for started matches the live feed did not refresh: single-event lookup (max 6 per run)
@@ -54,5 +54,15 @@ for(const e of Object.values(E)){
     homeScore:String(e.homeScore||0),away:e.away,awayAr:arName(e.away)||e.away,awayLogo:e.awayLogo,awayScore:String(e.awayScore||0),
     minute:live&&e.minute?e.minute:undefined,ht:live&&/^HT$/i.test(e.status)?1:undefined,src:'tsdb'});
 }
+
+// overlay live feed onto football-data matches that still say "pre" after kickoff (their free feed lags)
+{const nm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\b(fc|cf|ac|sc|afc|club|deportivo|real|de|the|1\.)\b/g,'').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>2);
+ const ov=(a,b)=>{const x=nm(a),y=nm(b);return x.some(w=>y.includes(w))};
+ if(L)for(const m of D.matches){
+  if(m.src==='tsdb'||m.state!=='pre'||now<Date.parse(m.date)||now-Date.parse(m.date)>3.3*3600e3)continue;
+  const x=(L.livescore||[]).find(z=>z.strTimestamp&&Math.abs(Date.parse(z.strTimestamp+'Z')-Date.parse(m.date))<=3600e3&&ov(z.strHomeTeam,m.home)&&ov(z.strAwayTeam,m.away));
+  if(!x)continue;const s=ST(x.strStatus);
+  if(s==='in'){m.state='in';m.homeScore=String(x.intHomeScore||0);m.awayScore=String(x.intAwayScore||0);m.minute=x.strProgress||undefined;if(/^HT$/i.test(x.strStatus))m.ht=1}
+  else if(s==='post'){m.state='post';m.homeScore=String(x.intHomeScore||0);m.awayScore=String(x.intAwayScore||0)}}}
 fs.writeFileSync('data.json',JSON.stringify(D));
 console.log('lookups',lk,'arab ok',ok,'fail',fail,'events',Object.keys(E).length,'live',!!L);
