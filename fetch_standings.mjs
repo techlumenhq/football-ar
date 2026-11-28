@@ -4,6 +4,8 @@ const T=process.env.FOOTBALL_DATA_TOKEN; if(!T){console.log('no token');process.
 const codes=['PL','PD','SA','BL1','FL1','CL'];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let out={};try{out=JSON.parse(fs.readFileSync('standings.json','utf8'))}catch{}
+const fresh=Object.values(out).length&&Date.now()-Math.min(...Object.values(out).map(v=>Date.parse(v.updated)))<25*60000;
+if(fresh){console.log('standings fresh');process.exit(0)}
 for(const c of codes){
   try{
     const r=await fetch(`https://api.football-data.org/v4/competitions/${c}/standings`,{headers:{'X-Auth-Token':T}});
