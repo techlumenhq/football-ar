@@ -21,6 +21,8 @@ jobs:
         env:
           FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
         run: node fetch_fd.mjs
+      - name: Install tzdata
+        run: pip install tzdata
       - name: Add Morocco time and Arabic names
         run: python3 localize.py
       - name: Match details
