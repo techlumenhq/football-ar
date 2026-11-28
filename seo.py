@@ -341,6 +341,10 @@ _f=next(((k,v) for k,v in latest if v.get('photo')),None)
 if _f:
     _p=pickph(_f[0]);hub+=phfig(_p,_f[1]['title'])+f"<h2><a href='{BASE}/{_f[0]}'>{e(_f[1]['title'])}</a></h2>"
 hub+='<h2>آخر الأخبار</h2>'+''.join(thumb(k,v) for k,v in latest[:40])
+try:PRS=json.load(open('press.json',encoding='utf-8'))
+except Exception:PRS={'items':[]}
+if PRS.get('items'):
+    hub+="<h2>في الصحافة</h2><p class='m'>عناوين من مواقع إخبارية عربية، تُجمع آليا عبر GDELT. نعرض العنوان واسم المصدر فقط والحقوق لأصحابها. الرابط يفتح الموقع الأصلي. لا نملك هذه المقالات ولا نعدل عليها.</p><ul class='press'>"+''.join(f"<li><a href='{e(p['u'])}' rel='noopener nofollow ugc' target='_blank'>{e(p['t'])}</a> <span class='m'>· {e(p['d'])}</span></li>" for p in PRS['items'][:20])+'</ul>'
 hub+='<h2>مقالات وشروحات</h2>'+''.join(f"<div class='card'><img src='{BASE}/img/{a}.svg' alt='{e(t)}' loading='lazy' width='160' height='60' style='width:160px;height:auto;border-radius:10px;float:right;margin-left:12px'><h3><a href='{BASE}/{a}.html'>{e(t)}</a></h3></div>" for a,t in ART)
 hub+="<h2>مصادر رسمية للأخبار</h2><p class='m'>للأخبار العاجلة والبيانات الرسمية (انتقالات، عقوبات، تغيير مواعيد) راجع المواقع الرسمية:</p><div class='grid'>"+''.join(f"<a href='{u}' rel='noopener nofollow' target='_blank'>{e(n)} ↗</a>" for n,u in SRCX)+'</div>'
 hubld=[{'@context':'https://schema.org','@type':'CollectionPage','name':'أخبار كرة القدم | لايف كورة','inLanguage':'ar','url':BASE+'/news/'},{'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'الرئيسية','item':BASE+'/'},{'@type':'ListItem','position':2,'name':'الأخبار','item':BASE+'/news/'}]}]
