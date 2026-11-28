@@ -288,6 +288,40 @@ for c,sd in S.items():
     ST[c]=t3['team']
 save('news/state.json',json.dumps(ST,ensure_ascii=False))
 os.makedirs('news',exist_ok=True)
+# data stories: notable finished matches (computed from our own results)
+kindname['story']='قصة من الأرقام';kindname['topic']='قسم'
+for day,L in sorted(bydays.items()):
+    if day>today_:continue
+    for x in L:
+        if x['state']!='post':continue
+        h,a=gi(x);diff=abs(h-a);tot=h+a
+        if diff>=3 or tot>=5:
+            w,l=(x['homeAr'],x['awayAr']) if h>a else (x['awayAr'],x['homeAr'])
+            if diff>=3:
+                title=f"{w} يكتسح {l} بنتيجة {max(h,a)}-{min(h,a)} في {x['leagueAr']}"
+                intro=f"فاز {w} على {l} بفارق {diff} أهداف في {x['leagueAr']} يوم {dn(day)}، وانتهت المباراة {h}-{a}."
+            else:
+                title=f"مباراة بسبعة أهداف تقريبا: {x['homeAr']} {h}-{a} {x['awayAr']}" if tot>=7 else f"وفرة أهداف: {x['homeAr']} {h}-{a} {x['awayAr']}"
+                intro=f"شهدت مباراة {x['homeAr']} و{x['awayAr']} في {x['leagueAr']} يوم {dn(day)} {tot} أهداف وانتهت {h}-{a}."
+            main=f"<p>{e(intro)}</p><p>الأرقام من بياناتنا المحدثة بعد المباراة. <a href='{BASE}/match/{x['id']}/'>تفاصيل المباراة</a> · <a href='{BASE}/league/{lgslug(x)}/'>ترتيب {e(x['leagueAr'])}</a></p>"
+            newspage(f"news/{day}/story-{x['id']}/",title[:100],intro,main,day,'story',['نتيجة مباراة',x['leagueAr'],x['homeAr'],x['awayAr']],x,'GMT '+x['localTime'],[(f'news/{day}/','حصاد مباريات '+dn(day))] if f'news/{day}/' in NL else [])
+# topic sections: evergreen explainers with links to official sources (no third-party text or photos)
+TOP=[('national-teams','المنتخبات الوطنية','أخبار المنتخبات: المغرب أولا ثم المنتخبات العربية والإفريقية والأوروبية. نتائج المنتخبات تظهر في صفحات المباريات عند توفرها، وللأخبار الرسمية (القوائم، التشكيلات، العقوبات) نحيلك على مصدرها.',[('الجامعة الملكية المغربية لكرة القدم','https://www.frmf.ma'),('الاتحاد الأفريقي CAF','https://www.cafonline.com'),('فيفا','https://www.fifa.com')]),
+('transfers','الانتقالات','الانتقالات تعلنها الأندية رسميا على مواقعها وحساباتها. لا ننشر إشاعات، وكل خبر انتقال عندنا يرتبط بمصدر رسمي ويُكتب بصياغتنا.',[('فيفا: نظام الانتقالات','https://www.fifa.com'),('الاتحاد الأوروبي UEFA','https://www.uefa.com')]),
+('injuries','الإصابات والغيابات','إصابات اللاعبين وغياباتهم تعلنها الأندية. نرجع إلى البيانات الرسمية للنادي أو الاتحاد ولا نخمن مدة الغياب.',[('الاتحاد الأوروبي UEFA','https://www.uefa.com'),('الدوري الإنجليزي الممتاز','https://www.premierleague.com')]),
+('coaches','المدربون','تعيينات المدربين وإقالاتهم تصدر في بيانات رسمية للأندية والاتحادات. نلخصها بكلماتنا ونضع رابط البيان.',[('الليغا','https://www.laliga.com'),('البوندسليغا','https://www.bundesliga.com')]),
+('referees','التحكيم','قرارات الحكام تُفهم من قوانين اللعبة. اقرأ شرحنا لقاعدة التسلل وVAR والبطاقات، والنص الرسمي للقوانين عند الهيئة المنظمة.',[('IFAB: قوانين اللعبة','https://www.theifab.com'),('فيفا','https://www.fifa.com')]),
+('rules','القوانين والقواعد','شروحات مبسطة لقوانين كرة القدم بأمثلة، كتبناها بأنفسنا، مع رابط النص الرسمي للقوانين.',[('IFAB: قوانين اللعبة','https://www.theifab.com')]),
+('history','تاريخ كرة القدم','محطات من تاريخ البطولات والأندية والمنتخبات بصياغة أصلية، مع إحالة إلى سجلات الاتحادات الرسمية.',[('فيفا','https://www.fifa.com'),('CAF','https://www.cafonline.com')]),
+('womens-football','كرة القدم النسائية','تغطية البطولات النسائية ومنتخبات السيدات، من النتائج المتاحة في بياناتنا ومن مصادر الاتحادات الرسمية.',[('فيفا','https://www.fifa.com'),('CAF','https://www.cafonline.com')]),
+('youth','الناشئون والشباب','بطولات الفئات السنية ومواهب الأكاديميات، نكتبها من بيانات الاتحادات الرسمية.',[('فيفا','https://www.fifa.com'),('UEFA','https://www.uefa.com')]),
+('awards','الجوائز','الجوائز الفردية والجماعية تعلنها الجهات المنظمة. نكتب الخبر بصياغتنا ونضع رابط الإعلان الرسمي.',[('فيفا','https://www.fifa.com'),('UEFA','https://www.uefa.com'),('CAF','https://www.cafonline.com')]),
+('tournaments','البطولات','دوري أبطال أوروبا ودوري أبطال إفريقيا وكأس الكونفدرالية والدوريات المحلية: مواعيدها ونتائجها في صفحات المباريات والترتيب عندنا.',[('UEFA','https://www.uefa.com'),('CAF','https://www.cafonline.com')]),
+('tactics','التكتيك','قراءة مبسطة للخطط وطرق اللعب (مثل الضغط العالي والدفاع المنخفض) بأمثلة عامة، بدون نسخ من تحليلات الآخرين.',[('UEFA: التحليل الفني','https://www.uefa.com')])]
+for sl,name,txt,srcs in TOP:
+    links=''.join(f"<li><a href='{u}' rel='noopener nofollow' target='_blank'>{e(n)} ↗</a></li>" for n,u in srcs)
+    main=f"<p>{e(txt)}</p><h2>مصادر رسمية</h2><ul>{links}</ul><h2>مقالات ذات صلة</h2><p><a href='{BASE}/articles.html'>شروحات وأدلة لايف كورة</a> · <a href='{BASE}/news/'>آخر الأخبار</a> · <a href='{BASE}/standings/'>الترتيب</a></p>"
+    newspage(f'news/topic-{sl}/',f'{name}: أخبار وشروحات | لايف كورة',txt[:150],main,today_,'topic',[name,'كرة القدم','أخبار'],None,'',[])
 for _k,_v in list(NL.items()):
     if _v.get('kind') in ('preview','league-preview'):
         save(_k+'index.html',f"<!doctype html><html lang='ar'><head><meta charset='utf-8'><meta name='robots' content='noindex'><link rel='canonical' href='{BASE}/news/'><meta http-equiv='refresh' content='0;url={BASE}/news/'><title>انتقلت الصفحة</title></head><body><a href='{BASE}/news/'>الأخبار</a></body></html>")
@@ -301,7 +335,8 @@ def thumb(k,v):
     elif v.get('img'):im=f"<img src='{BASE}/{v['img']}' alt='{e(v.get('alt') or v['title'])}' loading='lazy' width='200' height='75' style='width:200px;height:auto;border-radius:10px;float:right;margin-left:12px'>"
     else:im=''
     return f"<div class='card' style='overflow:hidden'>{im}<h3><a href='{BASE}/{k}'>{e(v['title'])}</a></h3><div class='m'>{e(v['date'])} · {e(kindname.get(v['kind'],''))}</div><div class='m'>{e(v['desc'])}</div></div>"
-latest=sorted(NL.items(),key=lambda kv:(kv[1]['date'],kv[0]),reverse=True)
+latest=sorted([kv for kv in NL.items() if kv[1]['kind']!='topic'],key=lambda kv:(kv[1]['date'],kv[0]),reverse=True)
+hub+='<h2>أقسام الأخبار</h2><div class="grid">'+''.join(f"<a href='{BASE}/news/topic-{t[0]}/'>{e(t[1])}</a>" for t in TOP)+'</div>'
 _f=next(((k,v) for k,v in latest if v.get('photo')),None)
 if _f:
     _p=pickph(_f[0]);hub+=phfig(_p,_f[1]['title'])+f"<h2><a href='{BASE}/{_f[0]}'>{e(_f[1]['title'])}</a></h2>"
