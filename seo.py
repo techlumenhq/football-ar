@@ -1,3 +1,8 @@
+import zoneinfo
+try:
+    import tzdata
+    zoneinfo.reset_tzpath(to=[])
+except Exception:pass
 # Generates league/team/match pages, sitemap.xml, robots.txt, and pre-renders index (run after localize.py).
 import json,os,re,html
 from datetime import datetime,timezone
