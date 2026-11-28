@@ -15,5 +15,5 @@ for m in d['matches']:
 d['today']=datetime.now(U).strftime('%Y-%m-%d')
 a=json.load(open('ar.json'))
 for m in d['matches']:
-    m['homeAr']=a.get(m['home'],m['home']);m['awayAr']=a.get(m['away'],m['away'])
+    m['homeAr']=a.get(m['home'],m.get('homeAr') or m['home']);m['awayAr']=a.get(m['away'],m.get('awayAr') or m['away'])
 json.dump(d,open('data.json','w'))
