@@ -1,0 +1,50 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>لايف كورة | جدول المباريات والنتائج</title>
+<style>
+:root{--bg:#0e1511;--card:#17211a;--line:#26352b;--g:#2ecc71;--t:#eef5f0;--m:#93a79a;--red:#ff4d4d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font-family:"Segoe UI",Tahoma,Arial,sans-serif}
+header{padding:18px 16px 8px;max-width:760px;margin:auto}h1{margin:0;font-size:24px}h1 span{color:var(--g)}
+.sub{color:var(--m);font-size:13px;margin-top:4px}
+.tabs{display:flex;gap:8px;padding:8px 16px;max-width:760px;margin:auto;overflow-x:auto}
+.tab{background:var(--card);border:1px solid var(--line);color:var(--t);padding:8px 14px;border-radius:20px;cursor:pointer;white-space:nowrap;font:inherit}
+.tab.on{background:var(--g);color:#08210f;border-color:var(--g);font-weight:700}
+main{max-width:760px;margin:auto;padding:8px 16px 40px}
+.lg{margin:18px 0 8px;color:var(--g);font-weight:700;font-size:15px}
+.m{display:grid;grid-template-columns:64px 1fr 76px 1fr;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.time{text-align:center;font-size:14px;color:var(--m)}.live{color:var(--red);font-weight:700}
+.team{display:flex;align-items:center;gap:8px;font-size:14px;min-width:0}.team img{width:26px;height:26px;object-fit:contain}
+.team span{line-height:1.25}
+.score{text-align:center;font-size:20px;font-weight:800;direction:ltr}
+.tv{grid-column:1/-1;font-size:12px;color:var(--m);border-top:1px dashed var(--line);padding-top:8px;margin-top:2px}
+.tv b{color:var(--t)}
+footer a{color:var(--g)}footer{max-width:760px;margin:auto;padding:0 16px 30px;color:var(--m);font-size:12px;line-height:1.7}
+.empty{color:var(--m);text-align:center;padding:40px 0}
+</style></head><body>
+<header><h1>⚽ لايف <span>كورة</span></h1><div class="sub">جدول المباريات والنتائج بتوقيت المغرب · Livekoora</div><div class="sub" id="gen"></div></header>
+<div class="tabs" id="tabs"></div><main id="list"></main>
+<footer><a href="articles.html">مقالات</a> · <a href="about.html">من نحن</a> · <a href="contact.html">اتصل بنا</a> · <a href="privacy.html">سياسة الخصوصية</a> · <a href="terms.html">شروط الاستخدام</a><br>التوقيت: المغرب (Africa/Casablanca). أماكن المشاهدة هي القنوات الرسمية الحاملة للحقوق، وقد تختلف حسب البلد والاشتراك؛ تأكد من مزودك. هذا الموقع لا يوفر ولا يربط ببث غير قانوني.<br>Football data provided by the Football-Data.org API</footer>
+<script>
+const TZ='Africa/Casablanca';
+const day=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:TZ});
+const hm=d=>new Date(d).toLocaleTimeString('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit'});
+const dn=(k,t)=>k===t?'اليوم':new Date(k+'T12:00:00Z').toLocaleDateString('ar-MA-u-nu-latn',{weekday:'long',day:'numeric',month:'short',timeZone:'UTC'});
+fetch('data.json').then(r=>r.json()).then(D=>{
+ document.getElementById('gen').textContent='آخر تحديث: '+D.generated.slice(0,16).replace('T',' ')+' UTC';
+ const today=D.today,by={};
+ D.matches.forEach(m=>(by[m.localDay]??=[]).push(m));
+ const keys=Object.keys(by).sort();let cur=keys.includes(today)?today:keys[0];
+ function draw(){
+  document.getElementById('tabs').innerHTML=keys.map(k=>`<button class="tab ${k===cur?'on':''}" data-k="${k}">${dn(k,today)}</button>`).join('');
+  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{cur=b.dataset.k;draw()});
+  const g={};(by[cur]||[]).sort((a,b)=>a.date.localeCompare(b.date)).forEach(m=>(g[m.leagueAr]??=[]).push(m));
+  document.getElementById('list').innerHTML=Object.keys(g).length?Object.entries(g).map(([l,ms])=>`<div class="lg">${l}</div>`+ms.map(m=>{
+   const pre=m.state==='pre',live=m.state==='in';
+   return `<div class="m"><div class="time ${live?'live':''}">${pre?m.localTime:live?'● مباشر':'انتهت'}</div>
+   <div class="team"><img src="${m.homeLogo}" alt=""><span>${m.homeAr||m.home}</span></div>
+   <div class="score">${pre?'-':m.homeScore+' - '+m.awayScore}</div>
+   <div class="team"><img src="${m.awayLogo}" alt=""><span>${m.awayAr||m.away}</span></div>
+   <div class="tv">أين تشاهد: <b>${m.tv||'غير مؤكد، تحقق من مزودك'}</b></div></div>`}).join('')).join(''):'<div class="empty">لا توجد مباريات في هذا اليوم</div>';
+ }
+ draw();
+});
+</script></body></html>
