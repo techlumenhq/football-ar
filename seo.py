@@ -67,6 +67,8 @@ except Exception:AR={}
 LN={'PL':'الدوري الإنجليزي الممتاز','PD':'الدوري الإسباني','SA':'الدوري الإيطالي','BL1':'الدوري الألماني','FL1':'الدوري الفرنسي','CL':'دوري أبطال أوروبا'}
 DOWN={'PL':3,'PD':3,'SA':3,'BL1':2,'FL1':2}
 def tar(n):return AR.get(n,n)
+TS={r['team'] for c in S for r in S[c].get('table',[])}
+def tl(n,a):return f"<a href='{BASE}/team/{slug(n)}/'>{e(a)}</a>" if n in TS else e(a)
 def pts_w(n):
     return 'نقطة واحدة' if n==1 else 'نقطتين' if n==2 else f'{n} نقاط' if 3<=n<=10 else f'{n} نقطة'
 def ftag(f):
@@ -100,7 +102,7 @@ for m in ms:
     t=lt(m);tv=m.get('tv') or 'غير مؤكد'
     ti=f"{m['homeAr']} ضد {m['awayAr']}"
     d=f"موعد مباراة {ti} في {m['leagueAr']} يوم {t:%Y-%m-%d} الساعة {t:%H:%M} بتوقيت غرينتش (GMT)، والقناة الرسمية الناقلة: {tv}."
-    body=f"<h1>{e(ti)}</h1><p>{e(m['leagueAr'])} · {t:%Y-%m-%d} · {t:%H:%M} GMT</p><p>{' · '.join(c[0]+' '+t.astimezone(ZoneInfo(c[1])).strftime('%H:%M') for c in CN.values())}</p><h2>النتيجة</h2><p style='font-size:28px'>{e(m['homeAr'])} {sc(m)} {e(m['awayAr'])}</p><h2>أين تشاهد</h2><p>{e(tv)} (القناة الرسمية حسب الإعلانات المنشورة، تأكد من مزودك).</p><p><a href='{BASE}/league/{SLUG.get(m['league'],slug(m['league']))}/'>{e(m['leagueAr'])}</a> · <a href='{BASE}/team/{slug(m['home'])}/'>{e(m['homeAr'])}</a> · <a href='{BASE}/team/{slug(m['away'])}/'>{e(m['awayAr'])}</a></p>"+extra(m)
+    body=f"<h1>{e(ti)}</h1><p>{e(m['leagueAr'])} · {t:%Y-%m-%d} · {t:%H:%M} GMT</p><p>{' · '.join(c[0]+' '+t.astimezone(ZoneInfo(c[1])).strftime('%H:%M') for c in CN.values())}</p><h2>النتيجة</h2><p style='font-size:28px'>{e(m['homeAr'])} {sc(m)} {e(m['awayAr'])}</p><h2>أين تشاهد</h2><p>{e(tv)} (القناة الرسمية حسب الإعلانات المنشورة، تأكد من مزودك).</p><p><a href='{BASE}/league/{SLUG.get(m['league'],slug(m['league']))}/'>{e(m['leagueAr'])}</a> · {tl(m['home'],m['homeAr'])} · {tl(m['away'],m['awayAr'])}</p>"+extra(m)
     write(f"match/{m['id']}/index.html",f"{ti} | {t:%Y-%m-%d}",d,body,ev(m))
 # league pages
 leagues={}
