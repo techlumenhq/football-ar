@@ -37,7 +37,7 @@ tr.z1 td.pos{box-shadow:inset -3px 0 var(--g)}tr.zd td.pos{box-shadow:inset -3px
 footer{max-width:860px;margin:auto;padding:14px 16px 40px;color:var(--m);font-size:12px;line-height:1.9;border-top:1px solid var(--line)}
 .logo{white-space:nowrap}bdi.ap{direction:ltr;unicode-bidi:isolate}
 @media(max-width:560px){.top div{flex-wrap:wrap;gap:2px 8px;padding:8px 14px}.top nav{width:100%;margin:0}.top nav a{padding:5px 9px;font-size:12.5px}.logo{font-size:18px}}
-</style>'''
+figure.hero{margin:16px 0}figure.hero figcaption{margin-top:6px;font-size:12px}</style>'''
 def header(on=''):
     items=[('','المباريات','index'),('live/','المباشر','live'),('news/','الأخبار','news'),('standings/','الترتيب','standings'),('teams/','الأندية','teams'),('articles.html','مقالات','articles'),('about.html','من نحن','about'),('contact.html','اتصل بنا','contact')]
     return '<header class="top"><div><a class="logo" href="%s/">⚽ لايف <b>كورة</b></a><nav>'%BASE+''.join('<a href="%s/%s"%s>%s</a>'%(BASE,h,' class="on"' if k==on else '',t) for h,t,k in items)+'</nav></div></header>'
