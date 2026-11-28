@@ -9,7 +9,7 @@ const BAD=/stream|bet|casino|iptv|mobdro|kooora|koora|yalla|live|watch|porn|xxx|
 const out=[],seen=new Set();let ok=0,lastErr='';
 for(const q of QS){
   try{
-    const r=await fetch('https://api.gdeltproject.org/api/v2/doc/doc?mode=artlist&format=json&maxrecords=40&timespan=1d&sort=datedesc&query='+encodeURIComponent(q));
+    const r=await fetch('https://api.gdeltproject.org/api/v2/doc/doc?mode=artlist&format=json&maxrecords=40&timespan=1d&sort=datedesc&query='+encodeURIComponent(q),{signal:AbortSignal.timeout(20000)});
     const t=await r.text();if(!r.ok||t[0]!=='{'){lastErr=r.status+' '+t.slice(0,40);await sleep(7000);continue}
     ok++;const j=JSON.parse(t);
     for(const a of j.articles||[]){
