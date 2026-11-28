@@ -7,7 +7,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const api=async p=>{const r=await fetch('https://api.football-data.org/v4'+p,{headers:{'X-Auth-Token':T}});await sleep(6600);if(!r.ok){console.log(p,r.status);return null}return r.json()};
 const ex=id=>{try{return JSON.parse(fs.readFileSync(`details/${id}.json`,'utf8'))}catch{return null}};
 const rank={in:0,post:1,pre:2};
-const todo=D.matches.filter(m=>{const e=ex(m.id);if(e&&e.final)return false;if(m.state==='pre')return m.localDay===D.today&&!e;return true}).sort((a,b)=>rank[a.state]-rank[b.state]).slice(0,8);
+const todo=D.matches.filter(m=>{if(String(m.id).startsWith('t'))return false;const e=ex(m.id);if(e&&e.final)return false;if(m.state==='pre')return m.localDay===D.today&&!e;return true}).sort((a,b)=>rank[a.state]-rank[b.state]).slice(0,8);
 const probe={};
 for(const m of todo){
   const e=ex(m.id)||{};
