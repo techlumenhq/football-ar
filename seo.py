@@ -72,6 +72,7 @@ def pts_w(n):
 def ftag(f):
     return '<span class="f">'+''.join(f'<i class="{c}">{ {"W":"ف","D":"ت","L":"خ"}[c]}</i>' for c in f.replace(',','')[-5:] if c in 'WDL')+'</span>'
 def table_html(c,limit=None,full=True):
+    full=full and any(r.get('form') for r in S[c]['table'])
     T=S[c]['table'];dn=DOWN.get(c,0);n=len(T)
     rows=''
     for r in (T[:limit] if limit else T):
@@ -124,7 +125,7 @@ for en,(ar,L) in teams.items():
     L.sort(key=lambda x:x['date']);sb=''
     if en in team_pos:
         c,r=team_pos[en]
-        sb=f"<div class='hint'>يحتل <b>{e(ar)}</b> المركز <b>{r['pos']}</b> في {e(LN[c])} برصيد {pts_w(r['pts'])} بعد {r['p']} مباراة ({r['w']} فوز، {r['d']} تعادل، {r['l']} خسارة)، وسجل {r['gf']} واستقبل {r['ga']}. آخر النتائج: {ftag(r['form'])}<br><a href='{BASE}/league/{SLUG[c]}/'>شاهد ترتيب {e(LN[c])} كاملا</a></div>"
+        sb=f"<div class='hint'>يحتل <b>{e(ar)}</b> المركز <b>{r['pos']}</b> في {e(LN[c])} برصيد {pts_w(r['pts'])} بعد {r['p']} مباراة ({r['w']} فوز، {r['d']} تعادل، {r['l']} خسارة)، وسجل {r['gf']} واستقبل {r['ga']}. {('آخر النتائج: '+ftag(r['form'])) if r.get('form') else ''}<br><a href='{BASE}/league/{SLUG[c]}/'>شاهد ترتيب {e(LN[c])} كاملا</a></div>"
     write(f"team/{slug(en)}/index.html",f"{ar}: المباريات والنتائج والترتيب",f"مواعيد ونتائج مباريات {ar} القادمة والأخيرة وترتيبه في الدوري بتوقيت غرينتش (GMT) وأين تشاهدها.",f"<h1>{e(ar)}</h1>"+sb+"<h2>المباريات</h2>"+''.join(row(x) for x in L),on='teams')
 # clubs hub
 if S:
