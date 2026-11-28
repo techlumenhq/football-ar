@@ -151,6 +151,19 @@ def gl(n):
 def mb(n):
     return 'مباراة واحدة' if n==1 else 'مباراتان' if n==2 else f'{n} مباريات' if 3<=n<=10 else f'{n} مباراة'
 def gi(m):return int(m['homeScore'] or 0),int(m['awayScore'] or 0)
+
+import re as _re,zlib as _zl
+try:PH=json.load(open('photos.json',encoding='utf-8'))
+except Exception:PH={}
+def pickph(path):
+    for k in ['premier-league','la-liga','serie-a','bundesliga','ligue-1','champions-league','spl','egy','uae','mar','cafcl','cafcc']:
+        if k in PH and _re.search(r'(?:^|[-/])'+k+r'(?:/|$)',path):return PH[k]
+    g=[PH[k] for k in ('g0','g1','g2') if k in PH]
+    return g[_zl.crc32(path.encode())%len(g)] if g else None
+def phfig(p,alt):
+    if not p:return ''
+    cr=f"صورة: {e(p['author'])} · الترخيص {e(p['license'])} · <a href='{p['page']}' rel='noopener nofollow' target='_blank'>Wikimedia Commons</a>"
+    return f"<figure class='hero'><img src='{p['thumb']}' alt='{e(alt)}' width='800' style='width:100%;height:auto;border-radius:14px;max-height:420px;object-fit:cover'><figcaption class='m'>{cr}</figcaption></figure>"
 def svgcard(m,sub,badges):
     h,a=gi(m);pre=m['state']=='pre'
     hl=e(m.get('homeLogo') or '');al=e(m.get('awayLogo') or '')
@@ -178,6 +191,8 @@ def newspage(path,title,desc,main,day,kind,kws,m=None,sub='',related=()):
         save(path+'card.svg','<?xml version="1.0" encoding="UTF-8"?>'+svgcard(m,sub or day,False))
         ldimg=[url+'card.svg']
         img=f'<figure class="hero">{svgcard(m,sub or day,True)}<figcaption class="m">بطاقة من تصميم لايف كورة. شارات الأندية من واجهة بيانات المصدر وتعود لأصحابها.</figcaption></figure>'
+    ph=pickph(path)
+    if ph:img=phfig(ph,title)+img;ldimg=[ph['thumb']]+ldimg
     rel=''.join(f"<a href='{BASE}/{u}'>{e(t)}</a>" for u,t in related)
     body=(f"<nav class='m' aria-label='مسار التصفح'><a href='{BASE}/'>الرئيسية</a> › <a href='{BASE}/news/'>الأخبار</a> › {e(kindname.get(kind,'تقرير'))}</nav>"
           f"<h1>{e(title)}</h1><p class='m'>{e(kindname.get(kind,'تقرير'))} · <time datetime='{day}'>{e(dn(day))}</time> · لايف كورة</p><p><strong>{e(desc)}</strong></p>{img}{main}"
@@ -189,7 +204,7 @@ def newspage(path,title,desc,main,day,kind,kws,m=None,sub='',related=()):
          'publisher':{'@type':'Organization','name':'لايف كورة','url':BASE+'/'},'mainEntityOfPage':{'@type':'WebPage','@id':url}},
         {'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'الرئيسية','item':BASE+'/'},{'@type':'ListItem','position':2,'name':'الأخبار','item':BASE+'/news/'},{'@type':'ListItem','position':3,'name':title,'item':url}]}]
     write(path+'index.html',title,desc,body,ld,on='news',kw=kws,img=(ldimg[0] if ldimg else ''),typ='article',pub=day+'T00:00:00+00:00')
-    NL[path]={'title':title,'desc':desc,'date':day,'kind':kind,'img':(path+'card.svg' if m is not None else ''),'kw':kws,'alt':(f"{m['homeAr']} {m['awayAr']}" if m is not None else '')}
+    NL[path]={'title':title,'desc':desc,'date':day,'kind':kind,'img':(path+'card.svg' if m is not None else ''),'photo':(ph['thumb'] if ph else ''),'kw':kws,'alt':(f"{m['homeAr']} {m['awayAr']}" if m is not None else '')}
 kindname={'recap':'حصاد يومي','league-recap':'نتائج الدوري','preview':'مواعيد وقنوات','league-preview':'معاينة الدوري','leader':'الترتيب','change':'تغيير في الصدارة','article':'مقال شرح'}
 bydays={}
 for m in ms:bydays.setdefault(m['localDay'],[]).append(m)
@@ -278,9 +293,14 @@ ART=[(a,t) for a,t in [('news-offside-rule','قاعدة التسلل في كرة
 SRCX=[('UEFA','https://www.uefa.com'),('FIFA','https://www.fifa.com'),('الاتحاد الأفريقي (CAF)','https://www.cafonline.com'),('الدوري الإنجليزي الممتاز','https://www.premierleague.com'),('الليغا','https://www.laliga.com'),('البوندسليغا','https://www.bundesliga.com'),('الجامعة الملكية المغربية لكرة القدم','https://www.frmf.ma')]
 hub='<h1>أخبار الرياضة</h1><p class="m">تقارير أصلية تُكتب آليا من نتائج ومواعيد المباريات في بياناتنا، ومقالات شرح كتبناها بأنفسنا. لا ننسخ من المواقع الأخرى.</p>'
 def thumb(k,v):
-    im=f"<img src='{BASE}/{v['img']}' alt='{e(v.get('alt') or v['title'])}' loading='lazy' width='160' height='60' style='width:160px;height:auto;border-radius:10px;float:right;margin-left:12px'>" if v.get('img') else ''
-    return f"<div class='card'>{im}<h3><a href='{BASE}/{k}'>{e(v['title'])}</a></h3><div class='m'>{e(v['date'])} · {e(kindname.get(v['kind'],''))}</div><div class='m'>{e(v['desc'])}</div></div>"
+    if v.get('photo'):im=f"<img src='{v['photo']}' alt='{e(v.get('alt') or v['title'])}' loading='lazy' width='200' height='120' style='width:200px;height:120px;object-fit:cover;border-radius:10px;float:right;margin-left:12px'>"
+    elif v.get('img'):im=f"<img src='{BASE}/{v['img']}' alt='{e(v.get('alt') or v['title'])}' loading='lazy' width='200' height='75' style='width:200px;height:auto;border-radius:10px;float:right;margin-left:12px'>"
+    else:im=''
+    return f"<div class='card' style='overflow:hidden'>{im}<h3><a href='{BASE}/{k}'>{e(v['title'])}</a></h3><div class='m'>{e(v['date'])} · {e(kindname.get(v['kind'],''))}</div><div class='m'>{e(v['desc'])}</div></div>"
 latest=sorted(NL.items(),key=lambda kv:(kv[1]['date'],kv[0]),reverse=True)
+_f=next(((k,v) for k,v in latest if v.get('photo')),None)
+if _f:
+    _p=pickph(_f[0]);hub+=phfig(_p,_f[1]['title'])+f"<h2><a href='{BASE}/{_f[0]}'>{e(_f[1]['title'])}</a></h2>"
 hub+='<h2>آخر الأخبار</h2>'+''.join(thumb(k,v) for k,v in latest[:40])
 hub+='<h2>مقالات وشروحات</h2>'+''.join(f"<div class='card'><img src='{BASE}/img/{a}.svg' alt='{e(t)}' loading='lazy' width='160' height='60' style='width:160px;height:auto;border-radius:10px;float:right;margin-left:12px'><h3><a href='{BASE}/{a}.html'>{e(t)}</a></h3></div>" for a,t in ART)
 hub+="<h2>مصادر رسمية للأخبار</h2><p class='m'>للأخبار العاجلة والبيانات الرسمية (انتقالات، عقوبات، تغيير مواعيد) راجع المواقع الرسمية:</p><div class='grid'>"+''.join(f"<a href='{u}' rel='noopener nofollow' target='_blank'>{e(n)} ↗</a>" for n,u in SRCX)+'</div>'
