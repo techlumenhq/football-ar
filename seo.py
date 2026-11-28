@@ -252,7 +252,7 @@ for day,L in sorted(bydays.items()):
         newspage(f'news/{day}/{sl}/',title,intro,main,day,'league-recap',['نتائج '+lg_,lg_,'كرة القدم'],top,dn(day),[(f'news/{day}/','حصاد مباريات '+dn(day))] if f'news/{day}/' in NL else [])
     # previews of upcoming matches
     pre=[x for x in L if x['state']=='pre']
-    if day>=today_ and pre and day<=(datetime.strptime(today_,'%Y-%m-%d')+__import__('datetime').timedelta(days=2)).strftime('%Y-%m-%d'):
+    if False and day>=today_ and pre and day<=(datetime.strptime(today_,'%Y-%m-%d')+__import__('datetime').timedelta(days=2)).strftime('%Y-%m-%d'):
         pm=pre[0]
         gmp={}
         for x in pre:gmp.setdefault(x['leagueAr'],[]).append(x)
@@ -288,6 +288,10 @@ for c,sd in S.items():
     ST[c]=t3['team']
 save('news/state.json',json.dumps(ST,ensure_ascii=False))
 os.makedirs('news',exist_ok=True)
+for _k,_v in list(NL.items()):
+    if _v.get('kind') in ('preview','league-preview'):
+        save(_k+'index.html',f"<!doctype html><html lang='ar'><head><meta charset='utf-8'><meta name='robots' content='noindex'><link rel='canonical' href='{BASE}/news/'><meta http-equiv='refresh' content='0;url={BASE}/news/'><title>انتقلت الصفحة</title></head><body><a href='{BASE}/news/'>الأخبار</a></body></html>")
+        del NL[_k]
 json.dump(NL,open('news/list.json','w',encoding='utf-8'),ensure_ascii=False)
 ART=[(a,t) for a,t in [('news-offside-rule','قاعدة التسلل في كرة القدم: شرح مبسط بالأمثلة'),('news-var-explained','حكم الفيديو المساعد VAR: ماذا يراجع بالضبط؟'),('news-cards-explained','البطاقة الصفراء والحمراء: متى تُشهر ولماذا؟'),('news-how-leagues-work','كيف يعمل نظام الدوري والكأس؟ الفرق بين البطولتين'),('news-match-time-zones','كيف نعرض أوقات المباريات بتوقيت غرينتش وبلدان المنطقة'),('news-penalty-kick','ركلة الجزاء: متى تُحتسب وكيف تُنفذ؟'),('news-stoppage-time','الوقت بدل الضائع: كيف يُحدد ولماذا يختلف؟')] if os.path.exists(a+'.html')]
 SRCX=[('UEFA','https://www.uefa.com'),('FIFA','https://www.fifa.com'),('الاتحاد الأفريقي (CAF)','https://www.cafonline.com'),('الدوري الإنجليزي الممتاز','https://www.premierleague.com'),('الليغا','https://www.laliga.com'),('البوندسليغا','https://www.bundesliga.com'),('الجامعة الملكية المغربية لكرة القدم','https://www.frmf.ma')]
