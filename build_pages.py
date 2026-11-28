@@ -10,7 +10,7 @@ main{max-width:760px;margin:auto;padding:16px}h1{font-size:26px}h2{color:var(--g
 footer{max-width:760px;margin:auto;padding:16px;color:var(--m);font-size:12px;border-top:1px solid var(--line)}</style>"""
 def page(fn,title,body,desc=''):
     nav=''.join(f'<a href="{h}" class="{"on" if h==fn else ""}">{t}</a>' for h,t in NAV)
-    open(fn,'w',encoding='utf-8').write(f'''<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} | لايف كورة (Livekoora)</title><meta name="description" content="{desc or title}"><link rel="canonical" href="{BASE}/{fn}"><meta property="og:type" content="website"><meta property="og:locale" content="ar_MA"><meta property="og:site_name" content="لايف كورة"><meta property="og:title" content="{title} | لايف كورة"><meta property="og:description" content="{desc or title}"><meta property="og:url" content="{BASE}/{fn}">{CSS}</head><body><nav>{nav}</nav><main>{body}</main><footer>جدول مباريات ونتائج بتوقيت المغرب. أماكن المشاهدة هي القنوات الرسمية فقط. Football data provided by the Football-Data.org API.</footer></body></html>''')
+    open(fn,'w',encoding='utf-8').write(f'''<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} | لايف كورة (Livekoora)</title><meta name="description" content="{desc or title}"><link rel="canonical" href="{BASE}/{fn}"><meta property="og:type" content="website"><meta property="og:locale" content="ar_MA"><meta property="og:site_name" content="لايف كورة"><meta property="og:title" content="{title} | لايف كورة"><meta property="og:description" content="{desc or title}"><meta property="og:url" content="{BASE}/{fn}">{CSS}</head><body><nav>{nav}</nav><main>{body}</main><footer>جدول مباريات ونتائج بتوقيت غرينتش (GMT). أماكن المشاهدة هي القنوات الرسمية فقط. Football data provided by the Football-Data.org API.</footer></body></html>''')
 ARTS=[
 ('legal-watch-morocco','أين تشاهد كرة القدم قانونيا في المغرب؟','دليل القنوات الرسمية للدوري المغربي والدوريات الأوروبية وكأس العالم.',
 '''<p>مشاهدة المباريات عبر مواقع البث المقرصن مشكلة قانونية، وغالبا ما تأتي مع إعلانات مزعجة وبرامج خبيثة وجودة متقطعة. الخبر الجيد أن أغلب المباريات الكبرى لها ناقل رسمي واضح، وبعضها مجاني.</p>
@@ -22,7 +22,7 @@ ARTS=[
 '''<p>في أغلب الدوريات يحصل الفريق على 3 نقاط للفوز ونقطة للتعادل وصفر للخسارة. يتصدر الجدول الفريق الأكثر نقاطا.</p>
 <h2>فارق الأهداف</h2><p>عندما تتساوى فرق في النقاط يفصل بينها غالبا فارق الأهداف، أي الأهداف المسجلة ناقص الأهداف المستقبلة. بعض الدوريات تعتمد المواجهات المباشرة أولا، مثل الليغا.</p>
 <h2>النتيجة النهائية والنتيجة الحية</h2><p>في هذا الموقع، النتيجة بجانب كلمة مباشر قد تتأخر بضع دقائق، لأننا نستعمل مزود بيانات مجاني. للنتيجة اللحظية الدقيقة استعمل القناة الناقلة أو تطبيقها الرسمي.</p>
-<h2>التوقيت</h2><p>كل الأوقات في الموقع بتوقيت المغرب. إذا كنت خارج المغرب فاحسب الفارق مع توقيتك المحلي.</p>'''),
+<h2>التوقيت</h2><p>كل الأوقات في الموقع بتوقيت غرينتش (GMT)، وبجانبها أوقات المغرب والسعودية ومصر والجزائر والإمارات.</p>'''),
 ('champions-league-format','كيف تعمل مرحلة الدوري في دوري أبطال أوروبا؟','الصيغة الحالية بالدوري الموحد وأدوار الملحق وما يعنيه ذلك للمتابعين.',
 '''<p>منذ موسم 2024-2025 تخلت البطولة عن مرحلة المجموعات التقليدية، وصارت فرق المسابقة في جدول واحد يلعب فيه كل فريق عددا محددا من المباريات ضد خصوم مختلفين.</p>
 <h2>من يتأهل؟</h2><p>الفرق الأفضل في الجدول تتأهل مباشرة إلى دور الستة عشر، والفرق التي تليها تلعب ملحقا على مباراتين لتكمل البقية. الفرق الأضعف تخرج من المسابقة.</p>
@@ -34,7 +34,7 @@ ARTS=[
 ]
 for slug,t,d,b in ARTS: page(slug+'.html',t,f'<h1>{t}</h1><p class="m">{d}</p>{b}<p><a href="articles.html">كل المقالات</a></p>',d)
 page('articles.html','مقالات','<h1>مقالات</h1>'+''.join(f'<div class="card"><h3><a href="{s}.html">{t}</a></h3><div class="m">{d}</div></div>' for s,t,d,b in ARTS)+'<div id="previews"></div><script src="previews.js"></script>')
-page('about.html','من نحن','''<h1>من نحن</h1><p>"لايف كورة" (Livekoora) موقع عربي بسيط يعرض جدول المباريات والنتائج بتوقيت المغرب، ويدلك على القناة الرسمية التي تنقل كل مسابقة. الاسم لا يعني أننا نبث مباريات: نحن لا نعرض فيديو ولا نقدم أي بث، والنتائج قد تتأخر بضع دقائق.</p>
+page('about.html','من نحن','''<h1>من نحن</h1><p>"لايف كورة" (Livekoora) موقع عربي بسيط يعرض جدول المباريات والنتائج بتوقيت غرينتش (GMT)، ويدلك على القناة الرسمية التي تنقل كل مسابقة. الاسم لا يعني أننا نبث مباريات: نحن لا نعرض فيديو ولا نقدم أي بث، والنتائج قد تتأخر بضع دقائق.</p>
 <h2>ماذا نفعل؟</h2><p>نجمع جدول المباريات والنتائج من مزود بيانات مرخص، ونكتب مقالات تشرح كيف تتابع كرة القدم بطريقة قانونية.</p>
 <h2>ما لا نفعله</h2><p>لا نعرض ولا نضع روابط لأي بث مقرصن أو غير مرخص. أماكن المشاهدة المذكورة هي القنوات والمنصات الرسمية حسب الإعلانات المنشورة.</p>
 <h2>مصدر البيانات</h2><p>Football data provided by the Football-Data.org API. قد تتأخر النتائج بعدة دقائق.</p>
@@ -53,4 +53,4 @@ page('terms.html','شروط الاستخدام','''<h1>شروط الاستخدا
 <h2>التغييرات</h2><p>قد نعدل هذه الشروط من وقت لآخر، واستمرارك في استعمال الموقع يعني قبولك بها.</p>''')
 # auto previews from data.json
 open('previews.js','w').write("""fetch('data.json').then(r=>r.json()).then(D=>{const up=D.matches.filter(m=>m.state==='pre').sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6);if(!up.length)return;
-document.getElementById('previews').innerHTML='<h2>المباريات القادمة</h2>'+up.map(m=>`<div class="card"><h3>${m.homeAr||m.home} ضد ${m.awayAr||m.away}</h3><div class="m">${m.leagueAr} · ${m.localDay} ${m.localTime} بتوقيت المغرب${m.tv?' · '+m.tv:''}</div></div>`).join('')});""")
+document.getElementById('previews').innerHTML='<h2>المباريات القادمة</h2>'+up.map(m=>`<div class="card"><h3>${m.homeAr||m.home} ضد ${m.awayAr||m.away}</h3><div class="m">${m.leagueAr} · ${m.localDay} ${m.localTime} بتوقيت غرينتش (GMT)${m.tv?' · '+m.tv:''}</div></div>`).join('')});""")
