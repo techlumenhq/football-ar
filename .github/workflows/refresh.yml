@@ -34,6 +34,9 @@ jobs:
         env:
           HIGHLIGHTLY_KEY: ${{ secrets.HIGHLIGHTLY_KEY }}
         run: node fetch_hl.mjs
+      - name: Press headlines (GDELT, links only)
+        continue-on-error: true
+        run: node fetch_press.mjs
       - name: Install tzdata
         run: pip install tzdata
       - name: Add Morocco time and Arabic names
@@ -48,5 +51,5 @@ jobs:
         run: |
           git config user.name "refresh-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add -A details data.json arab.json hl.json standings.json index.html match league team standings teams news sitemap.xml news-sitemap.xml robots.txt
+          git add -A details data.json arab.json hl.json press.json standings.json index.html match league team standings teams news sitemap.xml news-sitemap.xml robots.txt
           git diff --cached --quiet || (git commit -m "Update data" && git pull --rebase -X theirs && git push)
