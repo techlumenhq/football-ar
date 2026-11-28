@@ -133,6 +133,53 @@ if S:
     for c in ['PL','PD','SA','BL1','FL1']:
         if c in S:cl+=f"<h2>{e(LN[c])}</h2><div class='grid'>"+''.join(f"<a href='{BASE}/team/{slug(r['team'])}/'><img src='{e(r['logo'] or '')}' alt='' loading='lazy' width='26' height='26'>{e(tar(r['team']))}</a>" for r in sorted(S[c]['table'],key=lambda r:tar(r['team'])))+'</div>'
     write("teams/index.html","الأندية: صفحات الفرق والنتائج","صفحة لكل نادٍ في الدوريات الكبرى مع ترتيبه ومبارياته ونتائجه الأخيرة.","<h1>الأندية</h1><p class='m'>اختر النادي لترى ترتيبه ومبارياته القادمة ونتائجه.</p>"+cl,on='teams')
+
+# ---- news: daily recaps generated from our own data + hub
+import glob as _gl
+WD=['الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت','الأحد']
+MO=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','غشت','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
+def dn(day):
+    d=datetime.strptime(day,'%Y-%m-%d');return f"{WD[d.weekday()]} {d.day} {MO[d.month-1]} {d.year}"
+def gl(n):
+    return 'هدف واحد' if n==1 else 'هدفان' if n==2 else f'{n} أهداف' if 3<=n<=10 else f'{n} هدفا'
+def mb(n):
+    return 'مباراة واحدة' if n==1 else 'مباراتان' if n==2 else f'{n} مباريات' if 3<=n<=10 else f'{n} مباراة'
+def gi(m):return int(m['homeScore'] or 0),int(m['awayScore'] or 0)
+try:NL=json.load(open('news/list.json',encoding='utf-8'))
+except Exception:NL={}
+bydays={}
+for m in ms:bydays.setdefault(m['localDay'],[]).append(m)
+for day,L in sorted(bydays.items()):
+    if day>D['today'] or any(x['state']!='post' for x in L) or len(L)<3:continue
+    L.sort(key=lambda x:x['date'])
+    tot=sum(sum(gi(x)) for x in L);hw=sum(1 for x in L if gi(x)[0]>gi(x)[1]);aw=sum(1 for x in L if gi(x)[0]<gi(x)[1]);dr=len(L)-hw-aw
+    top=max(L,key=lambda x:(sum(gi(x)),abs(gi(x)[0]-gi(x)[1])));big=max(L,key=lambda x:abs(gi(x)[0]-gi(x)[1]))
+    cs=sum(1 for x in L if 0 in gi(x))
+    title=f"حصاد مباريات {dn(day)}: {mb(len(L))} و{gl(tot)}"
+    intro=f"أقيمت يوم {dn(day)} {mb(len(L))} في الدوريات التي نغطيها، سجلت فيها الفرق {gl(tot)} بمعدل {tot/len(L):.1f} هدف في المباراة. انتهت {mb(hw)} بفوز أصحاب الأرض و{mb(aw)} بفوز الضيوف و{mb(dr)} بالتعادل."
+    hi=f"أكثر المباريات تسجيلا كانت مباراة {top['homeAr']} و{top['awayAr']} في {top['leagueAr']}، وانتهت {gi(top)[0]}-{gi(top)[1]} بمجموع {gl(sum(gi(top)))}."
+    if abs(gi(big)[0]-gi(big)[1])>=3:hi+=f" وأكبر فارق في النتيجة سجل في مباراة {big['homeAr']} و{big['awayAr']} ({gi(big)[0]}-{gi(big)[1]})."
+    hi+=f" وفي {mb(cs).replace('مباراتان','مباراتين')} لم تهتز شباك أحد الفريقين."
+    body=f"<h1>{e(title)}</h1><p class='m'>تقرير آلي من نتائج المباريات المنتهية · لايف كورة</p><p>{e(intro)}</p><p>{e(hi)}</p>"
+    gm={}
+    for x in L:gm.setdefault(x['leagueAr'],[]).append(x)
+    for lg_,xs in gm.items():
+        body+=f"<h2>{e(lg_)}</h2>"+''.join(row(x) for x in xs)
+    body+=f"<p class='m'>الأرقام من نتائج نهائية منشورة عبر واجهة Football-Data.org ويمكن أن تُصحح لاحقا. راجع <a href='{BASE}/standings/'>الترتيب المحدث</a>.</p>"
+    ldn={'@context':'https://schema.org','@type':'NewsArticle','headline':title,'inLanguage':'ar','datePublished':day,'author':{'@type':'Organization','name':'لايف كورة'},'publisher':{'@type':'Organization','name':'لايف كورة'},'mainEntityOfPage':f'{BASE}/news/{day}/'}
+    write(f"news/{day}/index.html",title,intro,body,ldn,on='news')
+    NL[day]={'title':title,'desc':intro}
+os.makedirs('news',exist_ok=True)
+json.dump(NL,open('news/list.json','w',encoding='utf-8'),ensure_ascii=False)
+ART=[('news-offside-rule','قاعدة التسلل في كرة القدم: شرح مبسط بالأمثلة'),('news-var-explained','حكم الفيديو المساعد VAR: ماذا يراجع بالضبط؟'),('news-cards-explained','البطاقة الصفراء والحمراء: متى تُشهر ولماذا؟'),('news-how-leagues-work','كيف يعمل نظام الدوري والكأس؟ الفرق بين البطولتين'),('news-match-time-zones','كيف تعرف موعد المباراة بتوقيت بلدك؟')]
+SRC=[('UEFA','https://www.uefa.com'),('FIFA','https://www.fifa.com'),('الاتحاد الأفريقي (CAF)','https://www.cafonline.com'),('الدوري الإنجليزي الممتاز','https://www.premierleague.com'),('الليغا','https://www.laliga.com'),('البوندسليغا','https://www.bundesliga.com'),('الجامعة الملكية المغربية لكرة القدم','https://www.frmf.ma')]
+hub='<h1>أخبار الرياضة</h1><p class="m">تقارير أصلية تُكتب من النتائج الرسمية المنشورة، ومقالات شرح كتبناها بأنفسنا. لا ننسخ من المواقع الأخرى.</p>'
+if NL:
+    hub+='<h2>حصاد المباريات</h2>'+''.join(f"<div class='card'><h3><a href='{BASE}/news/{k}/'>{e(v['title'])}</a></h3><div class='m'>{e(v['desc'])}</div></div>" for k,v in sorted(NL.items(),reverse=True)[:30])
+hub+='<h2>مقالات وشروحات</h2>'+''.join(f"<div class='card'><h3><a href='{BASE}/{a}.html'>{e(t)}</a></h3></div>" for a,t in ART)
+hub+="<h2>مصادر رسمية للأخبار</h2><p class='m'>للأخبار العاجلة والبيانات الرسمية (انتقالات، عقوبات، تغيير مواعيد) راجع المواقع الرسمية:</p><div class='grid'>"+''.join(f"<a href='{u}' rel='noopener nofollow' target='_blank'>{e(n)} ↗</a>" for n,u in SRC)+'</div>'
+write('news/index.html','أخبار كرة القدم: حصاد المباريات وتقارير','حصاد يومي للمباريات والنتائج، شروحات قوانين كرة القدم، وروابط المصادر الرسمية.',hub,on='news')
+
 # index prerender
 today=D['today'];tm=[m for m in ms if m['localDay']==today] or ms[:20]
 tm.sort(key=lambda x:x['date'])
@@ -147,7 +194,8 @@ open('index.html','w',encoding='utf-8').write(h)
 import glob as _g
 NEWS=sorted(os.path.basename(x) for x in _g.glob('news-*.html'))
 static=['','live/','about.html','contact.html','privacy.html','terms.html','articles.html','legal-watch-morocco.html','how-to-read-standings.html','champions-league-format.html','botola-guide.html']+NEWS
-allu=[BASE+'/'+s for s in static]+urls
+allu=[BASE+'/'+s for s in static]+urls+[BASE+'/news/'+k+'/' for k in NL]
+allu=list(dict.fromkeys(allu))
 now=datetime.now(timezone.utc).strftime('%Y-%m-%d')
 open('sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{u}</loc><lastmod>{now}</lastmod></url>' for u in allu)+'</urlset>')
 open('robots.txt','w').write(f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
