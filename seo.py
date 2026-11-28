@@ -137,7 +137,7 @@ today=D['today'];tm=[m for m in ms if m['localDay']==today] or ms[:20]
 tm.sort(key=lambda x:x['date'])
 ssr=''.join(f'<div class="m"><div class="time">{m["localTime"] if m["state"]=="pre" else "انتهت" if m["state"]=="post" else "جارية"}</div><div class="team"><span>{e(m["homeAr"])}</span></div><div class="score">{sc(m)}</div><div class="team"><span>{e(m["awayAr"])}</span></div><div class="tv">أين تشاهد: <b>{e(m.get("tv") or "غير مؤكد، تحقق من مزودك")}</b></div></div>' for m in tm)
 ld=''.join(f'<script type="application/ld+json">{json.dumps(ev(m),ensure_ascii=False)}</script>' for m in tm[:20])
-links=' · '.join(f'<a href="league/{SLUG.get(c,slug(c))}/">{e(L[0]["leagueAr"])}</a>' for c,L in leagues.items())+'<br>'
+links=' · '.join(f'<a href="league/{SLUG.get(c,slug(c))}/">{e(LN.get(c) or L[0]["leagueAr"])}</a>' for c,L in leagues.items())+'<br>'
 h=open('index.html',encoding='utf-8').read()
 for k,v in (('SSR',ssr),('LD',ld),('LINKS',links)):
     h=re.sub(f'<!--{k}-->.*?<!--/{k}-->',lambda _:f'<!--{k}-->{v}<!--/{k}-->',h,flags=re.S)
