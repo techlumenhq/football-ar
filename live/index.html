@@ -41,7 +41,7 @@ footer{max-width:860px;margin:auto;padding:14px 16px 40px;color:var(--m);font-si
 <script>
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const approx=m=>{if(m.ht)return 'استراحة';if(m.minute)return '~'+m.minute+' د';const e=Math.floor((Date.now()-Date.parse(m.date))/60000);if(e<1)return '';const n=e<=45?e:e<=62?45:e<=107?e-15:'90+';return '~'+n+' د'};
-function run(){fetch('/data.json?t='+Date.now()).then(r=>r.json()).then(D=>{
+function run(){fetch('/data.json?t='+Date.now()).then(r=>r.json()).then(D=>{D.matches.forEach(m=>{if(m.state==='pre'&&Date.now()-Date.parse(m.date)>=0&&Date.now()-Date.parse(m.date)<3.3*3600e3)m.state='in'});
  document.getElementById('gen').textContent='آخر تحديث للبيانات: '+D.generated.slice(11,16)+' GMT';
  const L=D.matches.filter(m=>m.state==='in').sort((a,b)=>a.date.localeCompare(b.date));
  document.getElementById('live').innerHTML=L.length?L.map(m=>`<div class="card"><div class="min">${esc(m.leagueAr)} · جارية ${approx(m)}</div><div class="lv"><a class="t" href="/match/${m.id}/"><img src="${m.homeLogo}" alt="" width="32" height="32"><span>${esc(m.homeAr||m.home)}</span></a><span class="sc" dir="rtl"><b>${m.homeScore}</b><i>-</i><b>${m.awayScore}</b></span><a class="t" href="/match/${m.id}/"><img src="${m.awayLogo}" alt="" width="32" height="32"><span>${esc(m.awayAr||m.away)}</span></a></div><p class="m" style="margin:8px 0 0">أين تشاهد: <span class="ch">${esc(m.tv||'غير مؤكد، تحقق من مزودك')}</span></p></div>`).join(''):'<div class="card m">لا توجد مباريات جارية الآن. شاهد القادمة أدناه.</div>';
