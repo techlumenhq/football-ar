@@ -1,4 +1,9 @@
 # adds GMT day/time plus other countries' local times (zoneinfo)
+import zoneinfo
+try:
+    import tzdata
+    zoneinfo.reset_tzpath(to=[])
+except Exception:pass
 import json;from zoneinfo import ZoneInfo;from datetime import datetime,timezone
 U=timezone.utc
 C={'ma':'Africa/Casablanca','sa':'Asia/Riyadh','eg':'Africa/Cairo','dz':'Africa/Algiers','ae':'Asia/Dubai'}
