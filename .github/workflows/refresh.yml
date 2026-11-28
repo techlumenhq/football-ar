@@ -20,11 +20,15 @@ jobs:
         run: node fetch_fd.mjs
       - name: Add Morocco time and Arabic names
         run: python3 localize.py
+      - name: Match details
+        env:
+          FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
+        run: node fetch_details.mjs
       - name: SEO pages
         run: rm -rf match league team && python3 seo.py
       - name: Commit data
         run: |
           git config user.name "refresh-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add -A data.json index.html match league team sitemap.xml robots.txt
+          git add -A details data.json index.html match league team sitemap.xml robots.txt
           git diff --cached --quiet || (git commit -m "Update data" && git push)
