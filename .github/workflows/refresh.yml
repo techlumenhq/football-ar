@@ -34,8 +34,10 @@ jobs:
         env:
           HIGHLIGHTLY_KEY: ${{ secrets.HIGHLIGHTLY_KEY }}
         run: node fetch_hl.mjs
-      - name: Press headlines (GDELT, links only)
+      - name: Press headlines (Currents API, links only)
         continue-on-error: true
+        env:
+          CURRENTS_KEY: ${{ secrets.CURRENTS_KEY }}
         run: node fetch_press.mjs
       - name: Install tzdata
         run: pip install tzdata
