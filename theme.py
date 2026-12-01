@@ -37,6 +37,23 @@ tr.z1 td.pos{box-shadow:inset -3px 0 var(--g)}tr.zd td.pos{box-shadow:inset -3px
 footer{max-width:860px;margin:auto;padding:14px 16px 40px;color:var(--m);font-size:12px;line-height:1.9;border-top:1px solid var(--line)}
 .logo{white-space:nowrap}bdi.ap{direction:ltr;unicode-bidi:isolate}
 @media(max-width:560px){.top div{flex-wrap:wrap;gap:2px 8px;padding:8px 14px}.top nav{width:100%;margin:0}.top nav a{padding:5px 9px;font-size:12.5px}.logo{font-size:18px}}
+
+.pill{display:inline-block;padding:3px 12px;border-radius:999px;font-size:12px;font-weight:800;background:var(--card2);border:1px solid var(--line);color:var(--m)}
+.pill.live{background:rgba(34,211,107,.15);color:var(--g);border-color:rgba(34,211,107,.4)}
+.pill.post{background:rgba(255,77,94,.12);color:var(--red);border-color:rgba(255,77,94,.35)}
+.mhero{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:18px 16px;margin:12px 0;text-align:center}
+.mhero .side{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:800;font-size:15px;line-height:1.4}
+.mhero .side img{width:56px;height:56px;object-fit:contain}
+.mhero .mid{flex:1.2;display:flex;flex-direction:column;align-items:center;gap:6px}
+.thero{justify-content:flex-start;text-align:right;gap:16px}
+.thero>img{width:64px;height:64px;object-fit:contain}
+.bigsc{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.chips span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:12.5px;color:var(--m)}
+.chips b{color:var(--t);font-variant-numeric:tabular-nums}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--m);margin:4px 0 0}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px}
+@media(max-width:640px){.hx{display:none}table{min-width:0;font-size:12.5px}th,td{padding:8px 5px}.mhero{padding:14px 10px}.mhero .side img{width:44px;height:44px}.mhero .side{font-size:13.5px}.bigsc{font-size:27px}}
 figure.hero{margin:16px 0}figure.hero figcaption{margin-top:6px;font-size:12px}</style>'''
 def header(on=''):
     items=[('','المباريات','index'),('live/','المباشر','live'),('tomorrow/','الغد','tomorrow'),('news/','الأخبار','news'),('standings/','الترتيب','standings'),('teams/','الأندية','teams'),('articles.html','مقالات','articles'),('about.html','من نحن','about'),('contact.html','اتصل بنا','contact')]

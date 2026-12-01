@@ -61,8 +61,8 @@ def extra(m):
     o=''
     if d.get('venue') or d.get('attendance') or d.get('referees'):
         o+='<h2>معلومات</h2><p>'+' · '.join(x for x in [('الملعب: '+e(d['venue'])) if d.get('venue') else '',('الحضور: '+str(d['attendance'])) if d.get('attendance') else '',('الحكم: '+e(', '.join(d['referees']))) if d.get('referees') else '',('الجولة: '+str(d['matchday'])) if d.get('matchday') else ''] if x)+'</p>'
-    if d.get('goals'):o+='<h2>الأهداف</h2>'+''.join(f"<div class='row'><span>{g['min']}' {e(g['scorer'] or '')}</span><span class='m'>{e(g['team'] or '')}{(' · تمريرة: '+e(g['assist'])) if g.get('assist') else ''}</span></div>" for g in d['goals'])
-    if d.get('bookings'):o+='<h2>البطاقات</h2>'+''.join(f"<div class='row'><span>{b['min']}' {e(b['player'] or '')}</span><span class='m'>{'صفراء' if 'YELLOW' in (b['card'] or '') and 'RED' not in (b['card'] or '') else 'حمراء'} · {e(b['team'] or '')}</span></div>" for b in d['bookings'])
+    if d.get('goals'):o+='<h2>الأهداف</h2>'+''.join(f"<div class='row'><span>⚽ {g['min']}' {e(g['scorer'] or '')}</span><span class='m'>{e(g['team'] or '')}{(' · تمريرة: '+e(g['assist'])) if g.get('assist') else ''}</span></div>" for g in d['goals'])
+    if d.get('bookings'):o+='<h2>البطاقات</h2>'+''.join(f"<div class='row'><span>{'🟥' if 'RED' in (b['card'] or '') else '🟨'} {b['min']}' {e(b['player'] or '')}</span><span class='m'>{'صفراء' if 'YELLOW' in (b['card'] or '') and 'RED' not in (b['card'] or '') else 'حمراء'} · {e(b['team'] or '')}</span></div>" for b in d['bookings'])
     if d['home']['lineup'] or d['away']['lineup']:o+=f"<h2>التشكيلة: {e(m['homeAr'])}</h2>{plist(d['home'])}<h2>التشكيلة: {e(m['awayAr'])}</h2>{plist(d['away'])}"
     if d.get('subs'):o+='<h2>التبديلات</h2>'+''.join(f"<div class='row'><span>{s['min']}' ↓ {e(s['out'] or '')} ↑ {e(s['in'] or '')}</span><span class='m'>{e(s['team'] or '')}</span></div>" for s in d['subs'])
     h=d.get('h2h')
@@ -89,8 +89,8 @@ def table_html(c,limit=None,full=True):
     rows=''
     for r in (T[:limit] if limit else T):
         cl='z1' if r['pos']<=4 and c!='CL' else ('z1' if c=='CL' and r['pos']<=8 else ('zd' if dn and r['pos']>n-dn else ''))
-        rows+=f"<tr class='{cl}'><td class='pos'>{r['pos']}</td><td class='tm'><a href='{BASE}/team/{slug(r['team'])}/'><img src='{e(r['logo'] or '')}' alt='' loading='lazy' width='22' height='22'>{e(tar(r['team']))}</a></td><td>{r['p']}</td><td>{r['w']}</td><td>{r['d']}</td><td>{r['l']}</td><td>{r['gf']}:{r['ga']}</td><td>{r['gd']:+d}</td><td class='pts'>{r['pts']}</td>"+(f"<td>{ftag(r['form'])}</td>" if full else '')+'</tr>'
-    return f"<div class='tw'><table><thead><tr><th>#</th><th class='tm'>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له:عليه</th><th>فارق</th><th>نقاط</th>"+("<th>آخر 5</th>" if full else '')+f"</tr></thead><tbody>{rows}</tbody></table></div>"
+        rows+=f"<tr class='{cl}'><td class='pos'>{r['pos']}</td><td class='tm'><a href='{BASE}/team/{slug(r['team'])}/'><img src='{e(r['logo'] or '')}' alt='' loading='lazy' width='22' height='22'>{e(tar(r['team']))}</a></td><td>{r['p']}</td><td>{r['w']}</td><td>{r['d']}</td><td>{r['l']}</td><td class='hx'>{r['gf']}:{r['ga']}</td><td class='hx'>{r['gd']:+d}</td><td class='pts'>{r['pts']}</td>"+(f"<td>{ftag(r['form'])}</td>" if full else '')+'</tr>'
+    return f"<div class='tw'><table><thead><tr><th>#</th><th class='tm'>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th class='hx'>له:عليه</th><th class='hx'>فارق</th><th>نقاط</th>"+("<th>آخر 5</th>" if full else '')+f"</tr></thead><tbody>{rows}</tbody></table></div>"
 def analysis(c):
     T=S[c]['table']
     if len(T)<4:return ''
@@ -112,7 +112,22 @@ for m in ms:
     t=lt(m);tv=m.get('tv') or 'غير مؤكد'
     ti=f"{m['homeAr']} ضد {m['awayAr']}"
     d=f"موعد مباراة {ti} في {m['leagueAr']} يوم {t:%Y-%m-%d} الساعة {t:%H:%M} بتوقيت غرينتش (GMT)، والقناة الرسمية الناقلة: {tv}."
-    body=f"<h1>{e(ti)}</h1><p>{e(m['leagueAr'])} · {t:%Y-%m-%d} · {t:%H:%M} GMT</p><p>{' · '.join(c[0]+' '+t.astimezone(ZoneInfo(c[1])).strftime('%H:%M') for c in CN.values())}</p><h2>النتيجة</h2><p style='font-size:28px'>{e(m['homeAr'])} {sc(m)} {e(m['awayAr'])}</p><h2>أين تشاهد</h2><p>{e(tv)} (القناة الرسمية حسب الإعلانات المنشورة، تأكد من مزودك).</p><p><a href='{BASE}/league/{SLUG.get(m['league'],slug(m['league']))}/'>{e(m['leagueAr'])}</a> · {tl(m['home'],m['homeAr'])} · {tl(m['away'],m['awayAr'])}</p>"+extra(m)
+    lg_url=f"{BASE}/league/{SLUG.get(m['league'],slug(m['league']))}/"
+    stl,stc={'pre':('قادمة',''),'in':('جارية 🔴','live'),'post':('انتهت','post')}[m['state']]
+    hl,al=e(m.get('homeLogo') or ''),e(m.get('awayLogo') or '')
+    him=f"<img src='{hl}' alt='' loading='lazy'>" if hl else ''
+    aim=f"<img src='{al}' alt='' loading='lazy'>" if al else ''
+    if m['state']=='pre':
+        mid=f"<div class='bigsc'>{t:%H:%M}</div><div class='m'>بتوقيت غرينتش · المغرب {t.astimezone(ZoneInfo('Africa/Casablanca')):%H:%M}</div>"
+    else:
+        mid=f"<div class='bigsc'>{sc(m)}</div>"
+    chips='<span>غرينتش <b>'+f"{t:%H:%M}"+'</b></span>'+''.join(f"<span>{c[0]} <b>{t.astimezone(ZoneInfo(c[1])):%H:%M}</b></span>" for c in CN.values())
+    body=(f"<h1>{e(ti)}</h1>"
+      f"<div class='mhero'><div class='side'>{him}<div>{e(m['homeAr'])}</div></div>"
+      f"<div class='mid'><span class='pill {stc}'>{stl}</span>{mid}<div class='m'>{e(m['leagueAr'])} · {t:%Y-%m-%d}</div></div>"
+      f"<div class='side'>{aim}<div>{e(m['awayAr'])}</div></div></div>"
+      f"<div class='card'>📺 <b>{e(tv)}</b> — القناة الرسمية حسب الإعلانات المنشورة، تأكد من مزودك.</div>"
+      f"<h2>التوقيت</h2><div class='chips'>{chips}</div>"+extra(m)+f"<p><a href='{lg_url}'>{e(m['leagueAr'])}</a> · {tl(m['home'],m['homeAr'])} · {tl(m['away'],m['awayAr'])}</p>")
     write(f"match/{m['id']}/index.html",f"{ti} | {t:%Y-%m-%d}",d,body,ev(m))
 # league pages
 leagues={}
@@ -123,22 +138,29 @@ for c,L in leagues.items():
     tv=L[0].get('tv') if L else None
     st=''
     if c in S:
-        st=analysis(c)+f"<h2>جدول الترتيب</h2><p class='m'>موسم <bdi>{S[c]['season']}/{str(int(S[c]['season'])+1)[2:]}</bdi> · الأخضر مراكز التأهل الأعلى والأحمر مراكز الأسفل</p>"+table_html(c)
+        st=analysis(c)+f"<h2>جدول الترتيب</h2><p class='m'>موسم <bdi>{S[c]['season']}/{str(int(S[c]['season'])+1)[2:]}</bdi></p>"+table_html(c)+"<div class='lg'><span><i style='background:var(--g)'></i>مراكز التأهل الأعلى</span><span><i style='background:var(--red)'></i>مراكز الأسفل</span></div>"
+
     write(f"league/{SLUG.get(c,slug(c))}/index.html",f"{n}: الترتيب والمباريات والنتائج",f"ترتيب {n} الحالي ومواعيد ونتائج المباريات بتوقيت غرينتش (GMT)، مع القناة الرسمية الناقلة.",f"<h1>{e(n)}</h1><p class='m'>القناة الناقلة: {e(tv or 'غير مؤكد')}</p>"+st+("<h2>المباريات</h2>"+''.join(row(x) for x in L) if L else ''),on='standings')
 # standings hub
 if S:
-    hub=''.join(f"<h2><a href='{BASE}/league/{SLUG[c]}/'>{e(LN[c])}</a></h2>"+table_html(c,None,False) for c in ['PL','PD','SA','BL1','FL1','CL'] if c in S)
-    write("standings/index.html","ترتيب الدوريات الأوروبية الكبرى","ترتيب الدوري الإنجليزي والإسباني والإيطالي والألماني والفرنسي ودوري أبطال أوروبا، يتحدث تلقائيا.",f"<h1>ترتيب الدوريات</h1><p class='m'>الأخضر مراكز التأهل الأعلى والأحمر مراكز الأسفل. اضغط على اسم البطولة لترى الترتيب مع المباريات وآخر 5 نتائج.</p>"+hub,on='standings')
+    hub=''.join(f"<h2><a href='{BASE}/league/{SLUG[c]}/'>{e(LN[c])}</a></h2>"+table_html(c,None,False)+"<div class='lg'><span><i style='background:var(--g)'></i>مراكز التأهل الأعلى</span><span><i style='background:var(--red)'></i>مراكز الأسفل</span></div>" for c in ['PL','PD','SA','BL1','FL1','CL'] if c in S)
+    write("standings/index.html","ترتيب الدوريات الأوروبية الكبرى","ترتيب الدوري الإنجليزي والإسباني والإيطالي والألماني والفرنسي ودوري أبطال أوروبا، يتحدث تلقائيا.",f"<h1>ترتيب الدوريات</h1><p class='m'>اضغط على اسم البطولة لترى الترتيب مع المباريات وآخر 5 نتائج.</p>"+hub,on='standings')
 # team pages
 teams={}
 for m in ms:
     teams.setdefault(m['home'],(m['homeAr'],[]))[1].append(m);teams.setdefault(m['away'],(m['awayAr'],[]))[1].append(m)
 for en,(ar,L) in teams.items():
     L.sort(key=lambda x:x['date']);sb=''
+    tlogo=(team_pos[en][1].get('logo') or '') if en in team_pos else ''
+    if not tlogo:
+        for x in L:
+            if x['home']==en and x.get('homeLogo'):tlogo=x['homeLogo'];break
+            if x['away']==en and x.get('awayLogo'):tlogo=x['awayLogo'];break
     if en in team_pos:
         c,r=team_pos[en]
         sb=f"<div class='hint'>يحتل <b>{e(ar)}</b> المركز <b>{r['pos']}</b> في {e(LN[c])} برصيد {pts_w(r['pts'])} بعد {r['p']} مباراة ({r['w']} فوز، {r['d']} تعادل، {r['l']} خسارة)، وسجل {r['gf']} واستقبل {r['ga']}. {('آخر النتائج: '+ftag(r['form'])) if r.get('form') else ''}<br><a href='{BASE}/league/{SLUG[c]}/'>شاهد ترتيب {e(LN[c])} كاملا</a></div>"
-    write(f"team/{slug(en)}/index.html",f"{ar}: المباريات والنتائج والترتيب",f"مواعيد ونتائج مباريات {ar} القادمة والأخيرة وترتيبه في الدوري بتوقيت غرينتش (GMT) وأين تشاهدها.",f"<h1>{e(ar)}</h1>"+sb+"<h2>المباريات</h2>"+''.join(row(x) for x in L),on='teams')
+    hero=(f"<div class='mhero thero'><img src='{e(tlogo)}' alt=''><div><h1 style='margin:0'>{e(ar)}</h1><div class='m'>المباريات والنتائج والترتيب</div></div></div>" if tlogo else f"<h1>{e(ar)}</h1>")
+    write(f"team/{slug(en)}/index.html",f"{ar}: المباريات والنتائج والترتيب",f"مواعيد ونتائج مباريات {ar} القادمة والأخيرة وترتيبه في الدوري بتوقيت غرينتش (GMT) وأين تشاهدها.",hero+sb+"<h2>المباريات</h2>"+''.join(row(x) for x in L),on='teams')
 # clubs hub
 if S:
     cl=''
