@@ -237,6 +237,8 @@ try:NL=json.load(open('news/list.json',encoding='utf-8'))
 except Exception:NL={}
 for k in list(NL):
     if '/' not in k:NL['news/'+k+'/']=dict(NL.pop(k),date=k,kind='recap')
+for _v in NL.values():
+    if _v.get('rumor') and not _v['title'].startswith(('تقارير','يُقال','إشاعة')):_v['title']='تقارير: '+_v['title']
 def newspage(path,title,desc,main,day,kind,kws,m=None,sub='',related=()):
     url=f"{BASE}/{path}"
     img=''
