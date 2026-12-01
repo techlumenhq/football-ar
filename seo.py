@@ -33,10 +33,16 @@ def row(m):
     t=lt(m)
     return f'<div class="row"><a href="{BASE}/match/{m["id"]}/">{e(m["homeAr"])} {sc(m)} {e(m["awayAr"])}</a><span class="m">{t:%Y-%m-%d} {t:%H:%M} GMT</span></div>'
 def ev(m):
-    t=lt(m);st={'pre':'EventScheduled','in':'EventScheduled','post':'EventScheduled'}[m['state']]
+    t=lt(m);st={'pre':'EventScheduled','in':'EventScheduled','post':'EventCompleted'}[m['state']]
+    vn=''
+    try:
+        dd=rd(m['id'])
+        if dd and dd.get('venue'):vn=dd['venue']
+    except Exception:pass
     return {'@context':'https://schema.org','@type':'SportsEvent','name':f"{m['home']} vs {m['away']}",'startDate':t.isoformat(),'eventStatus':'https://schema.org/'+st,
       'sport':'Association football','url':f"{BASE}/match/{m['id']}/",'inLanguage':'ar',
       'homeTeam':{'@type':'SportsTeam','name':m['home']},'awayTeam':{'@type':'SportsTeam','name':m['away']},
+      'location':{'@type':'Place','name':vn or m['league']},
       'organizer':{'@type':'SportsOrganization','name':m['league']}}
 import glob
 def rd(i):
