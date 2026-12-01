@@ -89,7 +89,7 @@ def table_html(c,limit=None,full=True):
     rows=''
     for r in (T[:limit] if limit else T):
         cl='z1' if r['pos']<=4 and c!='CL' else ('z1' if c=='CL' and r['pos']<=8 else ('zd' if dn and r['pos']>n-dn else ''))
-        rows+=f"<tr class='{cl}'><td class='pos'>{r['pos']}</td><td class='tm'><a href='{BASE}/team/{slug(r['team'])}/'><img src='{e(r['logo'] or '')}' alt='' loading='lazy' width='22' height='22'>{e(tar(r['team']))}</a></td><td>{r['p']}</td><td>{r['w']}</td><td>{r['d']}</td><td>{r['l']}</td><td class='hx'>{r['gf']}:{r['ga']}</td><td class='hx'>{r['gd']:+d}</td><td class='pts'>{r['pts']}</td>"+(f"<td>{ftag(r['form'])}</td>" if full else '')+'</tr>'
+        rows+=f"<tr class='{cl}'><td class='pos'>{r['pos']}</td><td class='tm'><a href='{BASE}/team/{slug(r['team'])}/'><img src='{e(r['logo'] or '')}' alt='' loading='lazy' width='22' height='22'>{e(tar(r['team']))}</a></td><td>{r['p']}</td><td>{r['w']}</td><td>{r['d']}</td><td>{r['l']}</td><td class='hx'>{r['gf']}:{r['ga']}</td><td class='hx'><bdi>{r['gd']:+d}</bdi></td><td class='pts'>{r['pts']}</td>"+(f"<td>{ftag(r['form'])}</td>" if full else '')+'</tr>'
     return f"<div class='tw'><table><thead><tr><th>#</th><th class='tm'>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th class='hx'>له:عليه</th><th class='hx'>فارق</th><th>نقاط</th>"+("<th>آخر 5</th>" if full else '')+f"</tr></thead><tbody>{rows}</tbody></table></div>"
 def analysis(c):
     T=S[c]['table']
