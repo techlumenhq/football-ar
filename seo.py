@@ -167,7 +167,7 @@ def pickph(path,seed=''):
         if k in PH and _re.search(r'(?:^|[-/])'+k+r'(?:/|$)',path):
             L=_aslist(PH[k]);return L[_zl.crc32((path+seed).encode())%len(L)]
     g=[]
-    for k in ('g0','g1','g2'):
+    for k in ('g0','g1','g2','g3'):
         if k in PH:g.extend(_aslist(PH[k]))
     return g[_zl.crc32((path+seed).encode())%len(g)] if g else None
 # team-aware photo: the stadium of a team in the article, else its league pool
