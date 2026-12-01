@@ -254,7 +254,7 @@ def newspage(path,title,desc,main,day,kind,kws,m=None,sub='',related=()):
         {'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'الرئيسية','item':BASE+'/'},{'@type':'ListItem','position':2,'name':'الأخبار','item':BASE+'/news/'},{'@type':'ListItem','position':3,'name':title,'item':url}]}]
     write(path+'index.html',title,desc,body,ld,on='news',kw=kws,img=(ldimg[0] if ldimg else ''),typ='article',pub=day+'T00:00:00+00:00')
     NL[path]={'title':title,'desc':desc,'date':day,'kind':kind,'img':(path+'card.svg' if m is not None else ''),'photo':(ph['thumb'] if ph else ''),'photod':(ph if ph else None),'kw':kws,'alt':(f"{m['homeAr']} {m['awayAr']}" if m is not None else '')}
-kindname={'recap':'حصاد يومي','league-recap':'نتائج الدوري','preview':'مباريات الغد','league-preview':'معاينة الدوري','leader':'الترتيب','change':'تغيير في الصدارة','article':'مقال شرح'}
+kindname={'recap':'حصاد يومي','league-recap':'نتائج الدوري','preview':'مباريات الغد','league-preview':'معاينة الدوري','leader':'الترتيب','change':'تغيير في الصدارة','article':'مقال شرح','daily':'أخبار اليوم'}
 bydays={}
 for m in ms:bydays.setdefault(m['localDay'],[]).append(m)
 today_=D['today']
@@ -357,7 +357,19 @@ def thumb(k,v):
     elif v.get('img'):im=f"<img src='{BASE}/{v['img']}' alt='{e(v.get('alt') or v['title'])}' loading='lazy' width='200' height='75' style='width:200px;height:auto;border-radius:10px;float:right;margin-left:12px'>"
     else:im=''
     return f"<div class='card' style='overflow:hidden'>{im}<h3><a href='{BASE}/{k}'>{e(v['title'])}</a></h3><div class='m'>{e(v['date'])} · {e(kindname.get(v['kind'],''))}</div><div class='m'>{e(v['desc'])}</div></div>"
-latest=sorted([kv for kv in NL.items() if kv[1]['kind']!='topic'],key=lambda kv:(kv[1]['date'],kv[0]),reverse=True)
+latest=sorted([kv for kv in NL.items() if kv[1]['kind']!='topic' and not (kv[1]['kind']=='daily' and kv[1].get('date')==today_)],key=lambda kv:(kv[1]['date'],kv[0]),reverse=True)
+DAILY=sorted([(k,v) for k,v in NL.items() if v.get('kind')=='daily' and v.get('date')==today_],key=lambda kv:-kv[1].get('ord',0))
+if DAILY:
+    def _dtag(v):
+        r="<span class='tag'>"+e(v.get('cat','أخبار'))+"</span>"
+        if v.get('rumor'):r+=" <span class='tag tag2'>تقارير غير مؤكدة</span>"
+        return r
+    def _dmeta(v):return "<span class='nmeta'>"+e(dn(v['date']))+" · "+e(v.get('time',''))+" GMT</span>"
+    _k0,_v0=DAILY[0];_p0=_v0.get('photod') or {}
+    hub+=("<h2>أخبار اليوم</h2><a class='hcard' href='"+BASE+'/'+_k0+"'><img src='"+_p0.get('thumb','')+"' alt='"+e(_v0.get('alt') or _v0['title'])+"'><span class='ov'>"+_dtag(_v0)+"<h2>"+e(_v0['title'])+"</h2>"+_dmeta(_v0)+"</span></a>")
+    for _k,_v in DAILY[1:5]:
+        _ph=(_v.get('photod') or {}).get('thumb','')
+        hub+=("<a class='ncard' href='"+BASE+'/'+_k+"'><span class='tx'><span class='cat'>"+e(_v.get('cat','أخبار'))+"</span>"+(" <span class='tag tag2'>تقارير</span>" if _v.get('rumor') else '')+"<h3>"+e(_v['title'])+"</h3>"+_dmeta(_v)+"</span>"+("<img src='"+_ph+"' alt='"+e(_v.get('alt') or _v['title'])+"' loading='lazy'>" if _ph else '')+"</a>")
 hub+='<h2>أقسام الأخبار</h2><div class="grid">'+''.join(f"<a href='{BASE}/news/topic-{t[0]}/'>{e(t[1])}</a>" for t in TOP)+'</div>'
 _f=next(((k,v) for k,v in latest if v.get('photo')),None)
 if _f:
