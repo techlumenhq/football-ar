@@ -22,7 +22,7 @@ def write(path,title,desc,body,ld=None,on='',kw=None,img='',typ='website',pub=''
     os.makedirs(os.path.dirname(path) or '.',exist_ok=True)
     u=BASE+'/'+path.replace('index.html','')
     urls.append(u)
-    j=f'<script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script>' if ld else ''
+    j=(ld if isinstance(ld,str) else f'<script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script>') if ld else ''
     k=f'<meta name="keywords" content="{e(", ".join(kw))}">' if kw else ''
     im=f'<meta property="og:image" content="{e(img)}"><meta name="twitter:card" content="summary_large_image">' if img else '<meta name="twitter:card" content="summary">'
     pb=f'<meta property="article:published_time" content="{pub}">' if pub else ''
@@ -374,10 +374,20 @@ h=open('index.html',encoding='utf-8').read()
 for k,v in (('SSR',ssr),('LD',ld),('LINKS',links)):
     h=re.sub(f'<!--{k}-->.*?<!--/{k}-->',lambda _:f'<!--{k}-->{v}<!--/{k}-->',h,flags=re.S)
 open('index.html','w',encoding='utf-8').write(h)
+# tomorrow page
+from datetime import timedelta as _td2
+tmr=(datetime.strptime(today,'%Y-%m-%d')+_td2(days=1)).strftime('%Y-%m-%d')
+tw=[m for m in ms if m['localDay']==tmr]
+tw.sort(key=lambda x:x['date'])
+twbody=f"<h1>مباريات الغد {tmr}</h1><p class='m'>جدول مباريات الغد بتوقيت غرينتش (GMT) مع القناة الرسمية الناقلة لكل مباراة. لمباريات اليوم راجع <a href='{BASE}/'>الصفحة الرئيسية</a>.</p>"
+if tw:twbody+=''.join(row(x) for x in tw)
+else:twbody+="<p class='m'>لا توجد مباريات مبرمجة غدا في البطولات التي نغطيها حاليا.</p>"
+twld=''.join(f'<script type="application/ld+json">{json.dumps(x,ensure_ascii=False)}</script>' for x in [ev(x) for x in tw[:20]]+[{'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'الرئيسية','item':BASE+'/'},{'@type':'ListItem','position':2,'name':'مباريات الغد','item':BASE+'/tomorrow/'}]}])
+write('tomorrow/index.html',f'مباريات الغد {tmr}: الجدول والقنوات الناقلة',f'جدول مباريات الغد {tmr} بتوقيت غرينتش (GMT) في الدوريات الكبرى والبطولة الاحترافية المغربية، مع القناة الرسمية الناقلة لكل مباراة.',twbody,twld,on='tomorrow',kw=['مباريات الغد','جدول مباريات الغد','مواعيد مباريات الغد','القنوات الناقلة'])
 # sitemap, robots
 import glob as _g
 NEWS=sorted(os.path.basename(x) for x in _g.glob('news-*.html'))
-static=['','live/','about.html','contact.html','privacy.html','terms.html','articles.html','legal-watch-morocco.html','how-to-read-standings.html','champions-league-format.html','botola-guide.html']+NEWS
+static=['','live/','tomorrow/','about.html','contact.html','privacy.html','terms.html','articles.html','legal-watch-morocco.html','how-to-read-standings.html','champions-league-format.html','botola-guide.html']+NEWS
 allu=[BASE+'/'+s for s in static]+urls+[BASE+'/'+k for k in NL]
 allu=list(dict.fromkeys(allu))
 now=datetime.now(timezone.utc).strftime('%Y-%m-%d')
