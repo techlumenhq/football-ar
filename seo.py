@@ -231,7 +231,7 @@ def newspage(path,title,desc,main,day,kind,kws,m=None,sub='',related=()):
          'publisher':{'@type':'Organization','name':'لايف كورة','url':BASE+'/'},'mainEntityOfPage':{'@type':'WebPage','@id':url}},
         {'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'الرئيسية','item':BASE+'/'},{'@type':'ListItem','position':2,'name':'الأخبار','item':BASE+'/news/'},{'@type':'ListItem','position':3,'name':title,'item':url}]}]
     write(path+'index.html',title,desc,body,ld,on='news',kw=kws,img=(ldimg[0] if ldimg else ''),typ='article',pub=day+'T00:00:00+00:00')
-    NL[path]={'title':title,'desc':desc,'date':day,'kind':kind,'img':(path+'card.svg' if m is not None else ''),'photo':(ph['thumb'] if ph else ''),'kw':kws,'alt':(f"{m['homeAr']} {m['awayAr']}" if m is not None else '')}
+    NL[path]={'title':title,'desc':desc,'date':day,'kind':kind,'img':(path+'card.svg' if m is not None else ''),'photo':(ph['thumb'] if ph else ''),'photod':(ph if ph else None),'kw':kws,'alt':(f"{m['homeAr']} {m['awayAr']}" if m is not None else '')}
 kindname={'recap':'حصاد يومي','league-recap':'نتائج الدوري','preview':'مباريات الغد','league-preview':'معاينة الدوري','leader':'الترتيب','change':'تغيير في الصدارة','article':'مقال شرح'}
 bydays={}
 for m in ms:bydays.setdefault(m['localDay'],[]).append(m)
@@ -339,7 +339,7 @@ latest=sorted([kv for kv in NL.items() if kv[1]['kind']!='topic'],key=lambda kv:
 hub+='<h2>أقسام الأخبار</h2><div class="grid">'+''.join(f"<a href='{BASE}/news/topic-{t[0]}/'>{e(t[1])}</a>" for t in TOP)+'</div>'
 _f=next(((k,v) for k,v in latest if v.get('photo')),None)
 if _f:
-    _p=pickph(_f[0]);hub+=phfig(_p,_f[1]['title'])+f"<h2><a href='{BASE}/{_f[0]}'>{e(_f[1]['title'])}</a></h2>"
+    _p=(_f[1].get('photod') or pickph(_f[0]));hub+=phfig(_p,_f[1]['title'])+f"<h2><a href='{BASE}/{_f[0]}'>{e(_f[1]['title'])}</a></h2>"
 hub+='<h2>آخر الأخبار</h2>'+''.join(thumb(k,v) for k,v in latest[:40])
 try:PRS=json.load(open('press.json',encoding='utf-8'))
 except Exception:PRS={'items':[]}
