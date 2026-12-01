@@ -53,5 +53,5 @@ jobs:
         run: |
           git config user.name "refresh-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add -A details data.json arab.json hl.json press.json standings.json index.html match league team standings teams news sitemap.xml news-sitemap.xml robots.txt
+          git add -A details data.json arab.json hl.json press.json standings.json index.html tomorrow match league team standings teams news sitemap.xml news-sitemap.xml robots.txt
           git diff --cached --quiet || (git commit -m "Update data" && git pull --rebase -X theirs && git push)
