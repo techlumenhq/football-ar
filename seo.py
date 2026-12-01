@@ -192,6 +192,9 @@ def pickph(path,seed=''):
     for k in ('g0','g1','g2','g3'):
         if k in PH:g.extend(_aslist(PH[k]))
     return g[_zl.crc32((path+seed).encode())%len(g)] if g else None
+try:TPH=json.load(open('teamph.json',encoding='utf-8'))
+except Exception:TPH={}
+TOPPH=TPH.pop('_topic',{})
 # team-aware photo: the stadium of a team in the article, else its league pool
 TEAM_PH={'man united':('premier-league',0),'manchester united':('premier-league',0),
 'liverpool':('premier-league',1),'arsenal':('premier-league',2),'chelsea':('premier-league',3),
@@ -201,6 +204,8 @@ TEAM_PH={'man united':('premier-league',0),'manchester united':('premier-league'
 'psg':('ligue-1',0),'paris saint-germain':('ligue-1',0),'paris sg':('ligue-1',0),
 'milan':('serie-a',0),'ac milan':('serie-a',0),'inter':('serie-a',0),'inter milan':('serie-a',0),'internazionale':('serie-a',0)}
 def matchph(m,path,seed=''):
+    for _n in (m.get('home',''),m.get('away','')):
+        if _n in TPH:return TPH[_n]
     for name in (str(m.get('home','')).lower(),str(m.get('away','')).lower()):
         if name in TEAM_PH:
             k,i=TEAM_PH[name];L=_aslist(PH.get(k,[]))
@@ -240,7 +245,7 @@ def newspage(path,title,desc,main,day,kind,kws,m=None,sub='',related=()):
         save(path+'card.svg','<?xml version="1.0" encoding="UTF-8"?>'+svgcard(m,sub or day,False))
         ldimg=[url+'card.svg']
         img=f'<figure class="hero">{svgcard(m,sub or day,True)}<figcaption class="m">بطاقة من تصميم لايف كورة. شارات الأندية من واجهة بيانات المصدر وتعود لأصحابها.</figcaption></figure>'
-    ph=(matchph(m,path,day) if m is not None else pickph(path,day))
+    ph=(matchph(m,path,day) if m is not None else (TOPPH.get(path.replace('news/topic-','').strip('/')) or pickph(path,day)))
     if ph:img=phfig(ph,title)+img;ldimg=[ph['thumb']]+ldimg
     rel=''.join(f"<a href='{BASE}/{u}'>{e(t)}</a>" for u,t in related)
     body=(f"<nav class='m' aria-label='مسار التصفح'><a href='{BASE}/'>الرئيسية</a> › <a href='{BASE}/news/'>الأخبار</a> › {e(kindname.get(kind,'تقرير'))}</nav>"
