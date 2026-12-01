@@ -1,7 +1,7 @@
 BASE='https://livekooraofficial.com'
-CSS='''<meta name="theme-color" content="#070b09"><style>
+CSS='''<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#070b09"><style>
 :root{--bg:#070b09;--card:#111b15;--card2:#16231b;--line:#1f3026;--g:#22d36b;--g2:#0fb35a;--t:#f1f7f3;--m:#8ea396;--red:#ff4d5e;--gold:#ffc83d;--r:16px}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 420px at 85% -80px,rgba(34,211,107,.14),transparent 70%),var(--bg);color:var(--t);font-family:system-ui,"Segoe UI","Noto Sans Arabic",Tahoma,Arial,sans-serif;line-height:1.9;min-height:100vh}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 420px at 85% -80px,rgba(34,211,107,.14),transparent 70%),var(--bg);color:var(--t);font-family:'Cairo','Noto Sans Arabic',Tahoma,Arial,sans-serif;line-height:1.9;min-height:100vh}
 a{color:var(--g);text-decoration:none}a:hover{text-decoration:underline}
 .top{position:sticky;top:0;z-index:20;background:rgba(7,11,9,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .top div{max-width:860px;margin:auto;padding:10px 16px;display:flex;align-items:center;gap:14px}

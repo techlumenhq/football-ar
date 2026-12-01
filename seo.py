@@ -161,11 +161,32 @@ def gi(m):return int(m['homeScore'] or 0),int(m['awayScore'] or 0)
 import re as _re,zlib as _zl
 try:PH=json.load(open('photos.json',encoding='utf-8'))
 except Exception:PH={}
-def pickph(path):
+def _aslist(v):return v if isinstance(v,list) else [v]
+def pickph(path,seed=''):
     for k in ['premier-league','la-liga','serie-a','bundesliga','ligue-1','champions-league','spl','egy','uae','mar','cafcl','cafcc']:
-        if k in PH and _re.search(r'(?:^|[-/])'+k+r'(?:/|$)',path):return PH[k]
-    g=[PH[k] for k in ('g0','g1','g2') if k in PH]
-    return g[_zl.crc32(path.encode())%len(g)] if g else None
+        if k in PH and _re.search(r'(?:^|[-/])'+k+r'(?:/|$)',path):
+            L=_aslist(PH[k]);return L[_zl.crc32((path+seed).encode())%len(L)]
+    g=[]
+    for k in ('g0','g1','g2'):
+        if k in PH:g.extend(_aslist(PH[k]))
+    return g[_zl.crc32((path+seed).encode())%len(g)] if g else None
+# team-aware photo: the stadium of a team in the article, else its league pool
+TEAM_PH={'man united':('premier-league',0),'manchester united':('premier-league',0),
+'liverpool':('premier-league',1),'arsenal':('premier-league',2),'chelsea':('premier-league',3),
+'barça':('la-liga',2),'barcelona':('la-liga',2),
+'atleti':('la-liga',1),'atletico madrid':('la-liga',1),'atlético madrid':('la-liga',1),'real madrid':('la-liga',0),
+'bayern':('bundesliga',0),'bayern munich':('bundesliga',0),'dortmund':('bundesliga',1),'borussia dortmund':('bundesliga',1),
+'psg':('ligue-1',0),'paris saint-germain':('ligue-1',0),'paris sg':('ligue-1',0),
+'milan':('serie-a',0),'ac milan':('serie-a',0),'inter':('serie-a',0),'inter milan':('serie-a',0),'internazionale':('serie-a',0)}
+def matchph(m,path,seed=''):
+    for name in (str(m.get('home','')).lower(),str(m.get('away','')).lower()):
+        if name in TEAM_PH:
+            k,i=TEAM_PH[name];L=_aslist(PH.get(k,[]))
+            if len(L)>i:return L[i]
+    lg=SLUG.get(m.get('league',''),'')
+    if lg and lg in PH:
+        L=_aslist(PH[lg]);return L[_zl.crc32((path+seed).encode())%len(L)]
+    return pickph(path,seed)
 def phfig(p,alt):
     if not p:return ''
     cr=f"صورة: {e(p['author'])} · الترخيص {e(p['license'])} · <a href='{p['page']}' rel='noopener nofollow' target='_blank'>Wikimedia Commons</a>"
@@ -197,7 +218,7 @@ def newspage(path,title,desc,main,day,kind,kws,m=None,sub='',related=()):
         save(path+'card.svg','<?xml version="1.0" encoding="UTF-8"?>'+svgcard(m,sub or day,False))
         ldimg=[url+'card.svg']
         img=f'<figure class="hero">{svgcard(m,sub or day,True)}<figcaption class="m">بطاقة من تصميم لايف كورة. شارات الأندية من واجهة بيانات المصدر وتعود لأصحابها.</figcaption></figure>'
-    ph=pickph(path)
+    ph=(matchph(m,path,day) if m is not None else pickph(path,day))
     if ph:img=phfig(ph,title)+img;ldimg=[ph['thumb']]+ldimg
     rel=''.join(f"<a href='{BASE}/{u}'>{e(t)}</a>" for u,t in related)
     body=(f"<nav class='m' aria-label='مسار التصفح'><a href='{BASE}/'>الرئيسية</a> › <a href='{BASE}/news/'>الأخبار</a> › {e(kindname.get(kind,'تقرير'))}</nav>"
@@ -211,7 +232,7 @@ def newspage(path,title,desc,main,day,kind,kws,m=None,sub='',related=()):
         {'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'الرئيسية','item':BASE+'/'},{'@type':'ListItem','position':2,'name':'الأخبار','item':BASE+'/news/'},{'@type':'ListItem','position':3,'name':title,'item':url}]}]
     write(path+'index.html',title,desc,body,ld,on='news',kw=kws,img=(ldimg[0] if ldimg else ''),typ='article',pub=day+'T00:00:00+00:00')
     NL[path]={'title':title,'desc':desc,'date':day,'kind':kind,'img':(path+'card.svg' if m is not None else ''),'photo':(ph['thumb'] if ph else ''),'kw':kws,'alt':(f"{m['homeAr']} {m['awayAr']}" if m is not None else '')}
-kindname={'recap':'حصاد يومي','league-recap':'نتائج الدوري','preview':'مواعيد وقنوات','league-preview':'معاينة الدوري','leader':'الترتيب','change':'تغيير في الصدارة','article':'مقال شرح'}
+kindname={'recap':'حصاد يومي','league-recap':'نتائج الدوري','preview':'مباريات الغد','league-preview':'معاينة الدوري','leader':'الترتيب','change':'تغيير في الصدارة','article':'مقال شرح'}
 bydays={}
 for m in ms:bydays.setdefault(m['localDay'],[]).append(m)
 today_=D['today']
@@ -242,6 +263,7 @@ for day,L in sorted(bydays.items()):
     for x in L:gm.setdefault((x['league'],x['leagueAr']),[]).append(x)
     for (c,lg_),xs in gm.items():
         if day>today_:continue
+        if c not in ('PL','PD','SA','BL1','FL1','CL'):continue
         fin=[x for x in xs if x['state']=='post']
         if not xs or len(fin)!=len(xs):continue
         tot=sum(sum(gi(x)) for x in xs);top=max(xs,key=lambda x:(sum(gi(x)),abs(gi(x)[0]-gi(x)[1])))
@@ -256,61 +278,33 @@ for day,L in sorted(bydays.items()):
         sl=lgslug(top)
         main+=f"<p><a href='{BASE}/league/{sl}/'>صفحة {e(lg_)}: الترتيب والمباريات</a></p>"
         newspage(f'news/{day}/{sl}/',title,intro,main,day,'league-recap',['نتائج '+lg_,lg_,'كرة القدم'],top,dn(day),[(f'news/{day}/','حصاد مباريات '+dn(day))] if f'news/{day}/' in NL else [])
-    # previews of upcoming matches
+    # daily preview: tomorrow's matches (trending piece, regenerated every run)
     pre=[x for x in L if x['state']=='pre']
-    if False and day>=today_ and pre and day<=(datetime.strptime(today_,'%Y-%m-%d')+__import__('datetime').timedelta(days=2)).strftime('%Y-%m-%d'):
-        pm=pre[0]
+    tmr_=(datetime.strptime(today_,'%Y-%m-%d')+__import__('datetime').timedelta(days=1)).strftime('%Y-%m-%d')
+    if day==tmr_ and pre:
+        BIGLG={'CL':4,'PD':3,'PL':3,'SA':2,'BL1':2,'FL1':1,'SPL':1,'MAR':1}
+        BIGTEAMS=['ريال مدريد','برشلونة','أتلتيكو','مانشستر','ليفربول','أرسنال','تشيلسي','توتنهام','نيوكاسل','بايرن','دورتموند','يوفنتوس','ميلان','إنتر','باريس','نابولي','الهلال','النصر','الرجاء','الوداد']
+        def hot(x):return BIGLG.get(x['league'],0)+sum(1 for t in BIGTEAMS if t in x['homeAr'] or t in x['awayAr'])
+        top=max(pre,key=hot)
+        WD2=['الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت','الأحد']
+        MO2=['يناير','فبراير','مارس','أبريل','ماي','يونيو','يوليوز','غشت','شتنبر','أكتوبر','نونبر','دجنبر']
+        d2=datetime.strptime(day,'%Y-%m-%d')
+        dname=f"{WD2[d2.weekday()]} {d2.day} {MO2[d2.month-1]} {d2.year}"
+        def mtime(x):
+            hh,mm=x['localTime'].split(':');ma=(int(hh)+1)%24
+            return f"{x['localTime']} غرينتش ({ma:02d}:{mm} المغرب)"
         gmp={}
         for x in pre:gmp.setdefault(x['leagueAr'],[]).append(x)
-        title=f"مباريات {dn(day)}: المواعيد بتوقيت غرينتش والقنوات"
-        intro=f"تقام يوم {dn(day)} {mb(len(pre))} في {len(gmp)} بطولة نغطيها. أول مباراة تنطلق الساعة {pre[0]['localTime']} بتوقيت غرينتش بين {pre[0]['homeAr']} و{pre[0]['awayAr']}."
-        main=''
+        title=f"مباريات الغد: المواعيد والقنوات الناقلة ({dname})"
+        desc=f"دليل مباريات {dname}: {mb(len(pre))} في {len(gmp)} بطولة، بموعد كل مباراة بتوقيت غرينتش والمغرب وقناتها الرسمية الناقلة، وعلى رأسها {top['homeAr']} × {top['awayAr']}."
+        main=f"<h2>⭐ مباراة الغد: {e(top['homeAr'])} × {e(top['awayAr'])}</h2><div class='card'><div class='m'>🏆 {e(top['leagueAr'])}</div><div class='m'>🕐 {e(mtime(top))}</div><div class='m'>📺 <b>{e(top.get('tv') or 'تتحدد القناة قريبا')}</b></div></div>"
         for lg_,xs in gmp.items():
-            main+=f"<h2>{e(lg_)}</h2>"+''.join(f"<div class='row'><a href='{BASE}/match/{x['id']}/'>{e(x['homeAr'])} × {e(x['awayAr'])}</a><span class='m'>{x['localTime']} GMT · {e(x.get('tv') or 'القناة غير مؤكدة')}</span></div>" for x in xs)
-        main+=f"<p>المواعيد بتوقيت غرينتش وبجانبها توقيت المغرب والسعودية ومصر والجزائر والإمارات داخل صفحة كل مباراة. تابع <a href='{BASE}/'>جدول المباريات</a>.</p>"
-        newspage(f'news/preview-{day}/',title,intro,main,day,'preview',['مواعيد المباريات','القنوات الناقلة','جدول المباريات']+list(gmp),pm,'GMT '+pm['localTime'],[])
-        for lg_,xs in gmp.items():
-            sl=lgslug(xs[0]);t2=f"مواعيد {lg_} يوم {dn(day)}"
-            i2=f"{mb(len(xs))} في {lg_} يوم {dn(day)}. أولاها {xs[0]['homeAr']} ضد {xs[0]['awayAr']} الساعة {xs[0]['localTime']} بتوقيت غرينتش."
-            m2=''.join(f"<div class='row'><a href='{BASE}/match/{x['id']}/'>{e(x['homeAr'])} × {e(x['awayAr'])}</a><span class='m'>{x['localTime']} GMT</span></div>" for x in xs)+f"<p><a href='{BASE}/league/{sl}/'>صفحة {e(lg_)}</a></p>"
-            newspage(f'news/preview-{day}-{sl}/',t2,i2,m2,day,'league-preview',['مواعيد '+lg_,lg_,'كرة القدم'],xs[0],'GMT '+xs[0]['localTime'],[(f'news/preview-{day}/','مباريات '+dn(day))])
-# standings leader pages (evergreen URL, updated each run) and leader-change news
-try:ST=json.load(open('news/state.json',encoding='utf-8'))
-except Exception:ST={}
-for c,sd in S.items():
-    tb=sd.get('table') or []
-    if len(tb)<3 or c not in LN:continue
-    sl=SLUG.get(c,slug(c));ln=LN[c];t3=tb[0];nm=tar(t3['team'])
-    title=f"ترتيب {ln} الآن: {nm} في الصدارة"
-    gap=t3['pts']-tb[1]['pts']
-    intro=f"يتصدر {nm} ترتيب {ln} برصيد {pts_w(t3['pts'])} بعد {t3['p']} مباراة، بفارق {pts_w(gap) if gap else 'نقطة'.replace('نقطة','لا نقاط')} عن {tar(tb[1]['team'])}."
-    main=f"<p>{e(intro)}</p><h2>المراكز الأولى</h2><ol>"+''.join(f"<li>{e(tar(r['team']))}: {pts_w(r['pts'])} بعد {r['p']} مباراة ({r['w']} فوز، {r['d']} تعادل، {r['l']} خسارة)</li>" for r in tb[:5])+"</ol>"+f"<p><a href='{BASE}/league/{sl}/'>الترتيب الكامل لـ{e(ln)}</a> · <a href='{BASE}/standings/'>كل الترتيبات</a></p>"
-    newspage(f'news/leader-{sl}/',title,intro,main,today_,'leader',['ترتيب '+ln,ln,'المتصدر'],None,'',[])
-    prev=ST.get(c)
-    if prev and prev!=t3['team']:
-        pn=tar(prev);t4=f"تغيير في صدارة {ln}: {nm} يحل مكان {pn}"
-        i4=f"أصبح {nm} متصدرا لـ{ln} برصيد {pts_w(t3['pts'])} بعد أن كان {pn} في الصدارة."
-        newspage(f'news/{today_}/leader-change-{sl}/',t4,i4,f"<p>{e(i4)}</p><p><a href='{BASE}/league/{sl}/'>الترتيب الكامل</a></p>",today_,'change',['صدارة '+ln,ln,'الترتيب'],None,'',[(f'news/leader-{sl}/',title)])
-    ST[c]=t3['team']
-save('news/state.json',json.dumps(ST,ensure_ascii=False))
+            main+=f"<h2>{e(lg_)}</h2><ul>"+''.join(f"<li><b>{e(x['homeAr'])} × {e(x['awayAr'])}</b> — {e(mtime(x))} · {e(x.get('tv') or 'القناة غير مؤكدة')}</li>" for x in xs)+'</ul>'
+        main+=f"<p>يتجدد هذا الدليل يوميا: <a href='{BASE}/tomorrow/'>مباريات الغد</a> · <a href='{BASE}/standings/'>ترتيب الدوريات</a> · <a href='{BASE}/'>مباريات اليوم</a></p>"
+        newspage(f'news/preview-{day}/',title,desc,main,day,'preview',['مباريات الغد','القنوات الناقلة','مواعيد المباريات','الدوريات الأوروبية']+list(gmp),top,'GMT '+top['localTime'],[])
+# (leader/leader-change pages removed: mechanical filler; old URLs redirect to the hub below)
 os.makedirs('news',exist_ok=True)
-# data stories: notable finished matches (computed from our own results)
-kindname['story']='قصة من الأرقام';kindname['topic']='قسم'
-for day,L in sorted(bydays.items()):
-    if day>today_:continue
-    for x in L:
-        if x['state']!='post':continue
-        h,a=gi(x);diff=abs(h-a);tot=h+a
-        if diff>=3 or tot>=5:
-            w,l=(x['homeAr'],x['awayAr']) if h>a else (x['awayAr'],x['homeAr'])
-            if diff>=3:
-                title=f"{w} يكتسح {l} بنتيجة {max(h,a)}-{min(h,a)} في {x['leagueAr']}"
-                intro=f"فاز {w} على {l} بفارق {diff} أهداف في {x['leagueAr']} يوم {dn(day)}، وانتهت المباراة {h}-{a}."
-            else:
-                title=f"مباراة بسبعة أهداف تقريبا: {x['homeAr']} {h}-{a} {x['awayAr']}" if tot>=7 else f"وفرة أهداف: {x['homeAr']} {h}-{a} {x['awayAr']}"
-                intro=f"شهدت مباراة {x['homeAr']} و{x['awayAr']} في {x['leagueAr']} يوم {dn(day)} {tot} أهداف وانتهت {h}-{a}."
-            main=f"<p>{e(intro)}</p><p>الأرقام من بياناتنا المحدثة بعد المباراة. <a href='{BASE}/match/{x['id']}/'>تفاصيل المباراة</a> · <a href='{BASE}/league/{lgslug(x)}/'>ترتيب {e(x['leagueAr'])}</a></p>"
-            newspage(f"news/{day}/story-{x['id']}/",title[:100],intro,main,day,'story',['نتيجة مباراة',x['leagueAr'],x['homeAr'],x['awayAr']],x,'GMT '+x['localTime'],[(f'news/{day}/','حصاد مباريات '+dn(day))] if f'news/{day}/' in NL else [])
+kindname['topic']='قسم'
 # topic sections: evergreen explainers with links to official sources (no third-party text or photos)
 TOP=[('national-teams','المنتخبات الوطنية','أخبار المنتخبات: المغرب أولا ثم المنتخبات العربية والإفريقية والأوروبية. نتائج المنتخبات تظهر في صفحات المباريات عند توفرها، وللأخبار الرسمية (القوائم، التشكيلات، العقوبات) نحيلك على مصدرها.',[('الجامعة الملكية المغربية لكرة القدم','https://www.frmf.ma'),('الاتحاد الأفريقي CAF','https://www.cafonline.com'),('فيفا','https://www.fifa.com')]),
 ('transfers','الانتقالات','الانتقالات تعلنها الأندية رسميا على مواقعها وحساباتها. لا ننشر إشاعات، وكل خبر انتقال عندنا يرتبط بمصدر رسمي ويُكتب بصياغتنا.',[('فيفا: نظام الانتقالات','https://www.fifa.com'),('الاتحاد الأوروبي UEFA','https://www.uefa.com')]),
@@ -329,13 +323,13 @@ for sl,name,txt,srcs in TOP:
     main=f"<p>{e(txt)}</p><h2>مصادر رسمية</h2><ul>{links}</ul><h2>مقالات ذات صلة</h2><p><a href='{BASE}/articles.html'>شروحات وأدلة لايف كورة</a> · <a href='{BASE}/news/'>آخر الأخبار</a> · <a href='{BASE}/standings/'>الترتيب</a></p>"
     newspage(f'news/topic-{sl}/',f'{name}: أخبار وشروحات | لايف كورة',txt[:150],main,today_,'topic',[name,'كرة القدم','أخبار'],None,'',[])
 for _k,_v in list(NL.items()):
-    if _v.get('kind') in ('preview','league-preview'):
+    if _v.get('kind') in ('leader','change','story') or (_v.get('kind') in ('preview','league-preview') and str(_v.get('date',''))<today_):
         save(_k+'index.html',f"<!doctype html><html lang='ar'><head><meta charset='utf-8'><meta name='robots' content='noindex'><link rel='canonical' href='{BASE}/news/'><meta http-equiv='refresh' content='0;url={BASE}/news/'><title>انتقلت الصفحة</title></head><body><a href='{BASE}/news/'>الأخبار</a></body></html>")
         del NL[_k]
 json.dump(NL,open('news/list.json','w',encoding='utf-8'),ensure_ascii=False)
 ART=[(a,t) for a,t in [('news-offside-rule','قاعدة التسلل في كرة القدم: شرح مبسط بالأمثلة'),('news-var-explained','حكم الفيديو المساعد VAR: ماذا يراجع بالضبط؟'),('news-cards-explained','البطاقة الصفراء والحمراء: متى تُشهر ولماذا؟'),('news-how-leagues-work','كيف يعمل نظام الدوري والكأس؟ الفرق بين البطولتين'),('news-match-time-zones','كيف نعرض أوقات المباريات بتوقيت غرينتش وبلدان المنطقة'),('news-penalty-kick','ركلة الجزاء: متى تُحتسب وكيف تُنفذ؟'),('news-stoppage-time','الوقت بدل الضائع: كيف يُحدد ولماذا يختلف؟')] if os.path.exists(a+'.html')]
 SRCX=[('UEFA','https://www.uefa.com'),('FIFA','https://www.fifa.com'),('الاتحاد الأفريقي (CAF)','https://www.cafonline.com'),('الدوري الإنجليزي الممتاز','https://www.premierleague.com'),('الليغا','https://www.laliga.com'),('البوندسليغا','https://www.bundesliga.com'),('الجامعة الملكية المغربية لكرة القدم','https://www.frmf.ma')]
-hub='<h1>أخبار الرياضة</h1><p class="m">تقارير أصلية تُكتب آليا من نتائج ومواعيد المباريات في بياناتنا، ومقالات شرح كتبناها بأنفسنا. لا ننسخ من المواقع الأخرى.</p>'
+hub='<h1>أخبار كرة القدم العالمية</h1><p class="m">مقالات يومية متجددة عن الكرة العالمية: مباريات الغد والقنوات الناقلة، أبرز النتائج، والمواضيع الساخنة في الدوريات الكبرى. كل تقرير يُكتب من بياناتنا ولا ننسخ من المواقع الأخرى.</p>'
 def thumb(k,v):
     if v.get('photo'):im=f"<img src='{v['photo']}' alt='{e(v.get('alt') or v['title'])}' loading='lazy' width='200' height='120' style='width:200px;height:120px;object-fit:cover;border-radius:10px;float:right;margin-left:12px'>"
     elif v.get('img'):im=f"<img src='{BASE}/{v['img']}' alt='{e(v.get('alt') or v['title'])}' loading='lazy' width='200' height='75' style='width:200px;height:auto;border-radius:10px;float:right;margin-left:12px'>"
