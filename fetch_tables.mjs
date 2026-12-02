@@ -2,11 +2,11 @@
 // Terms (highlightly.net/terms/) allow storing and displaying the data on our own site. Never fails the build.
 import fs from 'fs';
 const KEY=process.env.HIGHLIGHTLY_KEY; if(!KEY){console.log('no key');process.exit(0)}
-const WANT={ // code -> [search names], expected country
-  SPL:{names:['Saudi Pro League','Saudi Professional League'],country:'Saudi Arabia'},
-  MAR:{names:['Botola Pro','Botola'],country:'Morocco'},
-  UAE:{names:['UAE Pro League','Arabian Gulf League','Pro League'],country:'United Arab Emirates'},
-  EGY:{names:['Egyptian Premier League','Premier League'],country:'Egypt'}};
+const WANT={ // code -> ISO countryCode + name regex (name spelling on Highlightly varies; countryCode is exact)
+  SPL:{cc:'SA',re:/pro|professional|roshn/i},
+  MAR:{cc:'MA',re:/botola/i},
+  UAE:{cc:'AE',re:/pro|arabian gulf/i},
+  EGY:{cc:'EG',re:/premier/i}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let S={};try{S=JSON.parse(fs.readFileSync('standings.json','utf8'))}catch{}
 let ST={ids:{},calls:0,day:''};try{const o=JSON.parse(fs.readFileSync('hlt.json','utf8'));if(o.day)ST=o}catch{}
@@ -27,12 +27,11 @@ for(const [code,cfg] of Object.entries(WANT)){
   try{
     let meta=ST.ids[code];
     if(!meta){
-      for(const nm of cfg.names){
-        const j=await get('https://soccer.highlightly.net/leagues?leagueName='+encodeURIComponent(nm));await sleep(1500);
-        const hit=(j.data||[]).find(l=>(l.country?.name||'').toLowerCase()===cfg.country.toLowerCase());
-        if(hit){const seasons=(hit.seasons||[]).map(s=>typeof s==='number'?s:s.season).filter(Boolean);
-          meta={id:hit.id,season:Math.max(...seasons)};break}
-      }
+      const j=await get('https://soccer.highlightly.net/leagues?countryCode='+cfg.cc+'&limit=100');await sleep(1500);
+      const hits=(j.data||[]).filter(l=>cfg.re.test(l.name||''));
+      const hit=hits.sort((a,b)=>(a.name||'').length-(b.name||'').length)[0];
+      if(hit){const seasons=(hit.seasons||[]).map(s=>typeof s==='number'?s:s.season).filter(Boolean);
+        meta={id:hit.id,season:Math.max(...seasons)}}
       if(!meta||!meta.id){console.log(code,'league not found');continue}
       ST.ids[code]=meta;
     }
