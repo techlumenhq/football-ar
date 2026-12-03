@@ -43,7 +43,7 @@ def ev(m):
     return {'@context':'https://schema.org','@type':'SportsEvent','name':f"{m['home']} vs {m['away']}",'startDate':t.isoformat(),'eventStatus':'https://schema.org/'+st,
       'sport':'Association football','url':f"{BASE}/match/{m['id']}/",'inLanguage':'ar',
       'homeTeam':{'@type':'SportsTeam','name':m['home']},'awayTeam':{'@type':'SportsTeam','name':m['away']},
-      'location':{'@type':'Place','name':vn or m['league']},
+      'location':{'@type':'Place','name':vn or m['league'],'address':vn or m['league']},
       'organizer':{'@type':'SportsOrganization','name':m['league']}}
 import glob
 def rd(i):
