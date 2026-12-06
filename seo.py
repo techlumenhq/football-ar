@@ -97,12 +97,12 @@ def analysis(c):
     T=S[c]['table']
     if len(T)<4:return ''
     a,b=T[0],T[1];gap=a['pts']-b['pts']
-    g=('بفارق '+pts_w(gap)+' عن '+tar(b.get('teamAr') or b['team'])) if gap>0 else ('بنفس رصيد '+tar(b['team'])+' من النقاط، ويفصل بينهما فارق الأهداف' if gap==0 else '')
+    g=('بفارق '+pts_w(gap)+' عن '+tar(b.get('teamAr') or b['team'])) if gap>0 else ('بنفس رصيد '+tar(b.get('teamAr') or b['team'])+' من النقاط، ويفصل بينهما فارق الأهداف' if gap==0 else '')
     o=f"يتصدر {tar(a.get('teamAr') or a['team'])} ترتيب {LN[c]} برصيد {pts_w(a['pts'])} بعد {a['p']} مباراة، {g}."
     att=max(T,key=lambda r:r['gf']);de=min(T,key=lambda r:r['ga'])
-    o+=f" أقوى هجوم لدى {tar(att['team'])} بـ{att['gf']} هدفا، وأفضل دفاع لدى {tar(de['team'])} الذي استقبل {de['ga']} هدفا."
+    o+=f" أقوى هجوم لدى {tar(att.get('teamAr') or att['team'])} بـ{att['gf']} هدفا، وأفضل دفاع لدى {tar(de.get('teamAr') or de['team'])} الذي استقبل {de['ga']} هدفا."
     if c!='CL':
-        last=T[-1];o+=f" وفي الأسفل يحتل {tar(last['team'])} المركز الأخير برصيد {pts_w(last['pts'])}."
+        last=T[-1];o+=f" وفي الأسفل يحتل {tar(last.get('teamAr') or last['team'])} المركز الأخير برصيد {pts_w(last['pts'])}."
     return f"<div class='hint'><b>قراءة سريعة من الأرقام:</b> {e(o)}<br><span class='m'>الملخص مكتوب آليا من جدول الترتيب الحالي، وأرقامه تتحدث مع كل تحديث للبيانات.</span></div>"
 team_pos={}
 for c,v in S.items():
