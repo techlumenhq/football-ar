@@ -381,11 +381,11 @@ if DAILY:
     for _k,_v in DAILY[1:5]:
         _ph=(_v.get('photod') or {}).get('thumb','')
         hub+=("<a class='ncard' href='"+BASE+'/'+_k+"'><span class='tx'><span class='cat'>"+e(_v.get('cat','أخبار'))+"</span>"+(" <span class='tag tag2'>تقارير</span>" if _v.get('rumor') else '')+"<h3>"+e(_v['title'])+"</h3>"+_dmeta(_v)+"</span>"+("<img src='"+_ph+"' alt='"+e(_v.get('alt') or _v['title'])+"' loading='lazy'>" if _ph else '')+"</a>")
-hub+='<h2>أقسام الأخبار</h2><div class="grid">'+''.join(f"<a href='{BASE}/news/topic-{t[0]}/'>{e(t[1])}</a>" for t in TOP)+'</div>'
 _f=next(((k,v) for k,v in latest if v.get('photo')),None)
 if _f:
     _p=(_f[1].get('photod') or pickph(_f[0]));hub+=phfig(_p,_f[1]['title'])+f"<h2><a href='{BASE}/{_f[0]}'>{e(_f[1]['title'])}</a></h2>"
 hub+='<h2>آخر الأخبار</h2>'+''.join(thumb(k,v) for k,v in latest[:40])
+hub+='<h2>أقسام الأخبار</h2><div class="grid">'+''.join(f"<a href='{BASE}/news/topic-{t[0]}/'>{e(t[1])}</a>" for t in TOP)+'</div>'
 try:PRS=json.load(open('press.json',encoding='utf-8'))
 except Exception:PRS={'items':[]}
 if PRS.get('items'):
