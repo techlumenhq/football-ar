@@ -15,12 +15,18 @@ D=json.load(open('data.json',encoding='utf-8'));ms=D['matches']
 SLUG={'PL':'premier-league','PD':'la-liga','FL1':'ligue-1','BL1':'bundesliga','SA':'serie-a','CL':'champions-league','SPL':'saudi-pro-league','EGY':'egyptian-league','UAE':'uae-pro-league','MAR':'botola-pro','CAFCL':'caf-champions-league','CAFCC':'caf-confederation-cup'}
 e=html.escape
 def _deacc(t):return unicodedata.normalize('NFKD',t).encode('ascii','ignore').decode('ascii')
-def slug(t):return re.sub(r'[^a-z0-9]+','-',_deacc(t).lower()).strip('-') or 'team'
+SLUGMAP={'barca':'barcelona','fenerbahce':'fenerbahce','esperance de tunis':'esperance-de-tunis','1 fc koln':'1-fc-koln','bodo glimt':'bodo-glimt','talaea el gaish':'talaea-el-gaish','codm de meknes':'codm-de-meknes'}
+def slug(t):
+    s=unicodedata.normalize('NFKD',str(t)).replace('ß','ss').replace('ø','o').replace('đ','d').replace('ł','l').replace('æ','ae')
+    s=''.join(c for c in s if not unicodedata.combining(c))
+    s=re.sub(r'[^a-z0-9]+','-',s.lower()).strip('-') or 'team'
+    return SLUGMAP.get(s,s)
 def slug_legacy(t):return re.sub(r'[^a-z0-9]+','-',t.lower()).strip('-') or 'team'
 CSS=theme.CSS
 urls=[]
 FMAP={}
 GATAG='<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5666061164447231" crossorigin="anonymous"></script><script async src="https://www.googletagmanager.com/gtag/js?id=G-DTBRQ130KP"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("consent","default",{analytics_storage:"denied",region:["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE","IS","LI","NO","GB","CH"]});gtag("js",new Date());gtag("config","G-DTBRQ130KP")</script>'
+ADUNIT='<!-- وحدة AdSense: data-ad-slot اختياري لوحدات Display حسب توثيق Google؛ لإضافة رقم وحدة من حساب AdSense لتتبع الأداء أضف data-ad-slot="..." هنا --><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5666061164447231" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({})</script>'
 def write(path,title,desc,body,ld=None,on='',kw=None,img='',typ='website',pub=''):
     os.makedirs(os.path.dirname(path) or '.',exist_ok=True)
     u=BASE+'/'+path.replace('index.html','')
@@ -44,6 +50,11 @@ def ev(m):
         if dd and dd.get('venue'):vn=dd['venue']
     except Exception:pass
     if not vn:vn=m.get('venue') or ''
+    if not vn and str(m['id']).startswith('t'):
+        try:
+            _ae=ARABEV.get(str(m['id'])[1:]) or next((v for v in ARABEV.values() if v.get('id')==m['id']),None)
+            if _ae and _ae.get('venue'):vn=_ae['venue']
+        except Exception:pass
     lg=m.get('leagueAr') or LN.get(m['league']) or m['league']
     o={'@context':'https://schema.org','@type':'SportsEvent','name':f"{m['home']} vs {m['away']}",'startDate':t.isoformat(),'eventStatus':'https://schema.org/'+st,
       'sport':'Association football','url':f"{BASE}/match/{m['id']}/",'inLanguage':'ar',
@@ -67,6 +78,13 @@ def extra(m):
     o=''
     _vn=d.get('venue') or m.get('venue') or ''
     _md=d.get('matchday') or m.get('round') or ''
+    if (not _vn or not _md) and str(m['id']).startswith('t'):
+        try:
+            _ae=ARABEV.get(str(m['id'])[1:]) or next((v for v in ARABEV.values() if v.get('id')==m['id']),None)
+            if _ae:
+                if not _vn and _ae.get('venue'):_vn=_ae['venue']
+                if not _md and _ae.get('round'):_md=_ae['round']
+        except Exception:pass
     _refs=d.get('referees') or []
     _parts=[('الملعب: '+e(_vn)) if _vn else '',('الحضور: '+str(d['attendance'])) if d.get('attendance') else '',('الحكم: '+e(', '.join(_refs))) if _refs else '',('الجولة: '+e(str(_md))) if _md else '']
     _parts=[x for x in _parts if x]
@@ -85,6 +103,8 @@ try:S=json.load(open('standings.json',encoding='utf-8'))
 except Exception:S={}
 try:AR=json.load(open('ar.json',encoding='utf-8'))
 except Exception:AR={}
+try:ARABEV=(json.load(open('arab.json',encoding='utf-8')) or {}).get('events') or {}
+except Exception:ARABEV={}
 LN={'PL':'الدوري الإنجليزي الممتاز','PD':'الدوري الإسباني','SA':'الدوري الإيطالي','BL1':'الدوري الألماني','FL1':'الدوري الفرنسي','CL':'دوري أبطال أوروبا','SPL':'الدوري السعودي للمحترفين','MAR':'البطولة الاحترافية المغربية','UAE':'دوري الإمارات للمحترفين','EGY':'الدوري المصري الممتاز'}
 HLN=['SPL','MAR','UAE','EGY']
 DOWN={'PL':3,'PD':3,'SA':3,'BL1':2,'FL1':2}
@@ -141,7 +161,7 @@ for m in ms:
       f"<div class='mhero'><div class='side'>{him}<div>{e(m['homeAr'])}</div></div>"
       f"<div class='mid'><span class='pill {stc}'>{stl}</span>{mid}<div class='m'>{e(m['leagueAr'])} · {t:%Y-%m-%d}</div></div>"
       f"<div class='side'>{aim}<div>{e(m['awayAr'])}</div></div></div>"
-      f"<div class='card'>📺 <b>{e(tv)}</b> — القناة الرسمية حسب الإعلانات المنشورة، تأكد من مزودك.</div>"
+      f"<div class='card'>📺 <b>{e(tv)}</b> — القناة الرسمية حسب الإعلانات المنشورة، تأكد من مزودك.</div>"+ADUNIT+
       f"<h2>التوقيت</h2><div class='chips'>{chips}</div>"+extra(m)+f"<p><a href='{lg_url}'>{e(m['leagueAr'])}</a> · {tl(m['home'],m['homeAr'])} · {tl(m['away'],m['awayAr'])}</p>")
     write(f"match/{m['id']}/index.html",f"{ti} | {t:%Y-%m-%d}",d,body,ev(m))
 # league pages
@@ -195,6 +215,30 @@ WD=['الاثنين','الثلاثاء','الأربعاء','الخميس','ال�
 MO=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','غشت','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
 def dn(day):
     d=datetime.strptime(day,'%Y-%m-%d');return f"{WD[d.weekday()]} {d.day} {MO[d.month-1]} {d.year}"
+def _rel(day,tm=None):
+    try:
+        _dt=datetime.strptime(day,'%Y-%m-%d')
+        if tm:
+            _hh,_mm=tm.split(':');_dt=_dt.replace(hour=int(_hh),minute=int(_mm))
+        _now=datetime.now(timezone.utc).replace(tzinfo=None)
+        if _now<_dt:return ''
+        _mins=int((_now-_dt).total_seconds()//60)
+        if _mins<1:return 'الآن'
+        if _mins<60:
+            return 'قبل دقيقة' if _mins==1 else 'قبل دقيقتين' if _mins==2 else f'قبل {_mins} دقائق' if _mins<=10 else f'قبل {_mins} دقيقة'
+        _h=_mins//60;_dd=(_now.date()-_dt.date()).days
+        if _dd<=0:
+            return 'قبل ساعة' if _h==1 else 'قبل ساعتين' if _h==2 else f'قبل {_h} ساعات' if _h<=10 else f'قبل {_h} ساعة'
+        if _dd==1:return 'أمس'
+        if _dd==2:return 'قبل يومين'
+        return f'قبل {_dd} أيام' if _dd<=10 else f'قبل {_dd} يوما'
+    except Exception:
+        return ''
+CATC={'دوري أبطال أوروبا':'#22d36b','سوق الانتقالات':'#ffc83d','الدوري الإنجليزي الممتاز':'#c084fc','الدوري الإسباني':'#f97316','الدوري الإيطالي':'#38bdf8','الدوري الألماني':'#f472b6','الدوري الفرنسي':'#a3e635','الدوري السعودي للمحترفين':'#34d399','الدوري المصري الممتاز':'#fbbf24','البطولة الاحترافية المغربية':'#ef4444','دوري أبطال إفريقيا':'#facc15','كأس الكونفدرالية الأفريقية':'#fb923c'}
+def catchip(c):
+    col=CATC.get(c or '','#22d36b')
+    return f"<span class='catchip' style='color:{col};border-color:{col}66;background:{col}1f'>{e(c or 'أخبار')}</span>"
+def _relkind(u):return kindname.get((NL.get(u) or {}).get('kind',''),'تقرير')
 def gl(n):
     return 'هدف واحد' if n==1 else 'هدفان' if n==2 else f'{n} أهداف' if 3<=n<=10 else f'{n} هدفا'
 def mb(n):
@@ -270,10 +314,10 @@ def newspage(path,title,desc,main,day,kind,kws,m=None,sub='',related=()):
         img=f'<figure class="hero">{svgcard(m,sub or day,True)}<figcaption class="m">بطاقة من تصميم لايف كورة. شارات الأندية من واجهة بيانات المصدر وتعود لأصحابها.</figcaption></figure>'
     ph=(matchph(m,path,day) if m is not None else (TOPPH.get(path.replace('news/topic-','').strip('/')) or pickph(path,day)))
     if ph:img=phfig(ph,title)+img;ldimg=[ph['thumb']]+ldimg
-    rel=''.join(f"<a href='{BASE}/{u}'>{e(t)}</a>" for u,t in related)
+    rel=''.join(f"<a class='rcard' href='{BASE}/{u}'>{catchip(_relkind(u))}<h3>{e(t)}</h3></a>" for u,t in related)
     body=(f"<nav class='m' aria-label='مسار التصفح'><a href='{BASE}/'>الرئيسية</a> › <a href='{BASE}/news/'>الأخبار</a> › {e(kindname.get(kind,'تقرير'))}</nav>"
-          f"<h1>{e(title)}</h1><p class='m'>{e(kindname.get(kind,'تقرير'))} · <time datetime='{day}'>{e(dn(day))}</time> · لايف كورة</p><p><strong>{e(desc)}</strong></p>{img}{main}"
-          +(f"<h2>مزيد من الأخبار</h2><div class='grid'>{rel}</div>" if rel else '')
+          f"<h1>{e(title)}</h1><div class='ameta'>{catchip(kindname.get(kind,'تقرير'))}<time datetime='{day}'>{e(dn(day))}</time><span>· {_rel(day)}</span><span>· قراءة ~{max(1,round(len(re.sub('<[^>]+>',' ',main).split())/200))} دقيقة</span></div><p class='lead'><strong>{e(desc)}</strong></p>{img}{main}"
+          +(f"<h2 class='nsec'>مزيد من الأخبار</h2><div class='ngrid'>{rel}</div>" if rel else '')
           +f"<p class='m'>{e(NS_NOTE)}</p>")
     now_iso=day+'T00:00:00+00:00'  # stable: keeps the page (and its sitemap lastmod) unchanged between runs
     ld=[{'@context':'https://schema.org','@type':'NewsArticle','headline':title[:110],'description':desc,'inLanguage':'ar','datePublished':day+'T00:00:00+00:00','dateModified':now_iso,
@@ -380,11 +424,12 @@ json.dump(NL,open('news/list.json','w',encoding='utf-8'),ensure_ascii=False)
 ART=[(a,t) for a,t in [('news-offside-rule','قاعدة التسلل في كرة القدم: شرح مبسط بالأمثلة'),('news-var-explained','حكم الفيديو المساعد VAR: ماذا يراجع بالضبط؟'),('news-cards-explained','البطاقة الصفراء والحمراء: متى تُشهر ولماذا؟'),('news-how-leagues-work','كيف يعمل نظام الدوري والكأس؟ الفرق بين البطولتين'),('news-match-time-zones','كيف نعرض أوقات المباريات بتوقيت غرينتش وبلدان المنطقة'),('news-penalty-kick','ركلة الجزاء: متى تُحتسب وكيف تُنفذ؟'),('news-stoppage-time','الوقت بدل الضائع: كيف يُحدد ولماذا يختلف؟')] if os.path.exists(a+'.html')]
 SRCX=[('UEFA','https://www.uefa.com'),('FIFA','https://www.fifa.com'),('الاتحاد الأفريقي (CAF)','https://www.cafonline.com'),('الدوري الإنجليزي الممتاز','https://www.premierleague.com'),('الليغا','https://www.laliga.com'),('البوندسليغا','https://www.bundesliga.com'),('الجامعة الملكية المغربية لكرة القدم','https://www.frmf.ma')]
 hub='<h1>أخبار كرة القدم العالمية</h1><p class="m">مقالات يومية متجددة عن الكرة العالمية: مباريات الغد والقنوات الناقلة، أبرز النتائج، والمواضيع الساخنة في الدوريات الكبرى. كل تقرير يُكتب من بياناتنا ولا ننسخ من المواقع الأخرى.</p>'
-def thumb(k,v):
-    if v.get('photo'):im=f"<img src='{v['photo']}' alt='{e(v.get('alt') or v['title'])}' loading='lazy' width='200' height='120' style='width:200px;height:120px;object-fit:cover;border-radius:10px;float:right;margin-left:12px'>"
-    elif v.get('img'):im=f"<img src='{BASE}/{v['img']}' alt='{e(v.get('alt') or v['title'])}' loading='lazy' width='200' height='75' style='width:200px;height:auto;border-radius:10px;float:right;margin-left:12px'>"
-    else:im=''
-    return f"<div class='card' style='overflow:hidden'>{im}<h3><a href='{BASE}/{k}'>{e(v['title'])}</a></h3><div class='m'>{e(v['date'])} · {e(kindname.get(v['kind'],''))}</div><div class='m'>{e(v['desc'])}</div></div>"
+def ncard2(k,v):
+    _src=v.get('photo') or ((BASE+'/'+v['img']) if v.get('img') else '')
+    im=f"<img src='{_src}' alt='{e(v.get('alt') or v['title'])}' loading='lazy'>" if _src else ''
+    return (f"<a class='ncard2' href='{BASE}/{k}'>{im}<span class='tx'>{catchip(kindname.get(v.get('kind'),''))}"
+            f"<h3>{e(v['title'])}</h3><span class='ex'>{e(v.get('desc') or '')}</span>"
+            f"<span class='nmeta'>{_rel(v['date'])} · {e(dn(v['date']))}</span></span></a>")
 latest=sorted([kv for kv in NL.items() if kv[1]['kind']!='topic' and not (kv[1]['kind']=='daily' and kv[1].get('date')==today_)],key=lambda kv:(kv[1]['date'],kv[0]),reverse=True)
 DAILY=sorted([(k,v) for k,v in NL.items() if v.get('kind')=='daily' and v.get('date')==today_],key=lambda kv:-kv[1].get('ord',0))
 if DAILY:
@@ -392,23 +437,33 @@ if DAILY:
         r="<span class='tag'>"+e(v.get('cat','أخبار'))+"</span>"
         if v.get('rumor'):r+=" <span class='tag tag2'>تقارير غير مؤكدة</span>"
         return r
-    def _dmeta(v):return "<span class='nmeta'>"+e(dn(v['date']))+" · "+e(v.get('time',''))+" GMT</span>"
+    def _dmeta(v):return "<span class='nmeta'>"+e(dn(v['date']))+" · "+e(v.get('time',''))+" GMT · "+_rel(v['date'],v.get('time'))+"</span>"
     _k0,_v0=DAILY[0];_p0=_v0.get('photod') or {}
     hub+=("<h2>أخبار اليوم</h2><a class='hcard' href='"+BASE+'/'+_k0+"'><img src='"+_p0.get('thumb','')+"' alt='"+e(_v0.get('alt') or _v0['title'])+"'><span class='ov'>"+_dtag(_v0)+"<h2>"+e(_v0['title'])+"</h2>"+_dmeta(_v0)+"</span></a>")
     for _k,_v in DAILY[1:5]:
         _ph=(_v.get('photod') or {}).get('thumb','')
-        hub+=("<a class='ncard' href='"+BASE+'/'+_k+"'><span class='tx'><span class='cat'>"+e(_v.get('cat','أخبار'))+"</span>"+(" <span class='tag tag2'>تقارير</span>" if _v.get('rumor') else '')+"<h3>"+e(_v['title'])+"</h3>"+_dmeta(_v)+"</span>"+("<img src='"+_ph+"' alt='"+e(_v.get('alt') or _v['title'])+"' loading='lazy'>" if _ph else '')+"</a>")
+        hub+=("<a class='ncard' href='"+BASE+'/'+_k+"'><span class='tx'>"+catchip(_v.get('cat','أخبار'))+(" <span class='tag tag2'>تقارير</span>" if _v.get('rumor') else '')+"<h3>"+e(_v['title'])+"</h3>"+_dmeta(_v)+"</span>"+("<img src='"+_ph+"' alt='"+e(_v.get('alt') or _v['title'])+"' loading='lazy'>" if _ph else '')+"</a>")
+_tk=DAILY[:8] if DAILY else latest[:8]
+if _tk:
+    def _tkitem(kv):
+        _k,_v=kv
+        return f"<a class='tk' href='{BASE}/{_k}'>{catchip(_v.get('cat') or kindname.get(_v.get('kind'),''))}<span>{e(_v['title'])}</span><span class='tktm'>{_rel(_v['date'],_v.get('time'))}</span></a>"
+    hub+=("<div class='ticker' role='region' aria-label='أبرز الأخبار'><span class='tklab'>الأبرز</span><div class='tkitems'>"+''.join(_tkitem(kv) for kv in _tk)+"</div></div>")
 _f=next(((k,v) for k,v in latest if v.get('photo')),None)
-if _f:
-    _p=(_f[1].get('photod') or pickph(_f[0]));hub+=phfig(_p,_f[1]['title'])+f"<h2><a href='{BASE}/{_f[0]}'>{e(_f[1]['title'])}</a></h2>"
-hub+='<h2>آخر الأخبار</h2>'+''.join(thumb(k,v) for k,v in latest[:40])
-hub+='<h2>أقسام الأخبار</h2><div class="grid">'+''.join(f"<a href='{BASE}/news/topic-{t[0]}/'>{e(t[1])}</a>" for t in TOP)+'</div>'
+_fkey=None
+if not DAILY and _f:
+    _ph0=(_f[1].get('photod') or {}).get('thumb','') or (_f[1].get('photo') or '')
+    hub+=("<h2 class='nsec'>الخبر الأبرز</h2><a class='hcard' href='"+BASE+'/'+_f[0]+"'><img src='"+_ph0+"' alt='"+e(_f[1].get('alt') or _f[1]['title'])+"'><span class='ov'>"+catchip(kindname.get(_f[1].get('kind'),''))+"<h2>"+e(_f[1]['title'])+"</h2><span class='nmeta'>"+e(dn(_f[1]['date']))+" · "+_rel(_f[1]['date'])+"</span></span></a>")
+    _fkey=_f[0]
+_grid=[kv for kv in latest[:40] if kv[0]!=_fkey]
+hub+='<h2 class="nsec">آخر الأخبار</h2><div class="ngrid">'+''.join(ncard2(k,v) for k,v in _grid)+'</div>'
+hub+='<h2 class="nsec">أقسام الأخبار</h2><div class="grid">'+''.join(f"<a href='{BASE}/news/topic-{t[0]}/'>{e(t[1])}</a>" for t in TOP)+'</div>'
 try:PRS=json.load(open('press.json',encoding='utf-8'))
 except Exception:PRS={'items':[]}
 if PRS.get('items'):
-    hub+="<h2>في الصحافة</h2><p class='m'>عناوين من مواقع إخبارية عربية، تُجمع آليا. نعرض العنوان واسم المصدر فقط والحقوق لأصحابها. الرابط يفتح الموقع الأصلي. لا نملك هذه المقالات ولا نعدل عليها. <a href='https://currentsapi.services/' rel='noopener nofollow' target='_blank'>Powered by Currents API</a></p><ul class='press'>"+''.join(f"<li><a href='{e(p['u'])}' rel='noopener nofollow ugc' target='_blank'>{e(p['t'])}</a> <span class='m'>· {e(p['d'])}</span></li>" for p in PRS['items'][:20])+'</ul>'
-hub+='<h2>مقالات وشروحات</h2>'+''.join(f"<div class='card'><img src='{BASE}/img/{a}.svg' alt='{e(t)}' loading='lazy' width='160' height='60' style='width:160px;height:auto;border-radius:10px;float:right;margin-left:12px'><h3><a href='{BASE}/{a}.html'>{e(t)}</a></h3></div>" for a,t in ART)
-hub+="<h2>مصادر رسمية للأخبار</h2><p class='m'>للأخبار العاجلة والبيانات الرسمية (انتقالات، عقوبات، تغيير مواعيد) راجع المواقع الرسمية:</p><div class='grid'>"+''.join(f"<a href='{u}' rel='noopener nofollow' target='_blank'>{e(n)} ↗</a>" for n,u in SRCX)+'</div>'
+    hub+="<h2 class='nsec'>في الصحافة</h2><p class='m'>عناوين من مواقع إخبارية عربية، تُجمع آليا. نعرض العنوان واسم المصدر فقط والحقوق لأصحابها. الرابط يفتح الموقع الأصلي. لا نملك هذه المقالات ولا نعدل عليها. <a href='https://currentsapi.services/' rel='noopener nofollow' target='_blank'>Powered by Currents API</a></p><ul class='press'>"+''.join(f"<li><a href='{e(p['u'])}' rel='noopener nofollow ugc' target='_blank'>{e(p['t'])}</a><span class='src'>{e(p['d'])}</span></li>" for p in PRS['items'][:20])+'</ul>'
+hub+='<h2 class="nsec">مقالات وشروحات</h2><div class="grid">'+''.join(f"<a href='{BASE}/{a}.html'>{e(t)}</a>" for a,t in ART)+'</div>'
+hub+="<h2 class='nsec'>مصادر رسمية للأخبار</h2><p class='m'>للأخبار العاجلة والبيانات الرسمية (انتقالات، عقوبات، تغيير مواعيد) راجع المواقع الرسمية:</p><div class='grid'>"+''.join(f"<a href='{u}' rel='noopener nofollow' target='_blank'>{e(n)} ↗</a>" for n,u in SRCX)+'</div>'
 hubld=[{'@context':'https://schema.org','@type':'CollectionPage','name':'أخبار كرة القدم | لايف كورة','inLanguage':'ar','url':BASE+'/news/'},{'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'الرئيسية','item':BASE+'/'},{'@type':'ListItem','position':2,'name':'الأخبار','item':BASE+'/news/'}]}]
 write('news/index.html','أخبار كرة القدم: نتائج ومواعيد وتقارير يومية','نتائج ومواعيد ومعاينات ومتصدري الدوريات يوميا بتوقيت غرينتش، مع مقالات شرح لقوانين كرة القدم وروابط المصادر الرسمية.',hub,hubld,on='news',kw=['أخبار كرة القدم','نتائج المباريات','مواعيد المباريات','ترتيب الدوريات'])
 # news sitemap (items from the last 2 days)
@@ -416,7 +471,7 @@ from datetime import timedelta as _td
 cut=(datetime.strptime(today_,'%Y-%m-%d')-_td(days=2)).strftime('%Y-%m-%d')
 nsm='<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">'
 for k,v in latest:
-    if v['date']>=cut:nsm+=f"<url><loc>{BASE}/{k}</loc><news:news><news:publication><news:name>لايف كورة</news:name><news:language>ar</news:language></news:publication><news:publication_date>{v['date']}</news:publication_date><news:title>{html.escape(v['title'])}</news:title></news:news></url>"
+    if v['date']>=cut:nsm+=f"<url><loc>{BASE}/{k}</loc><news:news><news:publication><news:name>لايف كورة</news:name><news:language>ar</news:language></news:publication><news:publication_date>{v['date']}T00:00:00+00:00</news:publication_date><news:title>{html.escape(v['title'])}</news:title></news:news></url>"
 nsm+='</urlset>'
 save('news-sitemap.xml',nsm)
 
@@ -438,8 +493,12 @@ if SC:
 # index prerender
 today=D['today'];tm=[m for m in ms if m['localDay']==today] or ms[:20]
 tm.sort(key=lambda x:x['date'])
+def _minlabel(m):
+    if m.get('ht'):return 'استراحة'
+    if m.get('minute'):return f"جارية {m['minute']}′"
+    return 'جارية'
 def _srow(m):
-    stt=(f'<span class="st">{m["localTime"]}<small>GMT</small></span>' if m['state']=='pre' else '<span class="st end">انتهت</span>' if m['state']=='post' else '<span class="st live">جارية</span>')
+    stt=(f'<span class="st">{m["localTime"]}<small>GMT</small></span>' if m['state']=='pre' else '<span class="st end">انتهت</span>' if m['state']=='post' else f'<span class="st live">{_minlabel(m)}</span>')
     scc=('vs' if m['state']=='pre' else sc(m))
     cls='pre' if m['state']=='pre' else ('in' if m['state']=='in' else '')
     tv=e(m.get('tv') or 'غير مؤكد، تحقق من مزودك')
@@ -449,11 +508,16 @@ def _srow(m):
       f'<span class="score {cls}" dir="rtl">{scc}</span>'
       f'<span class="ta"><a href="{BASE}/match/{m["id"]}/"><img src="{al}" alt="" loading="lazy" width="26" height="26"><b>{e(m["awayAr"])}</b></a></span></div>'
       f'<div class="mi"><span>أين تشاهد:</span><span class="ch">{tv}</span></div></div>')
-ssr=''.join(_srow(m) for m in tm)
+_ssr_rows=[_srow(m) for m in tm]
+if len(_ssr_rows)>3:_ssr_rows.insert(3,ADUNIT)
+ssr=''.join(_ssr_rows)
+_live=[m for m in ms if m['state']=='in']
+_live.sort(key=lambda x:x['date'])
+live_html=(f'<div class="lvhead"><span class="livedot"></span>مباشر الآن<span class="n">{len(_live)} مباراة</span></div>'+''.join(_srow(m) for m in _live)) if _live else ''
 ld=''.join(f'<script type="application/ld+json">{json.dumps(ev(m),ensure_ascii=False)}</script>' for m in tm[:20])
 links=' · '.join(f'<a href="league/{SLUG.get(c,slug(c))}/">{e(LN.get(c) or L[0]["leagueAr"])}</a>' for c,L in leagues.items())+'<br>'
 h=open('index.html',encoding='utf-8').read()
-for k,v in (('SSR',ssr),('LD',ld),('LINKS',links)):
+for k,v in (('SSR',ssr),('LD',ld),('LINKS',links),('LIVE',live_html)):
     h=re.sub(f'<!--{k}-->.*?<!--/{k}-->',lambda _:f'<!--{k}-->{v}<!--/{k}-->',h,flags=re.S)
 open('index.html','w',encoding='utf-8').write(h)
 # tomorrow page

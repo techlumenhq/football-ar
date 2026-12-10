@@ -18,7 +18,7 @@ for(const m of todo){
   let h=e.h2h;
   if(!h){const x=await api(`/matches/${m.id}/head2head?limit=5`);if(x)h={aggregates:x.aggregates,matches:(x.matches||[]).map(q=>({date:q.utcDate,home:q.homeTeam.shortName||q.homeTeam.name,away:q.awayTeam.shortName||q.awayTeam.name,hs:q.score?.fullTime?.home,as:q.score?.fullTime?.away}))}}
   const T2=t=>({coach:t.coach?.name,formation:t.formation,lineup:(t.lineup||[]).map(p=>({n:p.name,pos:p.position,no:p.shirtNumber})),bench:(t.bench||[]).map(p=>({n:p.name,pos:p.position,no:p.shirtNumber}))});
-  const d={fetchedAt:new Date().toISOString(),final:j.status==='FINISHED',summary:m,venue:j.venue,attendance:j.attendance,matchday:j.matchday,stage:j.stage,
+  const d={fetchedAt:new Date().toISOString(),final:j.status==='FINISHED',status:j.status,summary:m,venue:j.venue,attendance:j.attendance,matchday:j.matchday,stage:j.stage,
     referees:(j.referees||[]).map(r=>r.name),score:j.score,minute:j.minute,injuryTime:j.injuryTime,
     goals:(j.goals||[]).map(g=>({min:g.minute,extra:g.injuryTime,team:g.team?.shortName||g.team?.name,scorer:g.scorer?.name,assist:g.assist?.name,type:g.type})),
     bookings:(j.bookings||[]).map(b=>({min:b.minute,team:b.team?.shortName||b.team?.name,player:b.player?.name,card:b.card})),
@@ -27,4 +27,17 @@ for(const m of todo){
   fs.writeFileSync(`details/${m.id}.json`,JSON.stringify(d));
 }
 if(todo.length)fs.writeFileSync('details/_probe.json',JSON.stringify({at:new Date().toISOString(),matchKeys:Object.keys(probe)}));
-console.log('details fetched',todo.length);
+// دمج الدقيقة الحقيقية من details/<id>.json في data.json (بلا دقائق مخترعة)
+let _merged=0;
+for(const m of D.matches){
+  if(String(m.id).startsWith('t'))continue;
+  const _d=ex(m.id);if(!_d)continue;
+  if(m.state==='in'){
+    if(_d.minute!=null&&m.minute!==String(_d.minute)){m.minute=String(_d.minute);_merged++}
+    if(_d.status==='PAUSED'){if(!m.ht){m.ht=1;_merged++}}
+    else if(m.ht){delete m.ht;_merged++}
+  }
+  else if(m.state==='post'&&(m.minute||m.ht)){delete m.minute;delete m.ht;_merged++}
+}
+if(_merged)fs.writeFileSync('data.json',JSON.stringify(D));
+console.log('details fetched',todo.length,'minutes merged',_merged);
