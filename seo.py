@@ -12,7 +12,7 @@ BASE=theme.BASE
 Z=ZoneInfo('UTC')
 CN={'ma':('المغرب','Africa/Casablanca'),'sa':('السعودية','Asia/Riyadh'),'eg':('مصر','Africa/Cairo'),'dz':('الجزائر','Africa/Algiers'),'ae':('الإمارات','Asia/Dubai')}
 D=json.load(open('data.json',encoding='utf-8'));ms=D['matches']
-SLUG={'PL':'premier-league','PD':'la-liga','FL1':'ligue-1','BL1':'bundesliga','SA':'serie-a','CL':'champions-league','SPL':'saudi-pro-league','EGY':'egyptian-league','UAE':'uae-pro-league','MAR':'botola-pro','CAFCL':'caf-champions-league','CAFCC':'caf-confederation-cup','EL':'europa-league'}
+SLUG={'PL':'premier-league','PD':'la-liga','FL1':'ligue-1','BL1':'bundesliga','SA':'serie-a','CL':'champions-league','SPL':'saudi-pro-league','EGY':'egyptian-league','UAE':'uae-pro-league','MAR':'botola-pro','CAFCL':'caf-champions-league','CAFCC':'caf-confederation-cup','EL':'europa-league','CHA':'championship','SCO':'scottish-premiership','GRE':'greek-super-league','ERE':'eredivisie','BEL':'belgian-pro-league','POR':'primeira-liga','ECL':'europa-conference-league'}
 e=html.escape
 def _deacc(t):return unicodedata.normalize('NFKD',t).encode('ascii','ignore').decode('ascii')
 SLUGMAP={'barca':'barcelona','fenerbahce':'fenerbahce','esperance de tunis':'esperance-de-tunis','1 fc koln':'1-fc-koln','bodo glimt':'bodo-glimt','talaea el gaish':'talaea-el-gaish','codm de meknes':'codm-de-meknes'}
@@ -35,7 +35,7 @@ def write(path,title,desc,body,ld=None,on='',kw=None,img='',typ='website',pub=''
     oi=img or BASE+'/img/og.png'
     im=f'<meta property="og:image" content="{e(oi)}"><meta name="twitter:card" content="summary_large_image">'
     pb=f'<meta property="article:published_time" content="{pub}">' if pub else ''
-    open(path,'w',encoding='utf-8').write(f'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'+GATAG+f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} | لايف كورة</title><meta name="description" content="{e(desc)}">{k}<link rel="canonical" href="{u}"><meta property="og:type" content="{typ}"><meta property="og:locale" content="ar_MA"><meta property="og:site_name" content="لايف كورة"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{u}">{im}{pb}{j}{CSS}</head><body>{theme.header(on)}<main>{body}</main>{theme.FOOT}</body></html>')
+    open(path,'w',encoding='utf-8').write(f'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'+GATAG+f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} | لايف كورة</title><meta name="description" content="{e(desc)}">{k}<link rel="canonical" href="{u}"><meta property="og:type" content="{typ}"><meta property="og:locale" content="ar_MA"><meta property="og:site_name" content="لايف كورة"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{u}">{im}{pb}{j}{CSS}</head><body>{theme.header(on)}<main>{body}<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5666061164447231" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({{}})</script></main>{theme.FOOT}</body></html>')
 def lt(m):return datetime.fromisoformat(m['date'].replace('Z','+00:00')).astimezone(Z)
 def sc(m):return '-' if m['state']=='pre' else f"<span class='sc' dir='rtl'><b>{m['homeScore']}</b><i>-</i><b>{m['awayScore']}</b></span>"
 def row(m):
@@ -104,7 +104,7 @@ try:AR=json.load(open('ar.json',encoding='utf-8'))
 except Exception:AR={}
 try:ARABEV=(json.load(open('arab.json',encoding='utf-8')) or {}).get('events') or {}
 except Exception:ARABEV={}
-LN={'PL':'الدوري الإنجليزي الممتاز','PD':'الدوري الإسباني','SA':'الدوري الإيطالي','BL1':'الدوري الألماني','FL1':'الدوري الفرنسي','CL':'دوري أبطال أوروبا','SPL':'الدوري السعودي للمحترفين','MAR':'البطولة الاحترافية المغربية','UAE':'دوري الإمارات للمحترفين','EGY':'الدوري المصري الممتاز','EL':'الدوري الأوروبي'}
+LN={'PL':'الدوري الإنجليزي الممتاز','PD':'الدوري الإسباني','SA':'الدوري الإيطالي','BL1':'الدوري الألماني','FL1':'الدوري الفرنسي','CL':'دوري أبطال أوروبا','SPL':'الدوري السعودي للمحترفين','MAR':'البطولة الاحترافية المغربية','UAE':'دوري الإمارات للمحترفين','EGY':'الدوري المصري الممتاز','EL':'الدوري الأوروبي','CHA':'دوري البطولة الإنجليزية','SCO':'الدوري الاسكتلندي الممتاز','GRE':'الدوري اليوناني الممتاز','ERE':'الدوري الهولندي الممتاز','BEL':'الدوري البلجيكي للمحترفين','POR':'الدوري البرتغالي الممتاز','ECL':'دوري المؤتمر الأوروبي'}
 HLN=['SPL','MAR','UAE','EGY']
 DOWN={'PL':3,'PD':3,'SA':3,'BL1':2,'FL1':2}
 def tar(n):return AR.get(n,n)
@@ -216,7 +216,7 @@ WD=['الاثنين','الثلاثاء','الأربعاء','الخميس','ال�
 MO=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','غشت','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
 def dn(day):
     d=datetime.strptime(day,'%Y-%m-%d');return f"{WD[d.weekday()]} {d.day} {MO[d.month-1]} {d.year}"
-CATC={'دوري أبطال أوروبا':'#22d36b','سوق الانتقالات':'#ffc83d','الدوري الإنجليزي الممتاز':'#c084fc','الدوري الإسباني':'#f97316','الدوري الإيطالي':'#38bdf8','الدوري الألماني':'#f472b6','الدوري الفرنسي':'#a3e635','الدوري السعودي للمحترفين':'#34d399','الدوري المصري الممتاز':'#fbbf24','البطولة الاحترافية المغربية':'#ef4444','دوري أبطال إفريقيا':'#facc15','كأس الكونفدرالية الأفريقية':'#fb923c','الدوري الأوروبي':'#ff7a1a'}
+CATC={'دوري أبطال أوروبا':'#22d36b','سوق الانتقالات':'#ffc83d','الدوري الإنجليزي الممتاز':'#c084fc','الدوري الإسباني':'#f97316','الدوري الإيطالي':'#38bdf8','الدوري الألماني':'#f472b6','الدوري الفرنسي':'#a3e635','الدوري السعودي للمحترفين':'#34d399','الدوري المصري الممتاز':'#fbbf24','البطولة الاحترافية المغربية':'#ef4444','دوري أبطال إفريقيا':'#facc15','كأس الكونفدرالية الأفريقية':'#fb923c','الدوري الأوروبي':'#ff7a1a','دوري البطولة الإنجليزية':'#e879f9','الدوري الاسكتلندي الممتاز':'#fda4af','الدوري اليوناني الممتاز':'#86efac','الدوري الهولندي الممتاز':'#c4b5fd','الدوري البلجيكي للمحترفين':'#fcd34d','الدوري البرتغالي الممتاز':'#67e8f9','دوري المؤتمر الأوروبي':'#7dd3fc'}
 def catchip(c):
     col=CATC.get(c or '','#22d36b')
     return f"<span class='catchip' style='color:{col};border-color:{col}66;background:{col}1f'>{e(c or 'أخبار')}</span>"
@@ -448,16 +448,33 @@ hub+='<h2 class="nsec">مقالات وشروحات</h2><div class="grid">'+''.jo
 hub+="<h2 class='nsec'>مصادر رسمية للأخبار</h2><p class='m'>للأخبار العاجلة والبيانات الرسمية (انتقالات، عقوبات، تغيير مواعيد) راجع المواقع الرسمية:</p><div class='grid'>"+''.join(f"<a href='{u}' rel='noopener nofollow' target='_blank'>{e(n)} ↗</a>" for n,u in SRCX)+'</div>'
 hubld=[{'@context':'https://schema.org','@type':'CollectionPage','name':'أخبار كرة القدم | لايف كورة','inLanguage':'ar','url':BASE+'/news/'},{'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'الرئيسية','item':BASE+'/'},{'@type':'ListItem','position':2,'name':'الأخبار','item':BASE+'/news/'}]}]
 write('news/index.html','أخبار كرة القدم: نتائج ومواعيد وتقارير يومية','نتائج ومواعيد ومعاينات ومتصدري الدوريات يوميا بتوقيت غرينتش، مع مقالات شرح لقوانين كرة القدم وروابط المصادر الرسمية.',hub,hubld,on='news',kw=['أخبار كرة القدم','نتائج المباريات','مواعيد المباريات','ترتيب الدوريات'])
-# Patch hero images on already-published article pages (see above).
+# Patch hero images + sync stale baked-in CSS + AdSense on already-published article pages.
+# Daily articles carry a stale CSS snapshot (missing .ameta/.lead/.ncard2/.ticker/
+# .press/.rcard/.ngrid/.catchip); swap the whole <style> block for the current
+# theme CSS. Idempotent: synced pages carry the '.ameta{' marker and are skipped.
+# External articles also have NO AdSense script/unit at all (unlike write() pages,
+# which carry GATAG in <head>): inject GATAG (AdSense + GA, same snippet as the
+# rest of the site) before </head> and one Display unit before </main>.
+_AD_UNIT='<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5666061164447231" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({})</script>'
 _ART_CSS=".artimg{width:100%;aspect-ratio:16/9;max-height:420px;object-fit:cover;border-radius:14px;display:block}@media(max-width:560px){.artimg{max-height:320px}}"
+_CUR_STYLE=CSS[CSS.find('<style>'):]
 import glob as _ga
 for _p in sorted(set(_ga.glob('news/**/index.html',recursive=True))):
     try:_h=open(_p,encoding='utf-8').read()
     except Exception:continue
-    if 'artimg' in _h or "<figure class='hero'><img " not in _h:continue
-    _h=_h.replace("<figure class='hero'><img ","<figure class='hero'><img class='artimg' ",1)
-    _h=_h.replace('</style>',_ART_CSS+'</style>',1)
-    open(_p,'w',encoding='utf-8').write(_h)
+    _chg=False
+    _m=_re.search(r'<style>.*?</style>',_h,_re.S)
+    if _m and '.ameta{' not in _m.group(0):
+        _h=_h[:_m.start()]+_CUR_STYLE+_h[_m.end():];_chg=True
+    if "<figure class='hero'><img " in _h and "class='artimg'" not in _h:
+        _h=_h.replace("<figure class='hero'><img ","<figure class='hero'><img class='artimg' ",1);_chg=True
+    elif 'artimg' not in _h and '</style>' in _h:
+        _h=_h.replace('</style>',_ART_CSS+'</style>',1);_chg=True
+    if 'pagead2.googlesyndication.com' not in _h and '</head>' in _h:
+        _h=_h.replace('</head>',GATAG+'</head>',1);_chg=True
+    if '<ins class="adsbygoogle"' not in _h and '</main>' in _h:
+        _h=_h.replace('</main>',_AD_UNIT+'</main>',1);_chg=True
+    if _chg:open(_p,'w',encoding='utf-8').write(_h)
 # news sitemap (items from the last 2 days)
 from datetime import timedelta as _td
 cut=(datetime.strptime(today_,'%Y-%m-%d')-_td(days=2)).strftime('%Y-%m-%d')

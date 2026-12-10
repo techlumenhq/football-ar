@@ -36,6 +36,9 @@ jobs:
         env:
           HIGHLIGHTLY_KEY: ${{ secrets.HIGHLIGHTLY_KEY }}
         run: node fetch_tables.mjs
+      - name: Round completion (TheSportsDB free)
+        continue-on-error: true
+        run: node fetch_tsdb_rounds.mjs
       - name: Arab leagues (TheSportsDB free)
         continue-on-error: true
         run: node fetch_arab.mjs
