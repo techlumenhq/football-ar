@@ -12,7 +12,7 @@ BASE=theme.BASE
 Z=ZoneInfo('UTC')
 CN={'ma':('المغرب','Africa/Casablanca'),'sa':('السعودية','Asia/Riyadh'),'eg':('مصر','Africa/Cairo'),'dz':('الجزائر','Africa/Algiers'),'ae':('الإمارات','Asia/Dubai')}
 D=json.load(open('data.json',encoding='utf-8'));ms=D['matches']
-SLUG={'PL':'premier-league','PD':'la-liga','FL1':'ligue-1','BL1':'bundesliga','SA':'serie-a','CL':'champions-league','SPL':'saudi-pro-league','EGY':'egyptian-league','UAE':'uae-pro-league','MAR':'botola-pro','CAFCL':'caf-champions-league','CAFCC':'caf-confederation-cup'}
+SLUG={'PL':'premier-league','PD':'la-liga','FL1':'ligue-1','BL1':'bundesliga','SA':'serie-a','CL':'champions-league','SPL':'saudi-pro-league','EGY':'egyptian-league','UAE':'uae-pro-league','MAR':'botola-pro','CAFCL':'caf-champions-league','CAFCC':'caf-confederation-cup','EL':'europa-league'}
 e=html.escape
 def _deacc(t):return unicodedata.normalize('NFKD',t).encode('ascii','ignore').decode('ascii')
 SLUGMAP={'barca':'barcelona','fenerbahce':'fenerbahce','esperance de tunis':'esperance-de-tunis','1 fc koln':'1-fc-koln','bodo glimt':'bodo-glimt','talaea el gaish':'talaea-el-gaish','codm de meknes':'codm-de-meknes'}
@@ -104,7 +104,7 @@ try:AR=json.load(open('ar.json',encoding='utf-8'))
 except Exception:AR={}
 try:ARABEV=(json.load(open('arab.json',encoding='utf-8')) or {}).get('events') or {}
 except Exception:ARABEV={}
-LN={'PL':'الدوري الإنجليزي الممتاز','PD':'الدوري الإسباني','SA':'الدوري الإيطالي','BL1':'الدوري الألماني','FL1':'الدوري الفرنسي','CL':'دوري أبطال أوروبا','SPL':'الدوري السعودي للمحترفين','MAR':'البطولة الاحترافية المغربية','UAE':'دوري الإمارات للمحترفين','EGY':'الدوري المصري الممتاز'}
+LN={'PL':'الدوري الإنجليزي الممتاز','PD':'الدوري الإسباني','SA':'الدوري الإيطالي','BL1':'الدوري الألماني','FL1':'الدوري الفرنسي','CL':'دوري أبطال أوروبا','SPL':'الدوري السعودي للمحترفين','MAR':'البطولة الاحترافية المغربية','UAE':'دوري الإمارات للمحترفين','EGY':'الدوري المصري الممتاز','EL':'الدوري الأوروبي'}
 HLN=['SPL','MAR','UAE','EGY']
 DOWN={'PL':3,'PD':3,'SA':3,'BL1':2,'FL1':2}
 def tar(n):return AR.get(n,n)
@@ -119,7 +119,7 @@ def table_html(c,limit=None,full=True):
     T=S[c]['table'];dn=DOWN.get(c,0);n=len(T)
     rows=''
     for r in (T[:limit] if limit else T):
-        cl='z1' if r['pos']<=4 and c!='CL' else ('z1' if c=='CL' and r['pos']<=8 else ('zd' if dn and r['pos']>n-dn else ''))
+        cl='z1' if r['pos']<=4 and c not in ('CL','EL') else ('z1' if c in ('CL','EL') and r['pos']<=8 else ('zd' if dn and r['pos']>n-dn else ''))
         rows+=f"<tr class='{cl}'><td class='pos'>{r['pos']}</td><td class='tm'><a href='{BASE}/team/{slug(r['team'])}/'><img src='{e(r['logo'] or '')}' alt='' loading='lazy' width='22' height='22'>{e(tar(r.get('teamAr') or r['team']))}</a></td><td>{r['p']}</td><td>{r['w']}</td><td>{r['d']}</td><td>{r['l']}</td><td class='hx'>{r['gf']}:{r['ga']}</td><td class='hx'><bdi>{r['gd']:+d}</bdi></td><td class='pts'>{r['pts']}</td>"+(f"<td>{ftag(r['form'])}</td>" if full else '')+'</tr>'
     return f"<div class='tw'><table><thead><tr><th>#</th><th class='tm'>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th class='hx'>له:عليه</th><th class='hx'>فارق</th><th>نقاط</th>"+("<th>آخر 5</th>" if full else '')+f"</tr></thead><tbody>{rows}</tbody></table></div>"
 def analysis(c):
@@ -130,12 +130,12 @@ def analysis(c):
     o=f"يتصدر {tar(a.get('teamAr') or a['team'])} ترتيب {LN[c]} برصيد {pts_w(a['pts'])} بعد {a['p']} مباراة، {g}."
     att=max(T,key=lambda r:r['gf']);de=min(T,key=lambda r:r['ga'])
     o+=f" أقوى هجوم لدى {tar(att.get('teamAr') or att['team'])} بـ{att['gf']} هدفا، وأفضل دفاع لدى {tar(de.get('teamAr') or de['team'])} الذي استقبل {de['ga']} هدفا."
-    if c!='CL':
+    if c not in ('CL','EL'):
         last=T[-1];o+=f" وفي الأسفل يحتل {tar(last.get('teamAr') or last['team'])} المركز الأخير برصيد {pts_w(last['pts'])}."
     return f"<div class='hint'><b>قراءة سريعة من الأرقام:</b> {e(o)}<br><span class='m'>الملخص مكتوب آليا من جدول الترتيب الحالي، وأرقامه تتحدث مع كل تحديث للبيانات.</span></div>"
 team_pos={}
 for c,v in S.items():
-    if c=='CL':continue
+    if c in ('CL','EL'):continue
     for r in v['table']:team_pos[r['team']]=(c,r)
 
 # match pages
@@ -177,10 +177,10 @@ for c,L in leagues.items():
     write(f"league/{SLUG.get(c,slug(c))}/index.html",f"{n}: الترتيب والمباريات والنتائج",f"ترتيب {n} الحالي ومواعيد ونتائج المباريات بتوقيت غرينتش (GMT)، مع القناة الرسمية الناقلة.",f"<h1>{e(n)}</h1><p class='m'>القناة الناقلة: {e(tv or 'غير مؤكد')}</p>"+st+("<h2>المباريات</h2>"+''.join(row(x) for x in L) if L else ''),on='standings')
 # standings hub
 if S:
-    hub=''.join(f"<h2><a href='{BASE}/league/{SLUG[c]}/'>{e(LN[c])}</a></h2>"+table_html(c,None,False)+"<div class='lg'><span><i style='background:var(--g)'></i>مراكز التأهل الأعلى</span><span><i style='background:var(--red)'></i>مراكز الأسفل</span></div>" for c in ['PL','PD','SA','BL1','FL1','CL'] if c in S)
+    hub=''.join(f"<h2><a href='{BASE}/league/{SLUG[c]}/'>{e(LN[c])}</a></h2>"+table_html(c,None,False)+"<div class='lg'><span><i style='background:var(--g)'></i>مراكز التأهل الأعلى</span><span><i style='background:var(--red)'></i>مراكز الأسفل</span></div>" for c in ['PL','PD','SA','BL1','FL1','CL','EL'] if c in S)
     arhub=''.join(f"<h2><a href='{BASE}/league/{SLUG[c]}/'>{e(LN[c])}</a></h2>"+table_html(c,None,False) for c in HLN if c in S)
     if arhub:hub+="<h2>الدوريات العربية</h2>"+arhub
-    write("standings/index.html","ترتيب الدوريات: الأوروبية والعربية","ترتيب الدوري الإنجليزي والإسباني والإيطالي والألماني والفرنسي ودوري أبطال أوروبا، وترتيب الدوري المغربي والسعودي والإماراتي والمصري، يتحدث تلقائيا.",f"<h1>ترتيب الدوريات</h1><p class='m'>اضغط على اسم البطولة لترى الترتيب مع المباريات وآخر 5 نتائج.</p>"+hub,on='standings')
+    write("standings/index.html","ترتيب الدوريات: الأوروبية والعربية","ترتيب الدوري الإنجليزي والإسباني والإيطالي والألماني والفرنسي ودوري أبطال أوروبا والدوري الأوروبي، وترتيب الدوري المغربي والسعودي والإماراتي والمصري، يتحدث تلقائيا.",f"<h1>ترتيب الدوريات</h1><p class='m'>اضغط على اسم البطولة لترى الترتيب مع المباريات وآخر 5 نتائج.</p>"+hub,on='standings')
 # team pages
 teams={}
 for m in ms:
@@ -216,7 +216,7 @@ WD=['الاثنين','الثلاثاء','الأربعاء','الخميس','ال�
 MO=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','غشت','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
 def dn(day):
     d=datetime.strptime(day,'%Y-%m-%d');return f"{WD[d.weekday()]} {d.day} {MO[d.month-1]} {d.year}"
-CATC={'دوري أبطال أوروبا':'#22d36b','سوق الانتقالات':'#ffc83d','الدوري الإنجليزي الممتاز':'#c084fc','الدوري الإسباني':'#f97316','الدوري الإيطالي':'#38bdf8','الدوري الألماني':'#f472b6','الدوري الفرنسي':'#a3e635','الدوري السعودي للمحترفين':'#34d399','الدوري المصري الممتاز':'#fbbf24','البطولة الاحترافية المغربية':'#ef4444','دوري أبطال إفريقيا':'#facc15','كأس الكونفدرالية الأفريقية':'#fb923c'}
+CATC={'دوري أبطال أوروبا':'#22d36b','سوق الانتقالات':'#ffc83d','الدوري الإنجليزي الممتاز':'#c084fc','الدوري الإسباني':'#f97316','الدوري الإيطالي':'#38bdf8','الدوري الألماني':'#f472b6','الدوري الفرنسي':'#a3e635','الدوري السعودي للمحترفين':'#34d399','الدوري المصري الممتاز':'#fbbf24','البطولة الاحترافية المغربية':'#ef4444','دوري أبطال إفريقيا':'#facc15','كأس الكونفدرالية الأفريقية':'#fb923c','الدوري الأوروبي':'#ff7a1a'}
 def catchip(c):
     col=CATC.get(c or '','#22d36b')
     return f"<span class='catchip' style='color:{col};border-color:{col}66;background:{col}1f'>{e(c or 'أخبار')}</span>"
@@ -264,7 +264,7 @@ def matchph(m,path,seed=''):
 def phfig(p,alt):
     if not p:return ''
     cr=f"صورة: {e(p['author'])} · الترخيص {e(p['license'])} · <a href='{p['page']}' rel='noopener nofollow' target='_blank'>Wikimedia Commons</a>"
-    return f"<figure class='hero'><img src='{p['thumb']}' alt='{e(alt)}' width='800' style='width:100%;height:auto;border-radius:14px;max-height:420px;object-fit:cover'><figcaption class='m'>{cr}</figcaption></figure>"
+    return f"<figure class='hero'><img class='artimg' src='{p['thumb']}' alt='{e(alt)}'><figcaption class='m'>{cr}</figcaption></figure>"
 def svgcard(m,sub,badges):
     h,a=gi(m);pre=m['state']=='pre'
     hl=e(m.get('homeLogo') or '');al=e(m.get('awayLogo') or '')
@@ -448,6 +448,16 @@ hub+='<h2 class="nsec">مقالات وشروحات</h2><div class="grid">'+''.jo
 hub+="<h2 class='nsec'>مصادر رسمية للأخبار</h2><p class='m'>للأخبار العاجلة والبيانات الرسمية (انتقالات، عقوبات، تغيير مواعيد) راجع المواقع الرسمية:</p><div class='grid'>"+''.join(f"<a href='{u}' rel='noopener nofollow' target='_blank'>{e(n)} ↗</a>" for n,u in SRCX)+'</div>'
 hubld=[{'@context':'https://schema.org','@type':'CollectionPage','name':'أخبار كرة القدم | لايف كورة','inLanguage':'ar','url':BASE+'/news/'},{'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'الرئيسية','item':BASE+'/'},{'@type':'ListItem','position':2,'name':'الأخبار','item':BASE+'/news/'}]}]
 write('news/index.html','أخبار كرة القدم: نتائج ومواعيد وتقارير يومية','نتائج ومواعيد ومعاينات ومتصدري الدوريات يوميا بتوقيت غرينتش، مع مقالات شرح لقوانين كرة القدم وروابط المصادر الرسمية.',hub,hubld,on='news',kw=['أخبار كرة القدم','نتائج المباريات','مواعيد المباريات','ترتيب الدوريات'])
+# Patch hero images on already-published article pages (see above).
+_ART_CSS=".artimg{width:100%;aspect-ratio:16/9;max-height:420px;object-fit:cover;border-radius:14px;display:block}@media(max-width:560px){.artimg{max-height:320px}}"
+import glob as _ga
+for _p in sorted(set(_ga.glob('news/**/index.html',recursive=True))):
+    try:_h=open(_p,encoding='utf-8').read()
+    except Exception:continue
+    if 'artimg' in _h or "<figure class='hero'><img " not in _h:continue
+    _h=_h.replace("<figure class='hero'><img ","<figure class='hero'><img class='artimg' ",1)
+    _h=_h.replace('</style>',_ART_CSS+'</style>',1)
+    open(_p,'w',encoding='utf-8').write(_h)
 # news sitemap (items from the last 2 days)
 from datetime import timedelta as _td
 cut=(datetime.strptime(today_,'%Y-%m-%d')-_td(days=2)).strftime('%Y-%m-%d')

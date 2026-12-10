@@ -39,6 +39,9 @@ jobs:
       - name: Arab leagues (TheSportsDB free)
         continue-on-error: true
         run: node fetch_arab.mjs
+      - name: Europa League table (TheSportsDB free)
+        continue-on-error: true
+        run: node fetch_el_table.mjs
       - name: Highlightly live scores (free plan, 100 calls per day)
         continue-on-error: true
         env:
