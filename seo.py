@@ -4,7 +4,7 @@ try:
     zoneinfo.reset_tzpath(to=[])
 except Exception:pass
 # Generates league/team/match pages, sitemap.xml, robots.txt, and pre-renders index (run after localize.py).
-import json,os,re,html
+import json,os,re,html,unicodedata
 from datetime import datetime,timezone
 from zoneinfo import ZoneInfo
 import theme
@@ -14,7 +14,9 @@ CN={'ma':('المغرب','Africa/Casablanca'),'sa':('السعودية','Asia/Riy
 D=json.load(open('data.json',encoding='utf-8'));ms=D['matches']
 SLUG={'PL':'premier-league','PD':'la-liga','FL1':'ligue-1','BL1':'bundesliga','SA':'serie-a','CL':'champions-league','SPL':'saudi-pro-league','EGY':'egyptian-league','UAE':'uae-pro-league','MAR':'botola-pro','CAFCL':'caf-champions-league','CAFCC':'caf-confederation-cup'}
 e=html.escape
-def slug(t):return re.sub(r'[^a-z0-9]+','-',t.lower()).strip('-') or 'team'
+def _deacc(t):return unicodedata.normalize('NFKD',t).encode('ascii','ignore').decode('ascii')
+def slug(t):return re.sub(r'[^a-z0-9]+','-',_deacc(t).lower()).strip('-') or 'team'
+def slug_legacy(t):return re.sub(r'[^a-z0-9]+','-',t.lower()).strip('-') or 'team'
 CSS=theme.CSS
 urls=[]
 FMAP={}
@@ -41,11 +43,14 @@ def ev(m):
         dd=rd(m['id'])
         if dd and dd.get('venue'):vn=dd['venue']
     except Exception:pass
-    return {'@context':'https://schema.org','@type':'SportsEvent','name':f"{m['home']} vs {m['away']}",'startDate':t.isoformat(),'eventStatus':'https://schema.org/'+st,
+    if not vn:vn=m.get('venue') or ''
+    lg=m.get('leagueAr') or LN.get(m['league']) or m['league']
+    o={'@context':'https://schema.org','@type':'SportsEvent','name':f"{m['home']} vs {m['away']}",'startDate':t.isoformat(),'eventStatus':'https://schema.org/'+st,
       'sport':'Association football','url':f"{BASE}/match/{m['id']}/",'inLanguage':'ar',
       'homeTeam':{'@type':'SportsTeam','name':m['home']},'awayTeam':{'@type':'SportsTeam','name':m['away']},
-      'location':{'@type':'Place','name':vn or m['league'],'address':vn or m['league']},
-      'organizer':{'@type':'SportsOrganization','name':m['league']}}
+      'organizer':{'@type':'SportsOrganization','name':lg}}
+    if vn:o['location']={'@type':'Place','name':vn}
+    return o
 import glob
 def rd(i):
     try:return json.load(open(f'details/{i}.json',encoding='utf-8'))
@@ -58,11 +63,15 @@ def plist(T):
     if not T['lineup']:return ''
     return f"<p class='m'>{e(T.get('formation') or '')} {('· المدرب: '+e(T['coach'])) if T.get('coach') else ''}</p><p>"+'، '.join(f"{p['no'] or ''} {e(p['n'])}" for p in T['lineup'])+'</p>'
 def extra(m):
-    d=rd(m['id'])
-    if not d:return '<p class="m">إحصائيات المباراة تظهر هنا عندما تتوفر من مزود البيانات.</p>'
+    d=rd(m['id']) or {}
     o=''
-    if d.get('venue') or d.get('attendance') or d.get('referees'):
-        o+='<h2>معلومات</h2><p>'+' · '.join(x for x in [('الملعب: '+e(d['venue'])) if d.get('venue') else '',('الحضور: '+str(d['attendance'])) if d.get('attendance') else '',('الحكم: '+e(', '.join(d['referees']))) if d.get('referees') else '',('الجولة: '+str(d['matchday'])) if d.get('matchday') else ''] if x)+'</p>'
+    _vn=d.get('venue') or m.get('venue') or ''
+    _md=d.get('matchday') or m.get('round') or ''
+    _refs=d.get('referees') or []
+    _parts=[('الملعب: '+e(_vn)) if _vn else '',('الحضور: '+str(d['attendance'])) if d.get('attendance') else '',('الحكم: '+e(', '.join(_refs))) if _refs else '',('الجولة: '+e(str(_md))) if _md else '']
+    _parts=[x for x in _parts if x]
+    if _parts:o+='<h2>معلومات</h2><p>'+' · '.join(_parts)+'</p>'
+    if not d:return o or '<p class="m">إحصائيات المباراة تظهر هنا عندما تتوفر من مزود البيانات.</p>'
     if d.get('goals'):o+='<h2>الأهداف</h2>'+''.join(f"<div class='row'><span>⚽ {g['min']}' {e(g['scorer'] or '')}</span><span class='m'>{e(g['team'] or '')}{(' · تمريرة: '+e(g['assist'])) if g.get('assist') else ''}</span></div>" for g in d['goals'])
     if d.get('bookings'):o+='<h2>البطاقات</h2>'+''.join(f"<div class='row'><span>{'🟥' if 'RED' in (b['card'] or '') else '🟨'} {b['min']}' {e(b['player'] or '')}</span><span class='m'>{'صفراء' if 'YELLOW' in (b['card'] or '') and 'RED' not in (b['card'] or '') else 'حمراء'} · {e(b['team'] or '')}</span></div>" for b in d['bookings'])
     if d['home']['lineup'] or d['away']['lineup']:o+=f"<h2>التشكيلة: {e(m['homeAr'])}</h2>{plist(d['home'])}<h2>التشكيلة: {e(m['awayAr'])}</h2>{plist(d['away'])}"
@@ -124,6 +133,9 @@ for m in ms:
         mid=f"<div class='bigsc'>{t:%H:%M}</div><div class='m'>بتوقيت غرينتش · المغرب {t.astimezone(ZoneInfo('Africa/Casablanca')):%H:%M}</div>"
     else:
         mid=f"<div class='bigsc'>{sc(m)}</div>"
+        if m['state']=='in':
+            _mi=str(m.get('minute') or (rd(m['id']) or {}).get('minute') or '').strip()
+            if _mi:mid+=f"<div class='m'>الدقيقة {e(_mi)} حسب مزود البيانات</div>"
     chips='<span>غرينتش <b>'+f"{t:%H:%M}"+'</b></span>'+''.join(f"<span>{c[0]} <b>{t.astimezone(ZoneInfo(c[1])):%H:%M}</b></span>" for c in CN.values())
     body=(f"<h1>{e(ti)}</h1>"
       f"<div class='mhero'><div class='side'>{him}<div>{e(m['homeAr'])}</div></div>"
@@ -165,6 +177,10 @@ for en,(ar,L) in teams.items():
         c,r=team_pos[en]
         sb=f"<div class='hint'>يحتل <b>{e(ar)}</b> المركز <b>{r['pos']}</b> في {e(LN[c])} برصيد {pts_w(r['pts'])} بعد {r['p']} مباراة ({r['w']} فوز، {r['d']} تعادل، {r['l']} خسارة)، وسجل {r['gf']} واستقبل {r['ga']}. {('آخر النتائج: '+ftag(r['form'])) if r.get('form') else ''}<br><a href='{BASE}/league/{SLUG[c]}/'>شاهد ترتيب {e(LN[c])} كاملا</a></div>"
     hero=(f"<div class='mhero thero'><img src='{e(tlogo)}' alt=''><div><h1 style='margin:0'>{e(ar)}</h1><div class='m'>المباريات والنتائج والترتيب</div></div></div>" if tlogo else f"<h1>{e(ar)}</h1>")
+    _ns,_os=slug(en),slug_legacy(en)
+    if _ns!=_os:
+        os.makedirs(f"team/{_os}",exist_ok=True)
+        open(f"team/{_os}/index.html","w",encoding="utf-8").write(f'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="canonical" href="{BASE}/team/{_ns}/"><meta http-equiv="refresh" content="0;url={BASE}/team/{_ns}/"><title>{e(ar)}</title></head><body><p><a href="{BASE}/team/{_ns}/">{e(ar)}</a></p></body></html>')
     write(f"team/{slug(en)}/index.html",f"{ar}: المباريات والنتائج والترتيب",f"مواعيد ونتائج مباريات {ar} القادمة والأخيرة وترتيبه في الدوري بتوقيت غرينتش (GMT) وأين تشاهدها.",hero+sb+"<h2>المباريات</h2>"+''.join(row(x) for x in L),on='teams')
 # clubs hub
 if S:

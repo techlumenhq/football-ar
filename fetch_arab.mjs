@@ -56,6 +56,7 @@ for(const e of Object.values(E)){
   const live=st==='in';
   D.matches.push({id:e.id,league:e.league,leagueAr:e.leagueAr,tv:null,date:e.date,state:st,home:e.home,homeAr:arName(e.home)||e.home,homeLogo:e.homeLogo,
     homeScore:String(e.homeScore||0),away:e.away,awayAr:arName(e.away)||e.away,awayLogo:e.awayLogo,awayScore:String(e.awayScore||0),
+    venue:e.venue||undefined,round:e.round||undefined,
     minute:live&&e.minute?e.minute:undefined,ht:live&&/^HT$/i.test(e.status)?1:undefined,src:'tsdb'});
 }
 
