@@ -274,9 +274,8 @@ function draw(){
  liveSec();
  $('tabs').innerHTML=keys.map(k=>`<button class="day ${k===cur?'on':''}" data-k="${k}" role="tab" aria-selected="${k===cur}"><small>${dayName(k,D.today)}</small><strong>${dayNum(k)}</strong><small>${mon(k)}</small></button>`).join('');
  const all=(q?D.matches.slice():(by[cur]||[]).slice()).sort((a,b)=>a.date.localeCompare(b.date));
- const lgs=[...new Set(all.map(m=>m.leagueAr))];
  const nl=all.filter(m=>m.state==='in').length,nf=all.filter(isFav).length;
- $('chips').innerHTML=`<button class="chip ${filt==='all'&&lg==='all'?'on':''}" data-f="all">الكل<span class="n">${all.length}</span></button><button class="chip ${filt==='live'?'on':''}" data-f="live">جارية<span class="n">${nl}</span></button><button class="chip ${filt==='fav'?'on':''}" data-f="fav">★ المفضلة<span class="n">${nf}</span></button>`+lgs.map(l=>`<button class="chip ${lg===l?'on':''}" data-l="${esc(l)}">${esc(l)}</button>`).join('');
+ $('chips').innerHTML=`<button class="chip ${filt==='all'&&lg==='all'?'on':''}" data-f="all">الكل<span class="n">${all.length}</span></button><button class="chip ${filt==='live'?'on':''}" data-f="live">جارية<span class="n">${nl}</span></button><button class="chip ${filt==='fav'?'on':''}" data-f="fav">★ المفضلة<span class="n">${nf}</span></button>`;
  let L=all;
  if(filt==='live')L=L.filter(m=>m.state==='in');
  if(filt==='fav')L=L.filter(isFav);
