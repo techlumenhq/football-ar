@@ -71,7 +71,7 @@ footer{max-width:860px;margin:auto;padding:14px 16px 40px;color:var(--m);font-si
 .ncard h3{margin:4px 0 6px;font-size:16.5px;line-height:1.55;font-weight:800;color:var(--t)}
 .ncard>img{width:140px;height:105px;object-fit:cover;border-radius:12px;flex-shrink:0}
 @media(max-width:560px){.ncard>img{width:104px;height:78px}.ncard h3{font-size:15px}}
-figure.hero{margin:16px 0}figure.hero figcaption{margin-top:6px;font-size:12px}
+figure.hero{margin:16px 0}figure.hero figcaption{margin-top:6px;font-size:12px}.artimg{width:100%;aspect-ratio:16/9;max-height:420px;object-fit:cover;border-radius:14px;display:block}@media(max-width:560px){.artimg{max-height:320px}}
 .ticker{display:flex;align-items:stretch;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:14px;margin:14px 0;overflow:hidden}
 .tklab{flex:none;display:flex;align-items:center;background:var(--red);color:#fff;font-weight:900;font-size:13px;padding:10px 14px}
 .tkitems{display:flex;overflow-x:auto;scrollbar-width:none;align-items:stretch}
