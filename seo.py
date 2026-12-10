@@ -448,23 +448,33 @@ hub+='<h2 class="nsec">مقالات وشروحات</h2><div class="grid">'+''.jo
 hub+="<h2 class='nsec'>مصادر رسمية للأخبار</h2><p class='m'>للأخبار العاجلة والبيانات الرسمية (انتقالات، عقوبات، تغيير مواعيد) راجع المواقع الرسمية:</p><div class='grid'>"+''.join(f"<a href='{u}' rel='noopener nofollow' target='_blank'>{e(n)} ↗</a>" for n,u in SRCX)+'</div>'
 hubld=[{'@context':'https://schema.org','@type':'CollectionPage','name':'أخبار كرة القدم | لايف كورة','inLanguage':'ar','url':BASE+'/news/'},{'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'الرئيسية','item':BASE+'/'},{'@type':'ListItem','position':2,'name':'الأخبار','item':BASE+'/news/'}]}]
 write('news/index.html','أخبار كرة القدم: نتائج ومواعيد وتقارير يومية','نتائج ومواعيد ومعاينات ومتصدري الدوريات يوميا بتوقيت غرينتش، مع مقالات شرح لقوانين كرة القدم وروابط المصادر الرسمية.',hub,hubld,on='news',kw=['أخبار كرة القدم','نتائج المباريات','مواعيد المباريات','ترتيب الدوريات'])
-# Patch hero images + sync stale baked-in CSS + AdSense on already-published article pages.
-# Daily articles carry a stale CSS snapshot (missing .ameta/.lead/.ncard2/.ticker/
-# .press/.rcard/.ngrid/.catchip); swap the whole <style> block for the current
-# theme CSS. Idempotent: synced pages carry the '.ameta{' marker and are skipped.
+# Patch hero images + sync stale baked-in CSS + AdSense + theme toggle on already-published article pages.
+# Daily articles carry a stale CSS snapshot; swap the whole <style> block for the current
+# theme CSS. Idempotent: pages carrying the '/*lk3*/' version marker (v3 theme: light/dark
+# toggle) are skipped, so all pages get re-synced exactly once after the v3 merge.
+# Also inject the early theme script (follows the visitor's saved/system theme) before
+# </head>, swaps the old emoji logo for the new SVG tile mark, and adds the toggle
+# button right after the new logo anchor (header markup is identical on all sampled
+# article pages). External articles have NO AdSense script/unit at all
+# (unlike write() pages, which carry GATAG in <head>): inject GATAG (AdSense + GA) before
+# </head> and one Display unit before </main>.
 # External articles also have NO AdSense script/unit at all (unlike write() pages,
 # which carry GATAG in <head>): inject GATAG (AdSense + GA, same snippet as the
 # rest of the site) before </head> and one Display unit before </main>.
 _AD_UNIT='<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5666061164447231" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({})</script>'
 _ART_CSS=".artimg{width:100%;aspect-ratio:16/9;max-height:420px;object-fit:cover;border-radius:14px;display:block}@media(max-width:560px){.artimg{max-height:320px}}"
 _CUR_STYLE=CSS[CSS.find('<style>'):]
+_THEME_SCRIPT="""<script id='lk-theme-init'>(function(){var d=document.documentElement;function tc(t){var m=document.querySelector('meta[name=\'theme-color\']');if(!m){m=document.createElement('meta');m.setAttribute('name','theme-color');document.head.appendChild(m)}m.content=t==='light'?'#f4f7f5':'#060a08'}try{if(!d.hasAttribute('data-theme')){var s=null;try{s=localStorage.getItem('lk-theme')}catch(e){}if(s!=='light'&&s!=='dark')s=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.setAttribute('data-theme',s)}}catch(e){d.setAttribute('data-theme','dark')}tc(d.getAttribute('data-theme')||'dark');document.addEventListener('DOMContentLoaded',function(){function sync(){var l=d.getAttribute('data-theme')==='light';var b=document.querySelectorAll('[data-theme-toggle]');for(var i=0;i<b.length;i++){b[i].setAttribute('aria-pressed',l?'true':'false')}}var b=document.querySelectorAll('[data-theme-toggle]');for(var i=0;i<b.length;i++){b[i].addEventListener('click',function(){var n=d.getAttribute('data-theme')==='light'?'dark':'light';d.setAttribute('data-theme',n);try{localStorage.setItem('lk-theme',n)}catch(e){}tc(n);sync()})}sync()})})();</script>"""
+_TT_BTN='<button class="tt" type="button" data-theme-toggle aria-label="تبديل الوضع الفاتح والداكن" title="فاتح / داكن"><svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button>'
+_LOGO_OLD='<a class="logo" href="https://livekooraofficial.com/">⚽ لايف <b>كورة</b></a>'
+_LOGO_NEW='<a class="logo" href="https://livekooraofficial.com/" aria-label="لايف كورة"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="34" y2="34" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#22d36b"/><stop offset="1" stop-color="#0fb35a"/></linearGradient></defs><rect width="34" height="34" rx="9" fill="url(#lkg)"/><polygon points="17,10.5 22.7,14.6 20.5,21.4 13.5,21.4 11.3,14.6" fill="#fff"/><g stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M17 10.5V5"/><path d="M22.7 14.6l5.5-1.8"/><path d="M20.5 21.4l3.4 4.7"/><path d="M13.5 21.4l-3.4 4.7"/><path d="M11.3 14.6l-5.5-1.8"/></g></svg>لايف <b>كورة</b></a>'
 import glob as _ga
 for _p in sorted(set(_ga.glob('news/**/index.html',recursive=True))):
     try:_h=open(_p,encoding='utf-8').read()
     except Exception:continue
     _chg=False
     _m=_re.search(r'<style>.*?</style>',_h,_re.S)
-    if _m and '.ameta{' not in _m.group(0):
+    if _m and '/*lk3*/' not in _m.group(0):
         _h=_h[:_m.start()]+_CUR_STYLE+_h[_m.end():];_chg=True
     if "<figure class='hero'><img " in _h and "class='artimg'" not in _h:
         _h=_h.replace("<figure class='hero'><img ","<figure class='hero'><img class='artimg' ",1);_chg=True
@@ -472,6 +482,12 @@ for _p in sorted(set(_ga.glob('news/**/index.html',recursive=True))):
         _h=_h.replace('</style>',_ART_CSS+'</style>',1);_chg=True
     if 'pagead2.googlesyndication.com' not in _h and '</head>' in _h:
         _h=_h.replace('</head>',GATAG+'</head>',1);_chg=True
+    if "id='lk-theme-init'" not in _h and '</head>' in _h:
+        _h=_h.replace('</head>',_THEME_SCRIPT+'</head>',1);_chg=True
+    if _LOGO_OLD in _h:
+        _h=_h.replace(_LOGO_OLD,_LOGO_NEW,1);_chg=True
+    if '<button class="tt"' not in _h and _LOGO_NEW in _h:
+        _h=_h.replace(_LOGO_NEW,_LOGO_NEW+_TT_BTN,1);_chg=True
     if '<ins class="adsbygoogle"' not in _h and '</main>' in _h:
         _h=_h.replace('</main>',_AD_UNIT+'</main>',1);_chg=True
     if _chg:open(_p,'w',encoding='utf-8').write(_h)
