@@ -45,8 +45,12 @@ for(const [k,e] of Object.entries(E)){if(now-Date.parse(e.date)>4*864e5)delete E
 fs.writeFileSync('arab.json',JSON.stringify({updated:new Date().toISOString(),stats:{ok,fail,err:LASTERR},events:E}));
 const D=JSON.parse(fs.readFileSync('data.json','utf8'));
 const have=new Set(D.matches.map(m=>m.id));
+const haveKey=new Set(D.matches.map(m=>[m.league,String(m.date).slice(0,19),m.home,m.away].join('|')));
 for(const e of Object.values(E)){
   let st=ST(e.status);if(st==='skip'||have.has(e.id))continue;
+  const kk=[e.league,e.date.slice(0,19),e.home,e.away].join('|');
+  if(haveKey.has(kk))continue;
+  haveKey.add(kk);
   if(st==='in'&&now-Date.parse(e.date)>3.3*3600e3)st='post';
   if(st==='pre'&&now-Date.parse(e.date)>3.3*3600e3)continue;
   const live=st==='in';

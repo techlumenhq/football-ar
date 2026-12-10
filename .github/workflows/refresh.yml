@@ -58,10 +58,10 @@ jobs:
           FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
         run: node fetch_details.mjs
       - name: SEO pages
-        run: rm -rf match league team standings teams scorers && python3 seo.py
+        run: rm -rf match league team standings teams scorers yesterday && python3 seo.py
       - name: Commit data
         run: |
           git config user.name "refresh-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add -A details data.json arab.json hl.json hlt.json press.json standings.json scorers.json index.html tomorrow match league team standings teams scorers news sitemap.xml news-sitemap.xml robots.txt
+          git add -A details data.json arab.json hl.json hlt.json press.json standings.json scorers.json index.html tomorrow yesterday match league team standings teams scorers news sitemap.xml news-sitemap.xml robots.txt lastmod.json
           git diff --cached --quiet || (git commit -m "Update data" && git pull --rebase -X theirs && git push)

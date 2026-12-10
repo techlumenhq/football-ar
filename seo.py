@@ -17,11 +17,12 @@ e=html.escape
 def slug(t):return re.sub(r'[^a-z0-9]+','-',t.lower()).strip('-') or 'team'
 CSS=theme.CSS
 urls=[]
+FMAP={}
 GATAG='<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5666061164447231" crossorigin="anonymous"></script><script async src="https://www.googletagmanager.com/gtag/js?id=G-DTBRQ130KP"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("consent","default",{analytics_storage:"denied",region:["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE","IS","LI","NO","GB","CH"]});gtag("js",new Date());gtag("config","G-DTBRQ130KP")</script>'
 def write(path,title,desc,body,ld=None,on='',kw=None,img='',typ='website',pub=''):
     os.makedirs(os.path.dirname(path) or '.',exist_ok=True)
     u=BASE+'/'+path.replace('index.html','')
-    urls.append(u)
+    urls.append(u);FMAP[u]=path
     j=(ld if isinstance(ld,str) else f'<script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script>') if ld else ''
     k=f'<meta name="keywords" content="{e(", ".join(kw))}">' if kw else ''
     oi=img or BASE+'/img/og.png'
@@ -258,7 +259,7 @@ def newspage(path,title,desc,main,day,kind,kws,m=None,sub='',related=()):
           f"<h1>{e(title)}</h1><p class='m'>{e(kindname.get(kind,'تقرير'))} · <time datetime='{day}'>{e(dn(day))}</time> · لايف كورة</p><p><strong>{e(desc)}</strong></p>{img}{main}"
           +(f"<h2>مزيد من الأخبار</h2><div class='grid'>{rel}</div>" if rel else '')
           +f"<p class='m'>{e(NS_NOTE)}</p>")
-    now_iso=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S+00:00')
+    now_iso=day+'T00:00:00+00:00'  # stable: keeps the page (and its sitemap lastmod) unchanged between runs
     ld=[{'@context':'https://schema.org','@type':'NewsArticle','headline':title[:110],'description':desc,'inLanguage':'ar','datePublished':day+'T00:00:00+00:00','dateModified':now_iso,
          'articleSection':kindname.get(kind,'تقرير'),'keywords':', '.join(kws),'image':ldimg,'author':{'@type':'Organization','name':'لايف كورة','url':BASE+'/'},
          'publisher':{'@type':'Organization','name':'لايف كورة','url':BASE+'/'},'mainEntityOfPage':{'@type':'WebPage','@id':url}},
@@ -449,12 +450,42 @@ if tw:twbody+=''.join(row(x) for x in tw)
 else:twbody+="<p class='m'>لا توجد مباريات مبرمجة غدا في البطولات التي نغطيها حاليا.</p>"
 twld=''.join(f'<script type="application/ld+json">{json.dumps(x,ensure_ascii=False)}</script>' for x in [ev(x) for x in tw[:20]]+[{'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'الرئيسية','item':BASE+'/'},{'@type':'ListItem','position':2,'name':'مباريات الغد','item':BASE+'/tomorrow/'}]}])
 write('tomorrow/index.html',f'مباريات الغد {tmr}: الجدول والقنوات الناقلة',f'جدول مباريات الغد {tmr} بتوقيت غرينتش (GMT) في الدوريات الكبرى والبطولة الاحترافية المغربية، مع القناة الرسمية الناقلة لكل مباراة.',twbody,twld,on='tomorrow',kw=['مباريات الغد','جدول مباريات الغد','مواعيد مباريات الغد','القنوات الناقلة'])
+# yesterday page (results of the previous day)
+yst=(datetime.strptime(today,'%Y-%m-%d')-_td2(days=1)).strftime('%Y-%m-%d')
+yv=[m for m in ms if m['localDay']==yst]
+yv.sort(key=lambda x:x['date'])
+yvbody=f"<h1>نتائج مباريات أمس {yst}</h1><p class='m'>نتائج ومواعيد مباريات أمس بتوقيت غرينتش (GMT) في الدوريات الكبرى والبطولات العربية. لمباريات اليوم راجع <a href='{BASE}/'>الصفحة الرئيسية</a>، ولمباريات الغد <a href='{BASE}/tomorrow/'>مباريات الغد</a>.</p>"
+if yv:yvbody+=''.join(row(x) for x in yv)
+else:yvbody+="<p class='m'>لا توجد مباريات مسجلة أمس في البطولات التي نغطيها حاليا.</p>"
+yvld=''.join(f'<script type="application/ld+json">{json.dumps(x,ensure_ascii=False)}</script>' for x in [ev(x) for x in yv[:20]]+[{'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'الرئيسية','item':BASE+'/'},{'@type':'ListItem','position':2,'name':'نتائج أمس','item':BASE+'/yesterday/'}]}])
+write('yesterday/index.html',f'نتائج مباريات أمس {yst}: النتائج والملخص',f'نتائج مباريات أمس {yst} بتوقيت غرينتش (GMT) في الدوريات الكبرى والبطولة الاحترافية المغربية والعربية، مع رابط تفاصيل كل مباراة.',yvbody,yvld,on='yesterday',kw=['نتائج أمس','نتائج مباريات أمس','مباريات الأمس','نتائج المباريات'])
 # sitemap, robots
 import glob as _g
 NEWS=sorted(os.path.basename(x) for x in _g.glob('news-*.html'))
-static=['','live/','tomorrow/','about.html','contact.html','privacy.html','terms.html','articles.html','legal-watch-morocco.html','how-to-read-standings.html','champions-league-format.html','botola-guide.html']+NEWS
+static=['','live/','tomorrow/','yesterday/','about.html','contact.html','privacy.html','terms.html','articles.html','legal-watch-morocco.html','how-to-read-standings.html','champions-league-format.html','botola-guide.html']+NEWS
+SFILE={'':'index.html','live/':'live/index.html','tomorrow/':'tomorrow/index.html','yesterday/':'yesterday/index.html'}
+for s in static:
+    if s not in SFILE and s.endswith('.html'):SFILE[s]=s
+for s in SFILE:
+    FMAP.setdefault(BASE+'/'+s,SFILE[s])
 allu=[BASE+'/'+s for s in static]+urls+[BASE+'/'+k for k in NL]
 allu=list(dict.fromkeys(allu))
 now=datetime.now(timezone.utc).strftime('%Y-%m-%d')
-open('sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{u}</loc><lastmod>{now}</lastmod></url>' for u in allu)+'</urlset>')
+# real per-page lastmod: keep the day a page's content actually changed (lastmod.json tracks content hashes)
+import hashlib
+try:LM=json.load(open('lastmod.json',encoding='utf-8'))
+except Exception:LM={}
+def _ph(p):
+    try:return hashlib.sha1(open(p,'rb').read()).hexdigest()
+    except Exception:return ''
+NLM={};SMAP={}
+for u in allu:
+    p=FMAP.get(u);h=_ph(p) if p else ''
+    prev=LM.get(u) if isinstance(LM.get(u),dict) else {}
+    if h and prev.get('h')==h and prev.get('d'):d0=prev['d']
+    elif not h and prev.get('d'):d0=prev['d']
+    else:d0=now
+    NLM[u]={'d':d0,'h':h or prev.get('h','')};SMAP[u]=d0
+json.dump(NLM,open('lastmod.json','w',encoding='utf-8'),ensure_ascii=False)
+open('sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{u}</loc><lastmod>{SMAP[u]}</lastmod></url>' for u in allu)+'</urlset>')
 open('robots.txt','w').write(f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\nSitemap: {BASE}/news-sitemap.xml\n')
