@@ -25,8 +25,7 @@ def slug_legacy(t):return re.sub(r'[^a-z0-9]+','-',t.lower()).strip('-') or 'tea
 CSS=theme.CSS
 urls=[]
 FMAP={}
-GATAG='<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5666061164447231" crossorigin="anonymous"></script><script async src="https://www.googletagmanager.com/gtag/js?id=G-DTBRQ130KP"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("consent","default",{analytics_storage:"denied",region:["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE","IS","LI","NO","GB","CH"]});gtag("js",new Date());gtag("config","G-DTBRQ130KP")</script>'
-ADUNIT='<!-- وحدة AdSense: data-ad-slot اختياري لوحدات Display حسب توثيق Google؛ لإضافة رقم وحدة من حساب AdSense لتتبع الأداء أضف data-ad-slot="..." هنا --><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5666061164447231" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({})</script>'
+GATAG='<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5666061164447231" crossorigin="anonymous"></script><script async src="https://www.googletagmanager.com/gtag/js?id=G-DTBRQ130KP"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("consent","default",{analytics_storage:"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",region:["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE","IS","LI","NO","GB","CH"]});gtag("js",new Date());gtag("config","G-DTBRQ130KP")</script>'
 def write(path,title,desc,body,ld=None,on='',kw=None,img='',typ='website',pub=''):
     os.makedirs(os.path.dirname(path) or '.',exist_ok=True)
     u=BASE+'/'+path.replace('index.html','')
@@ -161,7 +160,7 @@ for m in ms:
       f"<div class='mhero'><div class='side'>{him}<div>{e(m['homeAr'])}</div></div>"
       f"<div class='mid'><span class='pill {stc}'>{stl}</span>{mid}<div class='m'>{e(m['leagueAr'])} · {t:%Y-%m-%d}</div></div>"
       f"<div class='side'>{aim}<div>{e(m['awayAr'])}</div></div></div>"
-      f"<div class='card'>📺 <b>{e(tv)}</b> — القناة الرسمية حسب الإعلانات المنشورة، تأكد من مزودك.</div>"+ADUNIT+
+      f"<div class='card'>📺 <b>{e(tv)}</b> — القناة الرسمية حسب الإعلانات المنشورة، تأكد من مزودك.</div>"+
       f"<h2>التوقيت</h2><div class='chips'>{chips}</div>"+extra(m)+f"<p><a href='{lg_url}'>{e(m['leagueAr'])}</a> · {tl(m['home'],m['homeAr'])} · {tl(m['away'],m['awayAr'])}</p>")
     write(f"match/{m['id']}/index.html",f"{ti} | {t:%Y-%m-%d}",d,body,ev(m))
 # league pages
@@ -197,10 +196,12 @@ for en,(ar,L) in teams.items():
         c,r=team_pos[en]
         sb=f"<div class='hint'>يحتل <b>{e(ar)}</b> المركز <b>{r['pos']}</b> في {e(LN[c])} برصيد {pts_w(r['pts'])} بعد {r['p']} مباراة ({r['w']} فوز، {r['d']} تعادل، {r['l']} خسارة)، وسجل {r['gf']} واستقبل {r['ga']}. {('آخر النتائج: '+ftag(r['form'])) if r.get('form') else ''}<br><a href='{BASE}/league/{SLUG[c]}/'>شاهد ترتيب {e(LN[c])} كاملا</a></div>"
     hero=(f"<div class='mhero thero'><img src='{e(tlogo)}' alt=''><div><h1 style='margin:0'>{e(ar)}</h1><div class='m'>المباريات والنتائج والترتيب</div></div></div>" if tlogo else f"<h1>{e(ar)}</h1>")
-    _ns,_os=slug(en),slug_legacy(en)
-    if _ns!=_os:
-        os.makedirs(f"team/{_os}",exist_ok=True)
-        open(f"team/{_os}/index.html","w",encoding="utf-8").write(f'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="canonical" href="{BASE}/team/{_ns}/"><meta http-equiv="refresh" content="0;url={BASE}/team/{_ns}/"><title>{e(ar)}</title></head><body><p><a href="{BASE}/team/{_ns}/">{e(ar)}</a></p></body></html>')
+    _ns=slug(en)
+    _prev=re.sub(r'[^a-z0-9]+','-',_deacc(en).lower()).strip('-') or 'team'
+    for _os in {slug_legacy(en),_prev}:
+        if _os and _os!=_ns:
+            os.makedirs(f"team/{_os}",exist_ok=True)
+            open(f"team/{_os}/index.html","w",encoding="utf-8").write(f'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="canonical" href="{BASE}/team/{_ns}/"><meta http-equiv="refresh" content="0;url={BASE}/team/{_ns}/"><title>{e(ar)}</title></head><body><p><a href="{BASE}/team/{_ns}/">{e(ar)}</a></p></body></html>')
     write(f"team/{slug(en)}/index.html",f"{ar}: المباريات والنتائج والترتيب",f"مواعيد ونتائج مباريات {ar} القادمة والأخيرة وترتيبه في الدوري بتوقيت غرينتش (GMT) وأين تشاهدها.",hero+sb+"<h2>المباريات</h2>"+''.join(row(x) for x in L),on='teams')
 # clubs hub
 if S:
@@ -215,25 +216,6 @@ WD=['الاثنين','الثلاثاء','الأربعاء','الخميس','ال�
 MO=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','غشت','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
 def dn(day):
     d=datetime.strptime(day,'%Y-%m-%d');return f"{WD[d.weekday()]} {d.day} {MO[d.month-1]} {d.year}"
-def _rel(day,tm=None):
-    try:
-        _dt=datetime.strptime(day,'%Y-%m-%d')
-        if tm:
-            _hh,_mm=tm.split(':');_dt=_dt.replace(hour=int(_hh),minute=int(_mm))
-        _now=datetime.now(timezone.utc).replace(tzinfo=None)
-        if _now<_dt:return ''
-        _mins=int((_now-_dt).total_seconds()//60)
-        if _mins<1:return 'الآن'
-        if _mins<60:
-            return 'قبل دقيقة' if _mins==1 else 'قبل دقيقتين' if _mins==2 else f'قبل {_mins} دقائق' if _mins<=10 else f'قبل {_mins} دقيقة'
-        _h=_mins//60;_dd=(_now.date()-_dt.date()).days
-        if _dd<=0:
-            return 'قبل ساعة' if _h==1 else 'قبل ساعتين' if _h==2 else f'قبل {_h} ساعات' if _h<=10 else f'قبل {_h} ساعة'
-        if _dd==1:return 'أمس'
-        if _dd==2:return 'قبل يومين'
-        return f'قبل {_dd} أيام' if _dd<=10 else f'قبل {_dd} يوما'
-    except Exception:
-        return ''
 CATC={'دوري أبطال أوروبا':'#22d36b','سوق الانتقالات':'#ffc83d','الدوري الإنجليزي الممتاز':'#c084fc','الدوري الإسباني':'#f97316','الدوري الإيطالي':'#38bdf8','الدوري الألماني':'#f472b6','الدوري الفرنسي':'#a3e635','الدوري السعودي للمحترفين':'#34d399','الدوري المصري الممتاز':'#fbbf24','البطولة الاحترافية المغربية':'#ef4444','دوري أبطال إفريقيا':'#facc15','كأس الكونفدرالية الأفريقية':'#fb923c'}
 def catchip(c):
     col=CATC.get(c or '','#22d36b')
@@ -316,7 +298,7 @@ def newspage(path,title,desc,main,day,kind,kws,m=None,sub='',related=()):
     if ph:img=phfig(ph,title)+img;ldimg=[ph['thumb']]+ldimg
     rel=''.join(f"<a class='rcard' href='{BASE}/{u}'>{catchip(_relkind(u))}<h3>{e(t)}</h3></a>" for u,t in related)
     body=(f"<nav class='m' aria-label='مسار التصفح'><a href='{BASE}/'>الرئيسية</a> › <a href='{BASE}/news/'>الأخبار</a> › {e(kindname.get(kind,'تقرير'))}</nav>"
-          f"<h1>{e(title)}</h1><div class='ameta'>{catchip(kindname.get(kind,'تقرير'))}<time datetime='{day}'>{e(dn(day))}</time><span>· {_rel(day)}</span><span>· قراءة ~{max(1,round(len(re.sub('<[^>]+>',' ',main).split())/200))} دقيقة</span></div><p class='lead'><strong>{e(desc)}</strong></p>{img}{main}"
+          f"<h1>{e(title)}</h1><div class='ameta'>{catchip(kindname.get(kind,'تقرير'))}<time datetime='{day}'>{e(dn(day))}</time><span>· قراءة ~{max(1,round(len(re.sub('<[^>]+>',' ',main).split())/200))} دقيقة</span></div><p class='lead'><strong>{e(desc)}</strong></p>{img}{main}"
           +(f"<h2 class='nsec'>مزيد من الأخبار</h2><div class='ngrid'>{rel}</div>" if rel else '')
           +f"<p class='m'>{e(NS_NOTE)}</p>")
     now_iso=day+'T00:00:00+00:00'  # stable: keeps the page (and its sitemap lastmod) unchanged between runs
@@ -429,7 +411,7 @@ def ncard2(k,v):
     im=f"<img src='{_src}' alt='{e(v.get('alt') or v['title'])}' loading='lazy'>" if _src else ''
     return (f"<a class='ncard2' href='{BASE}/{k}'>{im}<span class='tx'>{catchip(kindname.get(v.get('kind'),''))}"
             f"<h3>{e(v['title'])}</h3><span class='ex'>{e(v.get('desc') or '')}</span>"
-            f"<span class='nmeta'>{_rel(v['date'])} · {e(dn(v['date']))}</span></span></a>")
+            f"<span class='nmeta'>{e(dn(v['date']))}</span></span></a>")
 latest=sorted([kv for kv in NL.items() if kv[1]['kind']!='topic' and not (kv[1]['kind']=='daily' and kv[1].get('date')==today_)],key=lambda kv:(kv[1]['date'],kv[0]),reverse=True)
 DAILY=sorted([(k,v) for k,v in NL.items() if v.get('kind')=='daily' and v.get('date')==today_],key=lambda kv:-kv[1].get('ord',0))
 if DAILY:
@@ -437,7 +419,7 @@ if DAILY:
         r="<span class='tag'>"+e(v.get('cat','أخبار'))+"</span>"
         if v.get('rumor'):r+=" <span class='tag tag2'>تقارير غير مؤكدة</span>"
         return r
-    def _dmeta(v):return "<span class='nmeta'>"+e(dn(v['date']))+" · "+e(v.get('time',''))+" GMT · "+_rel(v['date'],v.get('time'))+"</span>"
+    def _dmeta(v):return "<span class='nmeta'>"+e(dn(v['date']))+" · "+e(v.get('time',''))+" GMT</span>"
     _k0,_v0=DAILY[0];_p0=_v0.get('photod') or {}
     hub+=("<h2>أخبار اليوم</h2><a class='hcard' href='"+BASE+'/'+_k0+"'><img src='"+_p0.get('thumb','')+"' alt='"+e(_v0.get('alt') or _v0['title'])+"'><span class='ov'>"+_dtag(_v0)+"<h2>"+e(_v0['title'])+"</h2>"+_dmeta(_v0)+"</span></a>")
     for _k,_v in DAILY[1:5]:
@@ -447,13 +429,13 @@ _tk=DAILY[:8] if DAILY else latest[:8]
 if _tk:
     def _tkitem(kv):
         _k,_v=kv
-        return f"<a class='tk' href='{BASE}/{_k}'>{catchip(_v.get('cat') or kindname.get(_v.get('kind'),''))}<span>{e(_v['title'])}</span><span class='tktm'>{_rel(_v['date'],_v.get('time'))}</span></a>"
+        return f"<a class='tk' href='{BASE}/{_k}'>{catchip(_v.get('cat') or kindname.get(_v.get('kind'),''))}<span>{e(_v['title'])}</span></a>"
     hub+=("<div class='ticker' role='region' aria-label='أبرز الأخبار'><span class='tklab'>الأبرز</span><div class='tkitems'>"+''.join(_tkitem(kv) for kv in _tk)+"</div></div>")
 _f=next(((k,v) for k,v in latest if v.get('photo')),None)
 _fkey=None
 if not DAILY and _f:
     _ph0=(_f[1].get('photod') or {}).get('thumb','') or (_f[1].get('photo') or '')
-    hub+=("<h2 class='nsec'>الخبر الأبرز</h2><a class='hcard' href='"+BASE+'/'+_f[0]+"'><img src='"+_ph0+"' alt='"+e(_f[1].get('alt') or _f[1]['title'])+"'><span class='ov'>"+catchip(kindname.get(_f[1].get('kind'),''))+"<h2>"+e(_f[1]['title'])+"</h2><span class='nmeta'>"+e(dn(_f[1]['date']))+" · "+_rel(_f[1]['date'])+"</span></span></a>")
+    hub+=("<h2 class='nsec'>الخبر الأبرز</h2><a class='hcard' href='"+BASE+'/'+_f[0]+"'><img src='"+_ph0+"' alt='"+e(_f[1].get('alt') or _f[1]['title'])+"'><span class='ov'>"+catchip(kindname.get(_f[1].get('kind'),''))+"<h2>"+e(_f[1]['title'])+"</h2><span class='nmeta'>"+e(dn(_f[1]['date']))+"</span></span></a>")
     _fkey=_f[0]
 _grid=[kv for kv in latest[:40] if kv[0]!=_fkey]
 hub+='<h2 class="nsec">آخر الأخبار</h2><div class="ngrid">'+''.join(ncard2(k,v) for k,v in _grid)+'</div>'
@@ -509,7 +491,6 @@ def _srow(m):
       f'<span class="ta"><a href="{BASE}/match/{m["id"]}/"><img src="{al}" alt="" loading="lazy" width="26" height="26"><b>{e(m["awayAr"])}</b></a></span></div>'
       f'<div class="mi"><span>أين تشاهد:</span><span class="ch">{tv}</span></div></div>')
 _ssr_rows=[_srow(m) for m in tm]
-if len(_ssr_rows)>3:_ssr_rows.insert(3,ADUNIT)
 ssr=''.join(_ssr_rows)
 _live=[m for m in ms if m['state']=='in']
 _live.sort(key=lambda x:x['date'])
