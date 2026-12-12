@@ -56,10 +56,12 @@ def ev(m):
         except Exception:pass
     if not vn:return None
     lg=m.get('leagueAr') or LN.get(m['league']) or m['league']
+    ht={'@type':'SportsTeam','name':m['home']};at={'@type':'SportsTeam','name':m['away']}
     o={'@context':'https://schema.org','@type':'SportsEvent','name':f"{m['home']} vs {m['away']}",'startDate':t.isoformat(),'eventStatus':'https://schema.org/'+st,
       'sport':'Association football','url':f"{BASE}/match/{m['id']}/",'inLanguage':'ar',
-      'homeTeam':{'@type':'SportsTeam','name':m['home']},'awayTeam':{'@type':'SportsTeam','name':m['away']},
-      'organizer':{'@type':'SportsOrganization','name':lg}}
+      'description':f"{m['homeAr']} ضد {m['awayAr']} في {lg}، {t:%Y-%m-%d} الساعة {t:%H:%M} بتوقيت غرينتش",
+      'image':BASE+'/img/og.png','homeTeam':ht,'awayTeam':at,'performer':[ht,at],
+      'organizer':{'@type':'SportsOrganization','name':lg,'url':BASE+'/'}}
     _cc={'PL':'GB','CHA':'GB','SCO':'GB','PD':'ES','SA':'IT','BL1':'DE','FL1':'FR','SPL':'SA','EGY':'EG','UAE':'AE','MAR':'MA','POR':'PT','ERE':'NL','BEL':'BE','GRE':'GR'}.get(m.get('league'))
     _addr={'@type':'PostalAddress'}
     if _cc:_addr['addressCountry']=_cc
