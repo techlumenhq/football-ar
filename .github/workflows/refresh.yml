@@ -63,6 +63,9 @@ jobs:
         env:
           FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
         run: node fetch_details.mjs
+      - name: Matches today article
+        run: python3 today_article.py
+        continue-on-error: true
       - name: SEO pages
         run: rm -rf match league team standings teams scorers yesterday && python3 seo.py
       - name: Sync live page
