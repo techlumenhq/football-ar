@@ -54,12 +54,16 @@ def ev(m):
             _ae=ARABEV.get(str(m['id'])[1:]) or next((v for v in ARABEV.values() if v.get('id')==m['id']),None)
             if _ae and _ae.get('venue'):vn=_ae['venue']
         except Exception:pass
+    if not vn:return None
     lg=m.get('leagueAr') or LN.get(m['league']) or m['league']
     o={'@context':'https://schema.org','@type':'SportsEvent','name':f"{m['home']} vs {m['away']}",'startDate':t.isoformat(),'eventStatus':'https://schema.org/'+st,
       'sport':'Association football','url':f"{BASE}/match/{m['id']}/",'inLanguage':'ar',
       'homeTeam':{'@type':'SportsTeam','name':m['home']},'awayTeam':{'@type':'SportsTeam','name':m['away']},
       'organizer':{'@type':'SportsOrganization','name':lg}}
-    if vn:o['location']={'@type':'Place','name':vn}
+    _cc={'PL':'GB','CHA':'GB','SCO':'GB','PD':'ES','SA':'IT','BL1':'DE','FL1':'FR','SPL':'SA','EGY':'EG','UAE':'AE','MAR':'MA','POR':'PT','ERE':'NL','BEL':'BE','GRE':'GR'}.get(m.get('league'))
+    _addr={'@type':'PostalAddress'}
+    if _cc:_addr['addressCountry']=_cc
+    o['location']={'@type':'Place','name':vn,'address':_addr}
     return o
 import glob
 def rd(i):
@@ -544,7 +548,7 @@ ssr=''.join(_ssr_rows)
 _live=[m for m in ms if m['state']=='in']
 _live.sort(key=lambda x:x['date'])
 live_html=(f'<div class="lvhead"><span class="livedot"></span>مباشر الآن<span class="n">{len(_live)} مباراة</span></div>'+''.join(_srow(m) for m in _live)) if _live else ''
-ld=''.join(f'<script type="application/ld+json">{json.dumps(ev(m),ensure_ascii=False)}</script>' for m in tm[:20])
+ld=''.join(f'<script type="application/ld+json">{json.dumps(x,ensure_ascii=False)}</script>' for x in (ev(m) for m in tm[:20]) if x)
 links=' · '.join(f'<a href="league/{SLUG.get(c,slug(c))}/">{e(LN.get(c) or L[0]["leagueAr"])}</a>' for c,L in leagues.items())+'<br>'
 h=open('index.html',encoding='utf-8').read()
 for k,v in (('SSR',ssr),('LD',ld),('LINKS',links),('LIVE',live_html)):
@@ -558,7 +562,7 @@ tw.sort(key=lambda x:x['date'])
 twbody=f"<h1>مباريات الغد {tmr}</h1><p class='m'>جدول مباريات الغد بتوقيت غرينتش (GMT) مع القناة الرسمية الناقلة لكل مباراة. لمباريات اليوم راجع <a href='{BASE}/'>الصفحة الرئيسية</a>.</p>"
 if tw:twbody+=''.join(row(x) for x in tw)
 else:twbody+="<p class='m'>لا توجد مباريات مبرمجة غدا في البطولات التي نغطيها حاليا.</p>"
-twld=''.join(f'<script type="application/ld+json">{json.dumps(x,ensure_ascii=False)}</script>' for x in [ev(x) for x in tw[:20]]+[{'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'الرئيسية','item':BASE+'/'},{'@type':'ListItem','position':2,'name':'مباريات الغد','item':BASE+'/tomorrow/'}]}])
+twld=''.join(f'<script type="application/ld+json">{json.dumps(x,ensure_ascii=False)}</script>' for x in [x for x in (ev(x) for x in tw[:20]) if x]+[{'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'الرئيسية','item':BASE+'/'},{'@type':'ListItem','position':2,'name':'مباريات الغد','item':BASE+'/tomorrow/'}]}])
 write('tomorrow/index.html',f'مباريات الغد {tmr}: الجدول والقنوات الناقلة',f'جدول مباريات الغد {tmr} بتوقيت غرينتش (GMT) في الدوريات الكبرى والبطولة الاحترافية المغربية، مع القناة الرسمية الناقلة لكل مباراة.',twbody,twld,on='tomorrow',kw=['مباريات الغد','جدول مباريات الغد','مواعيد مباريات الغد','القنوات الناقلة'])
 # yesterday page (results of the previous day)
 yst=(datetime.strptime(today,'%Y-%m-%d')-_td2(days=1)).strftime('%Y-%m-%d')
@@ -567,7 +571,7 @@ yv.sort(key=lambda x:x['date'])
 yvbody=f"<h1>نتائج مباريات أمس {yst}</h1><p class='m'>نتائج ومواعيد مباريات أمس بتوقيت غرينتش (GMT) في الدوريات الكبرى والبطولات العربية. لمباريات اليوم راجع <a href='{BASE}/'>الصفحة الرئيسية</a>، ولمباريات الغد <a href='{BASE}/tomorrow/'>مباريات الغد</a>.</p>"
 if yv:yvbody+=''.join(row(x) for x in yv)
 else:yvbody+="<p class='m'>لا توجد مباريات مسجلة أمس في البطولات التي نغطيها حاليا.</p>"
-yvld=''.join(f'<script type="application/ld+json">{json.dumps(x,ensure_ascii=False)}</script>' for x in [ev(x) for x in yv[:20]]+[{'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'الرئيسية','item':BASE+'/'},{'@type':'ListItem','position':2,'name':'نتائج أمس','item':BASE+'/yesterday/'}]}])
+yvld=''.join(f'<script type="application/ld+json">{json.dumps(x,ensure_ascii=False)}</script>' for x in [x for x in (ev(x) for x in yv[:20]) if x]+[{'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'الرئيسية','item':BASE+'/'},{'@type':'ListItem','position':2,'name':'نتائج أمس','item':BASE+'/yesterday/'}]}])
 write('yesterday/index.html',f'نتائج مباريات أمس {yst}: النتائج والملخص',f'نتائج مباريات أمس {yst} بتوقيت غرينتش (GMT) في الدوريات الكبرى والبطولة الاحترافية المغربية والعربية، مع رابط تفاصيل كل مباراة.',yvbody,yvld,on='yesterday',kw=['نتائج أمس','نتائج مباريات أمس','مباريات الأمس','نتائج المباريات'])
 # sitemap, robots
 import glob as _g
