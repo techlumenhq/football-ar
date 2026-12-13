@@ -70,7 +70,10 @@ def main():
     title = f"مباريات اليوم {datestr}: " + '، '.join(featured)
     desc = (f"جدول مباريات اليوم {datestr} بتوقيت المغرب والسعودية ومصر مع القنوات الناقلة: "
             + '، '.join(featured) + f". {len(ms)} مباراة في {len(leagues)} بطولة، والنتائج المباشرة لحظة بلحظة على لايف كورة.")
-    photo = PHOTOS[now.timetuple().tm_yday % len(PHOTOS)]
+    photo = {'img': BASE + '/assets/leagues/matches-today.png',
+             'thumb': BASE + '/assets/leagues/matches-today.png',
+             'author': 'لايف كورة', 'license': '© لايف كورة', 'page': BASE + '/',
+             'alt': 'مباريات اليوم'}
     url = f"{BASE}/{key}"
     iso = now.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S+00:00')
 
@@ -114,8 +117,7 @@ def main():
         f"<p class='m'>مباريات اليوم · <time datetime='{date}'>{datestr} · {now.strftime('%H:%M')}</time> · لايف كورة</p>"
         f"<p><strong>{e(lead)}</strong></p>"
         f"<figure class='hero'><img class='artimg' src='{photo['img']}' alt='{e(photo['alt'])}' width='800'>"
-        f"<figcaption>صورة: {e(photo['author'])} · الترخيص {e(photo['license'])} · "
-        f"<a href='{photo['page']}' rel='noopener nofollow' target='_blank'>Wikimedia Commons</a></figcaption></figure>"
+        f"<figcaption>صورة: {e(photo['author'])}</figcaption></figure>"
         + ''.join(sections)
         + f"<h2>أين تشاهد مباريات اليوم؟</h2><p>القنوات المذكورة بجانب كل مباراة هي الناقل الرسمي المعلن. "
           f"للمتابعة المباشرة بالنتيجة والدقيقة، ادخلوا <a href='{BASE}/'>الصفحة الرئيسية</a> أو "
