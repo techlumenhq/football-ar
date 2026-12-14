@@ -413,7 +413,7 @@ ART=[(a,t) for a,t in [('news-offside-rule','قاعدة التسلل في كرة
 SRCX=[('UEFA','https://www.uefa.com'),('FIFA','https://www.fifa.com'),('الاتحاد الأفريقي (CAF)','https://www.cafonline.com'),('الدوري الإنجليزي الممتاز','https://www.premierleague.com'),('الليغا','https://www.laliga.com'),('البوندسليغا','https://www.bundesliga.com'),('الجامعة الملكية المغربية لكرة القدم','https://www.frmf.ma')]
 hub='<h1>أخبار كرة القدم العالمية</h1><p class="m">مقالات يومية متجددة عن الكرة العالمية: مباريات الغد والقنوات الناقلة، أبرز النتائج، والمواضيع الساخنة في الدوريات الكبرى. كل تقرير يُكتب من بياناتنا ولا ننسخ من المواقع الأخرى.</p>'
 def ncard2(k,v):
-    _src=v.get('photo') or ((BASE+'/'+v['img']) if v.get('img') else '')
+    _src=((v.get('photod') or {}).get('thumb')) or v.get('photo') or ((BASE+'/'+v['img']) if v.get('img') else '')
     im=f"<img src='{_src}' alt='{e(v.get('alt') or v['title'])}' loading='lazy'>" if _src else ''
     return (f"<a class='ncard2' href='{BASE}/{k}'>{im}<span class='tx'>{catchip(kindname.get(v.get('kind'),''))}"
             f"<h3>{e(v['title'])}</h3><span class='ex'>{e(v.get('desc') or '')}</span>"
