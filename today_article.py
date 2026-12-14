@@ -71,7 +71,7 @@ def main():
     desc = (f"جدول مباريات اليوم {datestr} بتوقيت المغرب والسعودية ومصر مع القنوات الناقلة: "
             + '، '.join(featured) + f". {len(ms)} مباراة في {len(leagues)} بطولة، والنتائج المباشرة لحظة بلحظة على لايف كورة.")
     photo = {'img': BASE + '/assets/leagues/matches-today.png',
-             'thumb': BASE + '/assets/leagues/matches-today.png',
+             'thumb': BASE + '/assets/leagues/matches-today-bg.png',
              'author': 'لايف كورة', 'license': '© لايف كورة', 'page': BASE + '/',
              'alt': 'مباريات اليوم'}
     url = f"{BASE}/{key}"
