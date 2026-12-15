@@ -39,12 +39,18 @@ const missingRounds = Object.values(out.cups || {}).some(c => !((c || {}).rounds
 if (out.updated && out.hlCups && !missingRounds && Date.now() - Date.parse(out.updated) < 6 * 3600e3) {
   console.log('cups fresh, skip'); process.exit(0);
 }
+// Arabic names: the sourced map first (arnames.json, same file the tables use),
+// then the fixture map. Latin is a failure state, not a default.
+let NAMES = {};
+try { NAMES = JSON.parse(fs.readFileSync('arnames.json', 'utf8')); } catch (e) { console.log('arnames err', String(e).slice(0, 60)); }
+const srcName = n => (NAMES[n] && NAMES[n].ar) || null;
 let AR = [];
 try {
   const src = fs.readFileSync('fetch_arab.mjs', 'utf8');
   for (const m of src.matchAll(/\[\s*(\/[^\n]*?\/)\s*,\s*'([^']+)'\s*\]/g)) AR.push([new RegExp(m[1].slice(1, -1)), m[2]]);
 } catch (e) { console.log('armap err', String(e).slice(0, 60)); }
-const arName = n => { const k = String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); for (const [r, a] of AR) if (r.test(k)) return a; return null; };
+const arNameRe = n => { const k = String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); for (const [r, a] of AR) if (r.test(k)) return a; return null; };
+const arName = n => srcName(n) || arNameRe(n);
 let calls = 0, LASTERR = '';
 const get = async u => {
   for (let i = 0; i < 2; i++) {

@@ -501,5 +501,53 @@
   "source": null,
   "league": "UAE",
   "id": 2442303
+ },
+ "El Shorta": {
+  "ar": "الشرطة",
+  "verified": true,
+  "source": "Arabic press: yallakora.com club page and match reports",
+  "checked": "2026-12-15"
+ },
+ "Bur Fouad": {
+  "ar": "بور فؤاد",
+  "verified": true,
+  "source": "Arabic press: sinai.news, koraplus.com",
+  "checked": "2026-12-15"
+ },
+ "El Minya": {
+  "ar": "المنيا",
+  "verified": true,
+  "source": "Arabic press: almasryalyoum.com, yallakora.com",
+  "checked": "2026-12-15"
+ },
+ "Proxy": {
+  "ar": "بروكسي",
+  "verified": true,
+  "source": "Arabic press: ahlmasrnews.com",
+  "checked": "2026-12-15"
+ },
+ "Misr Insurance": {
+  "ar": "مصر للتأمين",
+  "verified": true,
+  "source": "Arabic press: filgoal.com club page, annahar.com",
+  "checked": "2026-12-15"
+ },
+ "Misr Lel Makkasa": {
+  "ar": "مصر المقاصة",
+  "verified": true,
+  "source": "Arabic press: almasryalyoum.com; club site misrlelmakkas.com",
+  "checked": "2026-12-15"
+ },
+ "El Dakhleya": {
+  "ar": "الداخلية",
+  "verified": true,
+  "source": "Arabic press: yallakora.com club page",
+  "checked": "2026-12-15"
+ },
+ "El Seka El Hadid": {
+  "ar": "السكة الحديد",
+  "verified": true,
+  "source": "Arabic press: youm7.com",
+  "checked": "2026-12-15"
  }
 }
