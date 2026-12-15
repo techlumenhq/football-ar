@@ -6,6 +6,7 @@
 // so a club is called the same thing on a cup page as on a match page.
 // Refreshes at most every 6 hours: 4 calls per cup per refresh.
 import fs from 'fs';
+import { onBackoff, markBackoff, clearBackoff, writeCache } from './cache.mjs';
 const B = 'https://www.thesportsdb.com/api/v1/json/123';
 const SEASON = '2026-2027';
 const CUPS = {
@@ -32,7 +33,7 @@ if (HK && !out.hlProbe) {
     } catch (e) { out.hlProbe[k] = { id, season, error: String(e).slice(0, 80) }; }
     await sleep(1500);
   }
-  fs.writeFileSync('cups.json', JSON.stringify(out));
+  writeCache('cups.json', out);
 }
 const missingRounds = Object.values(out.cups || {}).some(c => !((c || {}).rounds || []).length);
 if (out.updated && out.hlCups && !missingRounds && Date.now() - Date.parse(out.updated) < 6 * 3600e3) {
@@ -115,7 +116,9 @@ if (HK2 && !out.hlCups) {
   }
 }
 let ok = 0;
+out.backoff = out.backoff || {};
 for (const [id, meta] of Object.entries(CUPS)) {
+  if (onBackoff(out, meta.code, 30)) { console.log(meta.code, 'backoff after an empty or failed fetch'); continue; }
   try {
     const last = await get(`${B}/eventspastleague.php?id=${id}`); await sleep(2000);
     const next = await get(`${B}/eventsnextleague.php?id=${id}`); await sleep(2000);
@@ -134,12 +137,13 @@ for (const [id, meta] of Object.entries(CUPS)) {
     const hadRounds = prev && (prev.rounds || []).length > 0;
     if (rounds.length || !hadRounds) {
       out.cups[meta.code] = { ar: meta.ar, slug: meta.slug, shape: meta.shape || 'ko', id, lastRound: lr || null, nextRound: nr || null, rounds, updated: new Date().toISOString(), ...(hadRounds && !rounds.length ? { stale: true, lastGood: prev.updated } : {}) };
-    } else { console.log(meta.code, 'fetch empty, keeping', prev.rounds.length, 'cached rounds'); }
+      clearBackoff(out, meta.code);
+    } else { console.log(meta.code, 'fetch empty, keeping', prev.rounds.length, 'cached rounds'); markBackoff(out, meta.code); }
     if (rounds.length) ok++;
     console.log(meta.code, 'last', lr, 'next', nr, 'rounds', rounds.map(r => r.round + ':' + r.events.length).join(','));
-  } catch (e) { console.log(meta.code, 'err', String(e).slice(0, 60)); }
+  } catch (e) { console.log(meta.code, 'err', String(e).slice(0, 60)); markBackoff(out, meta.code); }
 }
 for (const [k, v] of Object.entries(out.hlCups || {})) if (!v.error) out.cups[k] = v;
 out.updated = new Date().toISOString();
-fs.writeFileSync('cups.json', JSON.stringify(out));
+writeCache('cups.json', out);
 console.log('cups done calls', calls, 'with data', ok, LASTERR ? 'last err ' + LASTERR : '');

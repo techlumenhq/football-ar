@@ -1,6 +1,7 @@
 // Arab league standings via Highlightly free plan (100 calls/day shared budget; this uses <= 8/day after warmup).
 // Terms (highlightly.net/terms/) allow storing and displaying the data on our own site. Never fails the build.
 import fs from 'fs';
+import { keepGood, writeCache } from './cache.mjs';
 const KEY=process.env.HIGHLIGHTLY_KEY; if(!KEY){console.log('no key');process.exit(0)}
 const WANT={ // code -> ISO countryCode + name regex (name spelling on Highlightly varies; countryCode is exact)
   SPL:{cc:'SA',re:/pro|professional|roshn/i},
@@ -76,14 +77,16 @@ for(const [code,cfg] of Object.entries(WANT)){
     }
     const j=await get(`https://soccer.highlightly.net/standings?leagueId=${meta.id}&season=${meta.season}`);await sleep(1500);
     const g=(j.groups||[])[0];if(!g){console.log(code,'no groups');continue}
+    const rows=g.standings||[];
+    if(!rows.length){console.log(code,'empty table, keeping cached rows');continue}
     S[code]={season:String(meta.season),updated:new Date().toISOString(),src:'hl',
-      table:g.standings.map(r=>(learnId(code,r.team?.id,r.team?.name),{pos:r.position,team:r.team?.name,teamAr:arName(code,r.team?.id,r.team?.name)||undefined,logo:r.team?.logo||'',
+      table:rows.map(r=>(learnId(code,r.team?.id,r.team?.name),{pos:r.position,team:r.team?.name,teamAr:arName(code,r.team?.id,r.team?.name)||undefined,logo:r.team?.logo||'',
         p:r.total?.games??0,w:r.total?.wins??0,d:r.total?.draws??0,l:r.total?.loses??0,
         gf:r.total?.scoredGoals??0,ga:r.total?.receivedGoals??0,gd:(r.total?.scoredGoals??0)-(r.total?.receivedGoals??0),pts:r.points??0,form:''}))};
     changed=true;console.log(code,'ok',g.standings.length);
   }catch(e){console.log(code,'err',String(e).slice(0,80))}
 }
-fs.writeFileSync('standings.json',JSON.stringify(S));
-fs.writeFileSync('hlt.json',JSON.stringify(ST));
+writeCache('standings.json',S);
+writeCache('hlt.json',ST);
 if(namesDirty){fs.writeFileSync('arnames.json',JSON.stringify(NAMES,null,1));console.log('arnames.json updated with provider team ids')}
 console.log('tables done calls',ST.calls,'changed',changed,'unverified',unverified(),'latin',latin().join(',')||'none');
