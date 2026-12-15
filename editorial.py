@@ -45,6 +45,9 @@ try:NL=json.load(open('news/list.json',encoding='utf-8'))
 except Exception:NL={}
 try:EDS=set(json.load(open('news/editorial.json',encoding='utf-8')))
 except Exception:EDS=set()
+ADUNIT='<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5666061164447231" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({})</script>'
+ADCss='<style>ins.adsbygoogle[data-ad-status="unfilled"]{display:none!important}ins.adsbygoogle{min-height:0}</style>'
+FOOT_ART=theme.FOOT.replace('<script src="/assets/lk-pwa.js?v=36" defer></script>','')
 ARTS=json.load(open('editorial_articles.json',encoding='utf-8'))
 KIND={'match-preview':'معاينة مباراة','match-report':'تقرير مباراة'}
 for a in ARTS:
@@ -74,13 +77,14 @@ for a in ARTS:
       f'<link rel="canonical" href="{BASE}/news/{slug}/"><meta property="og:type" content="article"><meta property="og:locale" content="ar_MA">'
       f'<meta property="og:site_name" content="لايف كورة"><meta property="og:title" content="{e(a["title"])}"><meta property="og:description" content="{e(a["desc"])}">'
       f'<meta property="og:url" content="{BASE}/news/{slug}/"><meta property="article:published_time" content="{d}T06:00:00+00:00">'
-      f'<script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script>{theme.CSS}</head><body>{theme.header("news")}<main>'
+      f'<script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script>{theme.CSS}{ADCss}</head><body>{theme.header("news")}<main>'
       f'<nav class="m" aria-label="مسار التصفح"><a href="{BASE}/">الرئيسية</a> › <a href="{BASE}/news/">الأخبار</a> › {KIND.get(kind,"مقال")}</nav>'
       f'<h1>{e(a["title"])}</h1>'
       f'<div class="ameta"><span class="tag">{KIND.get(kind,"مقال")}</span><time datetime="{d}">{e(dn(d))}</time><span>· بقلم تحرير لايف كورة</span></div>'
       f'{crest}<p class="lead"><strong>{a["lead"]}</strong></p>{a["body"]}{mlink}'
+      f'<div class="adslot">{ADUNIT}</div>'
       f'{srcblock}'
-      f'<p class="m"><a href="{BASE}/news/">كل الأخبار والمعاينات</a> · <a href="{BASE}/">جدول مباريات اليوم</a></p></main>{theme.FOOT}</body></html>')
+      f'<p class="m"><a href="{BASE}/news/">كل الأخبار والمعاينات</a> · <a href="{BASE}/">جدول مباريات اليوم</a></p></main>{FOOT_ART}</body></html>')
     guard(a,m,a['body'])
     os.makedirs(f'news/{slug}',exist_ok=True)
     open(f'news/{slug}/index.html','w',encoding='utf-8').write(page)
