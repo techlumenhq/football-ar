@@ -27,4 +27,11 @@ for m in d['matches']:
 if len(_uniq)!=len(d['matches']):
     print('dedupe: removed',len(d['matches'])-len(_uniq),'duplicate matches')
 d['matches']=_uniq
+# speed: TheSportsDB badges are 512px; /tiny serves 100px (5x lighter) for list crests
+for m in d['matches']:
+    for k in ('homeLogo','awayLogo'):
+        u = m.get(k) or ''
+        if 'thesportsdb.com' in u and u.endswith('.png'):
+            m[k] = u + '/tiny'
+
 json.dump(d,open('data.json','w'))
