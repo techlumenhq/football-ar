@@ -25,7 +25,14 @@ def guard(a,m,body):
     pts=set();goals=set()
     for r in (rh,ra):
         if r:pts.add(int(r['pts']));goals.add(int(r['gf']));goals.add(int(r['ga']))
-    for n in a.get('allowed_points',[]):pts.add(int(n))
+    srcnames={n for n,_ in a.get('sources',[])}
+    for dn_ in a.get('declared_numbers',[]):
+        if dn_.get('source') not in srcnames:
+            raise SystemExit(f"GUARD FAIL {a['slug']}: declared figure {dn_.get('value')} names source {dn_.get('source')!r} which is not in the article's sources")
+        if not dn_.get('date'):
+            raise SystemExit(f"GUARD FAIL {a['slug']}: declared figure {dn_.get('value')} has no date")
+        pts.add(int(dn_['value']))
+        print(f"DECLARED {a['slug']} value={dn_['value']} source={dn_['source']} date={dn_['date']}")
     txt=re.sub(r'<[^>]+>',' ',body)
     bad=[]
     for n in re.findall(r'(?<![\d.])(\d{1,3})\s*(?:نقطة|نقاط)',txt):
