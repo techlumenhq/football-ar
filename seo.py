@@ -224,6 +224,11 @@ if S:
 teams={}
 for m in ms:
     teams.setdefault(m['home'],(m['homeAr'],[]))[1].append(m);teams.setdefault(m['away'],(m['awayAr'],[]))[1].append(m)
+# clubs that appear only in a standings table still get a page: every table row links to one
+for _c,_v in S.items():
+    for _r in _v.get('table',[]):
+        _en=_r['team']
+        if _en not in teams:teams[_en]=(_r.get('teamAr') or _en,[])
 for en,(ar,L) in teams.items():
     L.sort(key=lambda x:x['date']);sb=''
     tlogo=(team_pos[en][1].get('logo') or '') if en in team_pos else ''
@@ -241,11 +246,11 @@ for en,(ar,L) in teams.items():
         if _os and _os!=_ns:
             os.makedirs(f"team/{_os}",exist_ok=True)
             open(f"team/{_os}/index.html","w",encoding="utf-8").write(f'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="canonical" href="{BASE}/team/{_ns}/"><meta http-equiv="refresh" content="0;url={BASE}/team/{_ns}/"><title>{e(ar)}</title></head><body><p><a href="{BASE}/team/{_ns}/">{e(ar)}</a></p></body></html>')
-    write(f"team/{slug(en)}/index.html",f"{ar}: المباريات والنتائج والترتيب",f"مواعيد ونتائج مباريات {ar} القادمة والأخيرة وترتيبه في الدوري بتوقيت غرينتش (GMT) وأين تشاهدها.",hero+sb+"<h2>المباريات</h2>"+''.join(row(x) for x in L),on='teams',idx=False)
+    write(f"team/{slug(en)}/index.html",f"{ar}: المباريات والنتائج والترتيب",f"مواعيد ونتائج مباريات {ar} القادمة والأخيرة وترتيبه في الدوري بتوقيت غرينتش (GMT) وأين تشاهدها.",hero+sb+("<h2>المباريات</h2>"+''.join(row(x) for x in L) if L else ("<div class='hint'>لا توجد مباريات مجدولة لهذا النادي في بياناتنا الآن. "+((f"<a href='{BASE}/league/{SLUG[team_pos[en][0]]}/'>ترتيب {e(LN[team_pos[en][0]])}</a>") if en in team_pos else '')+"</div>")),on='teams',idx=False)
 # clubs hub
 if S:
     cl=''
-    for c in ['PL','PD','SA','BL1','FL1']:
+    for c in ['PL','PD','SA','BL1','FL1']+HLN:
         if c in S:cl+=f"<h2>{e(LN[c])}</h2><div class='grid'>"+''.join(f"<a href='{BASE}/team/{slug(r['team'])}/'><img src='{e(r['logo'] or '')}' alt='' loading='lazy' width='26' height='26'>{e(tar(r['team']))}</a>" for r in sorted(S[c]['table'],key=lambda r:tar(r['team'])))+'</div>'
     write("teams/index.html","الأندية: صفحات الفرق والنتائج","صفحة لكل نادٍ في الدوريات الكبرى مع ترتيبه ومبارياته ونتائجه الأخيرة.","<h1>الأندية</h1><p class='m'>اختر النادي لترى ترتيبه ومبارياته القادمة ونتائجه.</p>"+cl,on='teams')
 
