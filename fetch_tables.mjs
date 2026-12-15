@@ -22,6 +22,20 @@ try{NAMES=JSON.parse(fs.readFileSync('arnames.json','utf8'))}catch(e){console.lo
 const arName=n=>{const e=NAMES[n];return e&&e.ar?e.ar:null};
 const unverified=()=>Object.entries(NAMES).filter(([,e])=>!e.verified&&e.ar).length;
 const latin=()=>Object.entries(NAMES).filter(([,e])=>!e.ar).map(([n])=>n);
+// One-off: does Highlightly list the Arab cups? Store the COMPLETE league list for
+// the four countries in hlt.json (already committed) so the answer is a record, not a
+// claim. Runs once - 4 calls on the first refresh after this ships, none afterwards.
+if(!ST.cups){
+  ST.cups={};
+  for(const [cc,name] of [['SA','Saudi Arabia'],['EG','Egypt'],['MA','Morocco'],['AE','United Arab Emirates']]){
+    try{
+      const j=await get('https://soccer.highlightly.net/leagues?countryCode='+cc+'&limit=100');await sleep(1500);
+      ST.cups[cc]={country:name,count:(j.data||[]).length,
+        leagues:(j.data||[]).map(l=>({id:l.id,name:l.name,seasons:(l.seasons||[]).map(x=>typeof x==='number'?x:x.season).filter(Boolean).slice(-3)}))};
+      console.log('cups',cc,ST.cups[cc].count);
+    }catch(e){ST.cups[cc]={country:name,error:String(e).slice(0,80)}}
+  }
+}
 let changed=false;
 for(const [code,cfg] of Object.entries(WANT)){
   const cur=S[code];
