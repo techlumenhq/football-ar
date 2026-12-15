@@ -34,7 +34,8 @@ if (HK && !out.hlProbe) {
   }
   fs.writeFileSync('cups.json', JSON.stringify(out));
 }
-if (out.updated && out.hlCups && Date.now() - Date.parse(out.updated) < 6 * 3600e3) {
+const missingRounds = Object.values(out.cups || {}).some(c => !((c || {}).rounds || []).length);
+if (out.updated && out.hlCups && !missingRounds && Date.now() - Date.parse(out.updated) < 6 * 3600e3) {
   console.log('cups fresh, skip'); process.exit(0);
 }
 let AR = [];
@@ -105,7 +106,9 @@ if (HK2 && !out.hlCups) {
             status: ((e.state || {}).description) || '' };
         }).sort((a, b) => String(a.date).localeCompare(String(b.date))),
       })).sort((a, b) => b.round - a.round);
-      out.hlCups[c.code] = { ar: c.ar, slug: c.slug, shape: 'ko', season, rounds, updated: new Date().toISOString() };
+      const prevH = out.hlCups[c.code];
+      if (rounds.length || !(prevH && (prevH.rounds || []).length)) out.hlCups[c.code] = { ar: c.ar, slug: c.slug, shape: 'ko', season, rounds, updated: new Date().toISOString() };
+      else console.log('hlcup', c.code, 'fetch empty, keeping cached rounds');
       console.log('hlcup', c.code, 'season', season, 'rounds', rounds.map(r => r.label + ':' + r.events.length).join(','));
     } catch (e) { out.hlCups[c.code] = { error: String(e).slice(0, 80) }; }
     await sleep(1500);
@@ -124,7 +127,14 @@ for (const [id, meta] of Object.entries(CUPS)) {
       const events = ((j && j.events) || []).map(fx).filter(x => x.home && x.away);
       if (events.length) rounds.push({ round: r, events: events.sort((a, b) => String(a.date).localeCompare(String(b.date))) });
     }
-    out.cups[meta.code] = { ar: meta.ar, slug: meta.slug, shape: meta.shape || 'ko', id, lastRound: lr || null, nextRound: nr || null, rounds, updated: new Date().toISOString() };
+    // Never replace good data with an empty result: a rate-limited or failed fetch
+    // must leave the last good round list in place (a stale cup page is fine, a
+    // vanished one is not - the renderer drops any cup with fewer than two rounds).
+    const prev = out.cups[meta.code];
+    const hadRounds = prev && (prev.rounds || []).length > 0;
+    if (rounds.length || !hadRounds) {
+      out.cups[meta.code] = { ar: meta.ar, slug: meta.slug, shape: meta.shape || 'ko', id, lastRound: lr || null, nextRound: nr || null, rounds, updated: new Date().toISOString(), ...(hadRounds && !rounds.length ? { stale: true, lastGood: prev.updated } : {}) };
+    } else { console.log(meta.code, 'fetch empty, keeping', prev.rounds.length, 'cached rounds'); }
     if (rounds.length) ok++;
     console.log(meta.code, 'last', lr, 'next', nr, 'rounds', rounds.map(r => r.round + ':' + r.events.length).join(','));
   } catch (e) { console.log(meta.code, 'err', String(e).slice(0, 60)); }
