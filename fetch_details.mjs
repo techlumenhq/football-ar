@@ -18,7 +18,7 @@ for(const m of todo){
   let h=e.h2h;
   if(!h){const x=await api(`/matches/${m.id}/head2head?limit=5`);if(x)h={aggregates:x.aggregates,matches:(x.matches||[]).map(q=>({date:q.utcDate,home:q.homeTeam.shortName||q.homeTeam.name,away:q.awayTeam.shortName||q.awayTeam.name,hs:q.score?.fullTime?.home,as:q.score?.fullTime?.away}))}}
   const T2=t=>({coach:t.coach?.name,formation:t.formation,lineup:(t.lineup||[]).map(p=>({n:p.name,pos:p.position,no:p.shirtNumber})),bench:(t.bench||[]).map(p=>({n:p.name,pos:p.position,no:p.shirtNumber}))});
-  const d={fetchedAt:new Date().toISOString(),final:j.status==='FINISHED',status:j.status,summary:m,venue:j.venue,attendance:j.attendance,matchday:j.matchday,stage:j.stage,
+  const d={fetchedAt:new Date().toISOString(),final:j.status==='FINISHED',status:j.status,summary:{...m,state:j.status==='FINISHED'||j.status==='AWARDED'?'post':(j.status==='IN_PLAY'||j.status==='PAUSED'?'in':m.state),homeScore:j.score?.fullTime?.home!=null?String(j.score.fullTime.home):m.homeScore,awayScore:j.score?.fullTime?.away!=null?String(j.score.fullTime.away):m.awayScore},venue:j.venue,attendance:j.attendance,matchday:j.matchday,stage:j.stage,
     referees:(j.referees||[]).map(r=>r.name),score:j.score,minute:j.minute,injuryTime:j.injuryTime,
     goals:(j.goals||[]).map(g=>({min:g.minute,extra:g.injuryTime,team:g.team?.shortName||g.team?.name,scorer:g.scorer?.name,assist:g.assist?.name,type:g.type})),
     bookings:(j.bookings||[]).map(b=>({min:b.minute,team:b.team?.shortName||b.team?.name,player:b.player?.name,card:b.card})),
