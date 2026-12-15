@@ -76,7 +76,16 @@ def rd(i):
 for f in glob.glob('details/*.json'):
     if f.endswith('_probe.json'):continue
     dd=json.load(open(f,encoding='utf-8'))
-    if dd['summary']['id'] not in {x['id'] for x in ms}:ms.append(dd['summary'])
+    if dd['summary']['id'] not in {x['id'] for x in ms}:
+        _s=dict(dd['summary'])
+        if dd.get('final') or dd.get('status') in ('FINISHED','AWARDED'):
+            _s['state']='post';_s.pop('minute',None);_s.pop('ht',None)
+            _ft=(dd.get('score') or {}).get('fullTime') or {}
+            if _ft.get('home') is not None:_s['homeScore']=str(_ft['home'])
+            if _ft.get('away') is not None:_s['awayScore']=str(_ft['away'])
+        elif dd.get('status') in ('IN_PLAY','PAUSED'):
+            _s['state']='in'
+        ms.append(_s)
 def plist(T):
     if not T['lineup']:return ''
     return f"<p class='m'>{e(T.get('formation') or '')} {('· المدرب: '+e(T['coach'])) if T.get('coach') else ''}</p><p>"+'، '.join(f"{p['no'] or ''} {e(p['n'])}" for p in T['lineup'])+'</p>'
@@ -578,7 +587,7 @@ def _srow(m):
       f'</div>')
 _ssr_rows=[_srow(m) for m in tm]
 ssr=''.join(_ssr_rows)
-_live=[m for m in ms if m['state']=='in']
+_live=[m for m in ms if m['state']=='in' and (datetime.now(timezone.utc)-lt(m)).total_seconds()<4*3600]
 _live.sort(key=lambda x:x['date'])
 live_html=(f'<div class="lvhead"><span class="livedot"></span>مباشر الآن<span class="n">{len(_live)} مباراة</span></div>'+''.join(_srow(m) for m in _live)) if _live else ''
 ld=''.join(f'<script type="application/ld+json">{json.dumps(x,ensure_ascii=False)}</script>' for x in (ev(m) for m in tm[:20]) if x)
