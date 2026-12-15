@@ -34,7 +34,7 @@ if (HK && !out.hlProbe) {
   }
   fs.writeFileSync('cups.json', JSON.stringify(out));
 }
-if (out.updated && Date.now() - Date.parse(out.updated) < 6 * 3600e3) {
+if (out.updated && out.hlCups && Date.now() - Date.parse(out.updated) < 6 * 3600e3) {
   console.log('cups fresh, skip'); process.exit(0);
 }
 let AR = [];
