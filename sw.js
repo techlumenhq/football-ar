@@ -1,5 +1,5 @@
-// Live Koora service worker v32: offline shell + favourite-match notifications
-const CACHE = 'lk-v32';
+// Live Koora service worker v33: offline shell + favourite-match notifications
+const CACHE = 'lk-v33';
 const SHELL = ['/', '/news/', '/live/', '/favorites/', '/manifest.webmanifest', '/img/icon-192.png', '/img/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
