@@ -26,7 +26,8 @@ CSS=theme.CSS
 urls=[]
 FMAP={}
 GATAG='<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5666061164447231" crossorigin="anonymous"></script><script async src="https://www.googletagmanager.com/gtag/js?id=G-DTBRQ130KP"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("consent","default",{analytics_storage:"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",region:["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE","IS","LI","NO","GB","CH"]});gtag("js",new Date());gtag("config","G-DTBRQ130KP")</script>'
-def write(path,title,desc,body,ld=None,on='',kw=None,img='',typ='website',pub=''):
+_INLINE_AD='<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5666061164447231" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({})</script>'
+def write(path,title,desc,body,ld=None,on='',kw=None,img='',typ='website',pub='',ads=False):
     os.makedirs(os.path.dirname(path) or '.',exist_ok=True)
     u=BASE+'/'+path.replace('index.html','')
     urls.append(u);FMAP[u]=path
@@ -35,8 +36,8 @@ def write(path,title,desc,body,ld=None,on='',kw=None,img='',typ='website',pub=''
     oi=img or BASE+'/img/og.png'
     im=f'<meta property="og:image" content="{e(oi)}"><meta name="twitter:card" content="summary_large_image">'
     pb=f'<meta property="article:published_time" content="{pub}">' if pub else ''
-    ADU='<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5666061164447231" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({})</script>' if path.startswith('news/') else ''
-    open(path,'w',encoding='utf-8').write(f'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'+GATAG+f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} | لايف كورة</title><meta name="description" content="{e(desc)}">{k}<link rel="canonical" href="{u}"><meta property="og:type" content="{typ}"><meta property="og:locale" content="ar_MA"><meta property="og:site_name" content="لايف كورة"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{u}">{im}{pb}{j}{CSS}</head><body>{theme.header(on)}<main>{body}{ADU}</main>{theme.FOOT}</body></html>')
+    _ad=_INLINE_AD if ads else ''
+    open(path,'w',encoding='utf-8').write(f'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'+(GATAG if ads else '')+f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} | لايف كورة</title><meta name="description" content="{e(desc)}">{k}<link rel="canonical" href="{u}"><meta property="og:type" content="{typ}"><meta property="og:locale" content="ar_MA"><meta property="og:site_name" content="لايف كورة"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{u}">{im}{pb}{j}{CSS}</head><body>{theme.header(on)}<main>{body}{_ad}</main>{theme.FOOT}</body></html>')
 def lt(m):return datetime.fromisoformat(m['date'].replace('Z','+00:00')).astimezone(Z)
 def sc(m):return '-' if m['state']=='pre' else f"<span class='sc' dir='rtl'><b>{m['homeScore']}</b><i>-</i><b>{m['awayScore']}</b></span>"
 def row(m):
@@ -145,6 +146,25 @@ for c,v in S.items():
     if c in ('CL','EL'):continue
     for r in v['table']:team_pos[r['team']]=(c,r)
 
+def _form_ar(f):
+    d={'W':'فوز','D':'تعادل','L':'خسارة'}
+    return '، '.join(d[c] for c in (f or '').replace(',','')[-5:] if c in d)
+def mnote(m):
+    h,a=m['home'],m['away'];out=[]
+    hp_,ap_=team_pos.get(h),team_pos.get(a)
+    if hp_ and ap_:
+        (c1,r1),(c2,r2)=hp_,ap_
+        if c1==c2:
+            out.append(f"يدخل {m['homeAr']} المباراة في المركز {r1['pos']} في {LN.get(c1,c1)} برصيد {pts_w(r1['pts'])} من {r1['p']} مباراة، ويحل {m['awayAr']} في المركز {r2['pos']} برصيد {pts_w(r2['pts'])} من {r2['p']} مباراة.")
+        else:
+            out.append(f"يلعب {m['homeAr']} في {LN.get(c1,c1)} و{m['awayAr']} في {LN.get(c2,c2)}، وهذه مواجهة بين بطولتين مختلفتين.")
+        out.append(f"سجل {m['homeAr']} {r1['gf']} هدفا واستقبل {r1['ga']}، مقابل {r2['gf']} هدفا مسجلا و{r2['ga']} مستقبلا ل{m['awayAr']} في الدوري هذا الموسم.")
+        f1,f2=_form_ar(r1.get('form')),_form_ar(r2.get('form'))
+        if f1 and f2:out.append(f"آخر نتائج {m['homeAr']}: {f1}. وآخر نتائج {m['awayAr']}: {f2}.")
+    t=lt(m)
+    out.append(f"تُلعب المباراة يوم {t:%Y-%m-%d} الساعة {t:%H:%M} بتوقيت غرينتش ({t.astimezone(ZoneInfo('Africa/Casablanca')):%H:%M} بتوقيت المغرب) في إطار {m['leagueAr']}.")
+    if not out:return ''
+    return "<h2>لمحة عن المباراة</h2><p>"+e(' '.join(out))+"</p><p class='m'>الأرقام محدثة من جدول الترتيب الحالي، والنتيجة والدقيقة في هذه الصفحة تُحدَّثان تلقائيا كل خمس دقائق من مزود بيانات مرخص. للنتيجة اللحظية الدقيقة تابع القناة الناقلة.</p>"
 # match pages
 for m in ms:
     t=lt(m);tv=m.get('tv') or 'غير مؤكد'
@@ -163,22 +183,13 @@ for m in ms:
             _mi=str(m.get('minute') or (rd(m['id']) or {}).get('minute') or '').strip()
             if _mi:mid+=f"<div class='m'>الدقيقة {e(_mi)} حسب مزود البيانات</div>"
     chips='<span>غرينتش <b>'+f"{t:%H:%M}"+'</b></span>'+''.join(f"<span>{c[0]} <b>{t.astimezone(ZoneInfo(c[1])):%H:%M}</b></span>" for c in CN.values())
-    _ma=t.astimezone(ZoneInfo('Africa/Casablanca'));_sa=t.astimezone(ZoneInfo('Asia/Riyadh'));_eg=t.astimezone(ZoneInfo('Africa/Cairo'))
-    if m['state']=='pre':
-        _ed=f"<p>يستضيف {e(m['homeAr'])} فريق {e(m['awayAr'])} ضمن منافسات {e(m['leagueAr'])} يوم {t:%Y-%m-%d}، وتنطلق المباراة في الساعة {t:%H:%M} بتوقيت غرينتش، أي {_ma:%H:%M} بتوقيت المغرب و{_sa:%H:%M} بتوقيت السعودية و{_eg:%H:%M} بتوقيت مصر. تابع هنا النتيجة المباشرة لحظة بلحظة فور انطلاق المباراة، مع تحديث تلقائي للنتيجة والدقيقة.</p>"
-    elif m['state']=='in':
-        _ed=f"<p>تجرى الآن مباراة {e(m['homeAr'])} ضد {e(m['awayAr'])} ضمن {e(m['leagueAr'])}، والنتيجة الحالية {m['homeScore']} - {m['awayScore']}. تُحدّث هذه الصفحة النتيجة تلقائيا كل بضع دقائق من مزود البيانات، فأعد تحميلها لمتابعة آخر تطورات اللقاء.</p>"
-    else:
-        _ed=f"<p>انتهت مباراة {e(m['homeAr'])} ضد {e(m['awayAr'])} ضمن {e(m['leagueAr'])} بنتيجة {m['homeScore']} - {m['awayScore']}، وكانت قد أُقيمت يوم {t:%Y-%m-%d}. تجد أسفله تفاصيل اللقاء المتوفرة من مزود البيانات، وروابط صفحة البطولة وصفحتي الفريقين لمتابعة مبارياتهما المقبلة ونتائجهما الأخيرة.</p>"
-    body=(f"<h1>{e(ti)}</h1>"+_ed+
+    body=(f"<h1>{e(ti)}</h1>"
       f"<div class='mhero'><div class='side'>{him}<div>{e(m['homeAr'])}</div></div>"
       f"<div class='mid'><span class='pill {stc}'>{stl}</span>{mid}<div class='m'>{e(m['leagueAr'])} · {t:%Y-%m-%d}</div></div>"
       f"<div class='side'>{aim}<div>{e(m['awayAr'])}</div></div></div>"
       f"<div class='card'>📺 <b>{e(tv)}</b> — القناة الرسمية حسب الإعلانات المنشورة، تأكد من مزودك.</div>"+
-      f"<h2>التوقيت</h2><div class='chips'>{chips}</div>"+extra(m)+f"<p><a href='{lg_url}'>{e(m['leagueAr'])}</a> · {tl(m['home'],m['homeAr'])} · {tl(m['away'],m['awayAr'])}</p>")
+      f"<h2>التوقيت</h2><div class='chips'>{chips}</div>"+mnote(m)+extra(m)+f"<p><a href='{lg_url}'>{e(m['leagueAr'])}</a> · {tl(m['home'],m['homeAr'])} · {tl(m['away'],m['awayAr'])}</p>")
     write(f"match/{m['id']}/index.html",f"{ti} | {t:%Y-%m-%d}",d,body,ev(m))
-
-LGINTRO={'PL': 'الدوري الإنجليزي الممتاز هو الأكثر متابعة في العالم، بعشرين فريقا يتنافسون على اللقب ومراكز دوري أبطال أوروبا والبقاء. هنا تجد الترتيب المحدث ومواعيد المباريات ونتائجها بتوقيت المغرب والسعودية ومصر.', 'PD': 'الدوري الإسباني، أو الليغا، موطن ريال مدريد وبرشلونة وأتلتيكو مدريد، ويُعرف بأسلوبه الفني ونجومه العالميين. تابع هنا الترتيب والنتائج والمواعيد محدثة بعد كل جولة.', 'SA': 'الدوري الإيطالي، الكالتشيو، بطولة عريقة تجمع يوفنتوس وإنتر وميلان ونابولي وروما، وتشتهر بتنظيمها الدفاعي وصراعها التكتيكي. هنا الترتيب والمباريات والنتائج أولا بأول.', 'BL1': 'الدوري الألماني، البوندسليغا، يتميز بالحضور الجماهيري الكبير واللعب الهجومي السريع، ويتصدره تاريخيا بايرن ميونيخ. تجد هنا الترتيب والمواعيد والنتائج بتوقيتك المحلي.', 'FL1': 'الدوري الفرنسي، الليغ 1، يضم باريس سان جيرمان ومارسيليا وموناكو، وهو بوابة كبرى لاكتشاف المواهب الشابة في أوروبا. تابع الترتيب والمباريات والنتائج محدثة.', 'CL': 'دوري أبطال أوروبا هو أعرق بطولات الأندية في العالم، يجمع نخبة فرق القارة من مرحلة الدوري حتى النهائي. هنا المواعيد والنتائج وترتيب مرحلة الدوري لحظة بلحظة.', 'EL': 'الدوري الأوروبي هو ثاني بطولات الأندية الأوروبية، ويمنح بطله مقعدا في دوري الأبطال. تابع هنا مبارياته ونتائجه وترتيب مرحلة الدوري.', 'ECL': 'دوري المؤتمر الأوروبي بطولة قارية تمنح أندية الدوريات المتوسطة فرصة المنافسة الأوروبية. هنا مواعيد المباريات ونتائجها محدثة.', 'SPL': 'الدوري السعودي للمحترفين، دوري روشن، يشهد حضور نجوم عالميين وصراعا قويا بين الهلال والنصر والاتحاد والأهلي. تابع الترتيب والنتائج والمواعيد بتوقيت السعودية والمغرب ومصر.', 'MAR': 'البطولة الاحترافية المغربية، البطولة برو، تجمع الرجاء والوداد والجيش الملكي ونهضة بركان وباقي أندية المملكة في صراع على اللقب والمقاعد القارية. هنا الترتيب والمباريات والنتائج بتوقيت المغرب.', 'EGY': 'الدوري المصري الممتاز من أقدم الدوريات العربية، ويتصدره الأهلي والزمالك وبيراميدز. تابع هنا الترتيب ومواعيد المباريات ونتائجها بتوقيت مصر والمغرب والسعودية.', 'UAE': 'دوري أدنوك للمحترفين في الإمارات يجمع شباب الأهلي والعين والوصل والشارقة. هنا الترتيب والمباريات والنتائج محدثة بعد كل جولة.', 'CAFCL': 'دوري أبطال أفريقيا هو أعرق بطولات الأندية في القارة، وتتنافس فيه كبرى أندية المغرب ومصر وتونس والجزائر وجنوب أفريقيا. تابع المواعيد والنتائج هنا.', 'CAFCC': 'كأس الكونفدرالية الأفريقية ثاني بطولات الأندية في أفريقيا، وتمنح أندية القارة فرصة التتويج القاري. هنا مبارياتها ونتائجها محدثة.', 'CHA': 'دوري البطولة الإنجليزية، التشامبيونشيب، هو الدرجة الثانية في إنجلترا وأحد أقوى دوريات الدرجة الثانية في العالم، وهدفه الصعود إلى الدوري الممتاز. تابع المباريات والنتائج هنا.', 'SCO': 'الدوري الاسكتلندي الممتاز يهيمن عليه سيلتيك ورينجرز في ديربي أولد فيرم الشهير. هنا مواعيد المباريات ونتائجها محدثة.', 'GRE': 'الدوري اليوناني الممتاز يجمع أولمبياكوس وباناثينايكوس وآيك أثينا وباوك. تابع هنا مبارياته ونتائجه أولا بأول.', 'ERE': 'الدوري الهولندي، الإيرديفيزي، معروف بأكاديمياته وصناعة النجوم، ويضم أياكس وآيندهوفن وفينورد. هنا المواعيد والنتائج محدثة.', 'BEL': 'الدوري البلجيكي للمحترفين يضم كلوب بروج وأندرلخت وجينك، ويشتهر باكتشاف المواهب الأفريقية والأوروبية. تابع مبارياته ونتائجه هنا.', 'POR': 'الدوري البرتغالي الممتاز يجمع بنفيكا وبورتو وسبورتينغ لشبونة في صراع تاريخي على اللقب. هنا مواعيد المباريات ونتائجها محدثة.'}
 # league pages
 leagues={}
 for m in ms:leagues.setdefault(m['league'],[]).append(m)
@@ -190,13 +201,15 @@ for c,L in leagues.items():
     if c in S:
         st=analysis(c)+f"<h2>جدول الترتيب</h2><p class='m'>موسم <bdi>{S[c]['season']}/{str(int(S[c]['season'])+1)[2:]}</bdi></p>"+table_html(c)+"<div class='lg'><span><i style='background:var(--g)'></i>مراكز التأهل الأعلى</span><span><i style='background:var(--red)'></i>مراكز الأسفل</span></div>"
 
-    write(f"league/{SLUG.get(c,slug(c))}/index.html",f"{n}: الترتيب والمباريات والنتائج",f"ترتيب {n} الحالي ومواعيد ونتائج المباريات بتوقيت غرينتش (GMT)، مع القناة الرسمية الناقلة.",f"<h1>{e(n)}</h1>"+(f"<p>{e(LGINTRO[c])}</p>" if c in LGINTRO else '')+f"<p class='m'>القناة الناقلة: {e(tv or 'غير مؤكد')}</p>"+st+("<h2>المباريات</h2>"+''.join(row(x) for x in L) if L else ''),on='standings')
+    write(f"league/{SLUG.get(c,slug(c))}/index.html",f"{n}: الترتيب والمباريات والنتائج",f"ترتيب {n} الحالي ومواعيد ونتائج المباريات بتوقيت غرينتش (GMT)، مع القناة الرسمية الناقلة.",f"<h1>{e(n)}</h1><p class='m'>القناة الناقلة: {e(tv or 'غير مؤكد')}</p>"+st+("<h2>المباريات</h2>"+''.join(row(x) for x in L) if L else ''),on='standings')
 # standings hub
 if S:
     hub=''.join(f"<h2><a href='{BASE}/league/{SLUG[c]}/'>{e(LN[c])}</a></h2>"+table_html(c,None,False)+"<div class='lg'><span><i style='background:var(--g)'></i>مراكز التأهل الأعلى</span><span><i style='background:var(--red)'></i>مراكز الأسفل</span></div>" for c in ['PL','PD','SA','BL1','FL1','CL','EL'] if c in S)
     arhub=''.join(f"<h2><a href='{BASE}/league/{SLUG[c]}/'>{e(LN[c])}</a></h2>"+table_html(c,None,False) for c in HLN if c in S)
     if arhub:hub+="<h2>الدوريات العربية</h2>"+arhub
-    write("standings/index.html","ترتيب الدوريات: الأوروبية والعربية","ترتيب الدوري الإنجليزي والإسباني والإيطالي والألماني والفرنسي ودوري أبطال أوروبا والدوري الأوروبي، وترتيب الدوري المغربي والسعودي والإماراتي والمصري، يتحدث تلقائيا.",f"<h1>ترتيب الدوريات</h1><p class='m'>اضغط على اسم البطولة لترى الترتيب مع المباريات وآخر 5 نتائج.</p>"+hub,on='standings')
+    write("standings/index.html","ترتيب الدوريات: الأوروبية والعربية","ترتيب الدوري الإنجليزي والإسباني والإيطالي والألماني والفرنسي ودوري أبطال أوروبا والدوري الأوروبي، وترتيب الدوري المغربي والسعودي والإماراتي والمصري، يتحدث تلقائيا.",f"<h1>ترتيب الدوريات</h1><p>هذه الصفحة تجمع جداول الترتيب الحالية للدوريات الكبرى في أوروبا والعالم العربي: الدوري الإنجليزي الممتاز، الليغا الإسبانية، السيري آ الإيطالي، البوندسليغا الألمانية، الليغ 1 الفرنسية، دوري أبطال أوروبا والدوري الأوروبي، إلى جانب البطولة الاحترافية المغربية والدوري السعودي والإماراتي والمصري. الجداول تُحدَّث آليا بعد كل جولة من مزود بيانات مرخص.</p>"
+      f"<h2>كيف تقرأ الجدول؟</h2><p>لكل فريق عدد المباريات التي لعبها، ثم الفوز والتعادل والخسارة، ثم الأهداف المسجلة والمستقبلة وفارق الأهداف، وأخيرا النقاط: ثلاث نقاط للفوز ونقطة للتعادل. عند تساوي النقاط يفصل بين الفرق غالبا فارق الأهداف، وبعض الدوريات تعتمد المواجهات المباشرة أولا. العمود الأخير يعرض آخر خمس نتائج على شكل فوز وتعادل وخسارة.</p>"
+      f"<p>اضغط على اسم البطولة لترى جدولها كاملا مع مبارياتها القادمة ونتائجها الأخيرة، أو على اسم أي فريق لتفتح صفحته بترتيبه ومبارياته. اللون الأخضر في الجدول يعني مراكز التأهل إلى المسابقات الأوروبية، والأحمر يعني مراكز الهبوط حسب قواعد كل بطولة.</p>"+hub,on='standings')
 # team pages
 teams={}
 for m in ms:
@@ -324,7 +337,7 @@ def newspage(path,title,desc,main,day,kind,kws,m=None,sub='',related=()):
         {'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'الرئيسية','item':BASE+'/'},{'@type':'ListItem','position':2,'name':'الأخبار','item':BASE+'/news/'},{'@type':'ListItem','position':3,'name':title,'item':url}]}]
     write(path+'index.html',title,desc,body,ld,on='news',kw=kws,img=(ldimg[0] if ldimg else ''),typ='article',pub=day+'T00:00:00+00:00')
     NL[path]={'title':title,'desc':desc,'date':day,'kind':kind,'img':(path+'card.svg' if m is not None else ''),'photo':(ph['thumb'] if ph else ''),'photod':(ph if ph else None),'kw':kws,'alt':(f"{m['homeAr']} {m['awayAr']}" if m is not None else '')}
-kindname={'recap':'حصاد يومي','league-recap':'نتائج الدوري','preview':'مباريات الغد','league-preview':'معاينة الدوري','leader':'الترتيب','change':'تغيير في الصدارة','article':'مقال شرح','daily':'أخبار اليوم'}
+kindname={'recap':'حصاد يومي','league-recap':'نتائج الدوري','preview':'مباريات الغد','league-preview':'معاينة الدوري','leader':'الترتيب','change':'تغيير في الصدارة','article':'مقال شرح','daily':'أخبار اليوم','match-preview':'معاينة مباراة','match-report':'تقرير مباراة'}
 bydays={}
 for m in ms:bydays.setdefault(m['localDay'],[]).append(m)
 today_=D['today']
@@ -487,7 +500,11 @@ _TT_BTN='<button class="tt" type="button" data-theme-toggle aria-label="تبدي
 _LOGO_OLD='<a class="logo" href="https://livekooraofficial.com/">⚽ لايف <b>كورة</b></a>'
 _LOGO_NEW='<a class="logo" href="https://livekooraofficial.com/" aria-label="لايف كورة"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="34" y2="34" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#22d36b"/><stop offset="1" stop-color="#0fb35a"/></linearGradient></defs><rect width="34" height="34" rx="9" fill="url(#lkg)"/><polygon points="17,10.5 22.7,14.6 20.5,21.4 13.5,21.4 11.3,14.6" fill="#fff"/><g stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M17 10.5V5"/><path d="M22.7 14.6l5.5-1.8"/><path d="M20.5 21.4l3.4 4.7"/><path d="M13.5 21.4l-3.4 4.7"/><path d="M11.3 14.6l-5.5-1.8"/></g></svg>لايف <b>كورة</b></a>'
 import glob as _ga
+try:EDS=set(json.load(open('news/editorial.json',encoding='utf-8')))
+except Exception:EDS=set()
 for _p in sorted(set(_ga.glob('news/**/index.html',recursive=True))):
+    _sl=_p.split('/')[-2]
+    _ads=_sl in EDS or _sl.startswith(('story-','topic-','mp-','rp-'))
     try:_h=open(_p,encoding='utf-8').read()
     except Exception:continue
     _chg=False
@@ -498,7 +515,11 @@ for _p in sorted(set(_ga.glob('news/**/index.html',recursive=True))):
         _h=_h.replace("<figure class='hero'><img ","<figure class='hero'><img class='artimg' ",1);_chg=True
     elif 'artimg' not in _h and '</style>' in _h:
         _h=_h.replace('</style>',_ART_CSS+'</style>',1);_chg=True
-    if 'pagead2.googlesyndication.com' not in _h and '</head>' in _h:
+    if not _ads and 'pagead2.googlesyndication.com' in _h:
+        _h=re.sub(r'<script async src="https://pagead2\.googlesyndication\.com[^>]*></script>','',_h);_chg=True
+    if not _ads and '<ins class="adsbygoogle"' in _h:
+        _h=re.sub(r'<ins class="adsbygoogle".*?push\(\{\}\)</script>','',_h,flags=re.S);_chg=True
+    if _ads and 'pagead2.googlesyndication.com' not in _h and '</head>' in _h:
         _h=_h.replace('</head>',GATAG+'</head>',1);_chg=True
     if _THEME_SCRIPT_OLD in _h:
         _h=_h.replace(_THEME_SCRIPT_OLD,_THEME_SCRIPT,1);_chg=True
@@ -510,7 +531,7 @@ for _p in sorted(set(_ga.glob('news/**/index.html',recursive=True))):
         _h=_h.replace(_LOGO_OLD,_LOGO_NEW,1);_chg=True
     if '<button class="tt"' not in _h and _LOGO_NEW in _h:
         _h=_h.replace(_LOGO_NEW,_LOGO_NEW+_TT_BTN,1);_chg=True
-    if '<ins class="adsbygoogle"' not in _h and '</main>' in _h:
+    if _ads and '<ins class="adsbygoogle"' not in _h and '</main>' in _h:
         _h=_h.replace('</main>',_AD_UNIT+'</main>',1);_chg=True
     if _chg:open(_p,'w',encoding='utf-8').write(_h)
 # news sitemap (items from the last 2 days)
@@ -563,7 +584,9 @@ live_html=(f'<div class="lvhead"><span class="livedot"></span>مباشر الآ�
 ld=''.join(f'<script type="application/ld+json">{json.dumps(x,ensure_ascii=False)}</script>' for x in (ev(m) for m in tm[:20]) if x)
 links=' · '.join(f'<a href="league/{SLUG.get(c,slug(c))}/">{e(LN.get(c) or L[0]["leagueAr"])}</a>' for c,L in leagues.items())+'<br>'
 h=open('index.html',encoding='utf-8').read()
-for k,v in (('SSR',ssr),('LD',ld),('LINKS',links),('LIVE',live_html)):
+_n6=[kv for kv in latest][:6]
+news_html='<ul style="list-style:none;padding:0;margin:10px 0 0">'+''.join(f'<li style="padding:9px 0;border-bottom:1px solid var(--line)"><a href="{BASE}/{k}/" style="font-weight:700">{e(v["title"])}</a> <span class="m">{v["date"]}</span></li>' for k,v in _n6)+'</ul>'
+for k,v in (('SSR',ssr),('LD',ld),('LINKS',links),('LIVE',live_html),('NEWS',news_html)):
     h=re.sub(f'<!--{k}-->.*?<!--/{k}-->',lambda _:f'<!--{k}-->{v}<!--/{k}-->',h,flags=re.S)
 open('index.html','w',encoding='utf-8').write(h)
 # tomorrow page
@@ -572,7 +595,13 @@ tmr=(datetime.strptime(today,'%Y-%m-%d')+_td2(days=1)).strftime('%Y-%m-%d')
 tw=[m for m in ms if m['localDay']==tmr]
 tw.sort(key=lambda x:x['date'])
 twbody=f"<h1>مباريات الغد {tmr}</h1><p class='m'>جدول مباريات الغد بتوقيت غرينتش (GMT) مع القناة الرسمية الناقلة لكل مباراة. لمباريات اليوم راجع <a href='{BASE}/'>الصفحة الرئيسية</a>.</p>"
-if tw:twbody+=''.join(row(x) for x in tw)
+if tw:
+    _lg=len({x['league'] for x in tw});_f=tw[0];_l=tw[-1]
+    twbody+=f"<p>برنامج الغد يشمل <b>{len(tw)} مباراة</b> في <b>{_lg} بطولة</b>. أول انطلاقة {e(_f['homeAr'])} ضد {e(_f['awayAr'])} الساعة {lt(_f):%H:%M} بتوقيت غرينتش، وآخر مباراة {e(_l['homeAr'])} ضد {e(_l['awayAr'])} الساعة {lt(_l):%H:%M} بتوقيت غرينتش. في الجدول أسفله تجد لكل مباراة وقت المغرب والسعودية ومصر والجزائر والإمارات، والقناة الرسمية الناقلة حسب الإعلانات المنشورة، ورابط صفحة المباراة لتفاصيلها.</p>"
+    _top=[x for x in tw if x['league'] in ('PL','PD','SA','BL1','FL1','CL','SPL','MAR')][:5]
+    if _top:twbody+="<h2>أبرز مواجهات الغد</h2><ul>"+''.join(f"<li><a href='{BASE}/match/{x['id']}/'>{e(x['homeAr'])} ضد {e(x['awayAr'])}</a> — {e(x['leagueAr'])}، {lt(x):%H:%M} GMT</li>" for x in _top)+"</ul>"
+    twbody+="<p class='m'>الجدول يُبنى آليا من مزود بيانات مرخص ويُحدَّث كل خمس دقائق، لذلك قد يتغير موعد مباراة أو قناتها بعد النشر. تأكد دائما من إعلان الناقل الرسمي قبل المباراة، وراجع <a href='"+BASE+"/yesterday/'>نتائج أمس</a> لمتابعة ما انتهى.</p>"
+    twbody+=''.join(row(x) for x in tw)
 else:twbody+="<p class='m'>لا توجد مباريات مبرمجة غدا في البطولات التي نغطيها حاليا.</p>"
 twld=''.join(f'<script type="application/ld+json">{json.dumps(x,ensure_ascii=False)}</script>' for x in [x for x in (ev(x) for x in tw[:20]) if x]+[{'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'الرئيسية','item':BASE+'/'},{'@type':'ListItem','position':2,'name':'مباريات الغد','item':BASE+'/tomorrow/'}]}])
 write('tomorrow/index.html',f'مباريات الغد {tmr}: الجدول والقنوات الناقلة',f'جدول مباريات الغد {tmr} بتوقيت غرينتش (GMT) في الدوريات الكبرى والبطولة الاحترافية المغربية، مع القناة الرسمية الناقلة لكل مباراة.',twbody,twld,on='tomorrow',kw=['مباريات الغد','جدول مباريات الغد','مواعيد مباريات الغد','القنوات الناقلة'])
@@ -581,7 +610,13 @@ yst=(datetime.strptime(today,'%Y-%m-%d')-_td2(days=1)).strftime('%Y-%m-%d')
 yv=[m for m in ms if m['localDay']==yst]
 yv.sort(key=lambda x:x['date'])
 yvbody=f"<h1>نتائج مباريات أمس {yst}</h1><p class='m'>نتائج ومواعيد مباريات أمس بتوقيت غرينتش (GMT) في الدوريات الكبرى والبطولات العربية. لمباريات اليوم راجع <a href='{BASE}/'>الصفحة الرئيسية</a>، ولمباريات الغد <a href='{BASE}/tomorrow/'>مباريات الغد</a>.</p>"
-if yv:yvbody+=''.join(row(x) for x in yv)
+if yv:
+    _lg=len({x['league'] for x in yv});_done=[x for x in yv if x['state']=='post']
+    yvbody+=f"<p>أُقيمت أمس <b>{len(_done) or len(yv)} مباراة</b> في <b>{_lg} بطولة</b> ضمن ما نغطيه. الجدول أسفله يعرض النتيجة النهائية لكل مباراة مع وقت انطلاقها بتوقيت غرينتش ورابط صفحتها لتفاصيل أكثر.</p>"
+    _big=sorted(_done,key=lambda x:abs(int(x['homeScore'] or 0)-int(x['awayScore'] or 0)),reverse=True)[:3]
+    if _big:yvbody+="<h2>أكبر فروق الأمس</h2><ul>"+''.join(f"<li><a href='{BASE}/match/{x['id']}/'>{e(x['homeAr'])} {x['homeScore']} - {x['awayScore']} {e(x['awayAr'])}</a> — {e(x['leagueAr'])}</li>" for x in _big)+"</ul>"
+    yvbody+="<p class='m'>النتائج تُجمع من مزود بيانات مرخص وقد تتأخر أو تُصحح لاحقا. إذا لاحظت نتيجة خاطئة راسلنا من <a href='"+BASE+"/contact.html'>صفحة الاتصال</a> وسنصححها.</p>"
+    yvbody+=''.join(row(x) for x in yv)
 else:yvbody+="<p class='m'>لا توجد مباريات مسجلة أمس في البطولات التي نغطيها حاليا.</p>"
 yvld=''.join(f'<script type="application/ld+json">{json.dumps(x,ensure_ascii=False)}</script>' for x in [x for x in (ev(x) for x in yv[:20]) if x]+[{'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'الرئيسية','item':BASE+'/'},{'@type':'ListItem','position':2,'name':'نتائج أمس','item':BASE+'/yesterday/'}]}])
 write('yesterday/index.html',f'نتائج مباريات أمس {yst}: النتائج والملخص',f'نتائج مباريات أمس {yst} بتوقيت غرينتش (GMT) في الدوريات الكبرى والبطولة الاحترافية المغربية والعربية، مع رابط تفاصيل كل مباراة.',yvbody,yvld,on='yesterday',kw=['نتائج أمس','نتائج مباريات أمس','مباريات الأمس','نتائج المباريات'])
