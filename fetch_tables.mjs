@@ -36,6 +36,21 @@ if(!ST.cups){
     }catch(e){ST.cups[cc]={country:name,error:String(e).slice(0,80)}}
   }
 }
+// One-off: do the Highlightly cup competitions carry fixtures? hlt.json holds the
+// league ids from the listing probe; this asks each one for its latest season's
+// matches. 4 calls once, then never again (ST.cupfx exists).
+if(ST.cups&&!ST.cupfx){
+  ST.cupfx={};
+  for(const [cc,id,season] of [['MA','700306',2025],['EG','608398',2026],['AE','477344',2022],['SA','429688',2024]]){
+    try{
+      const j=await get(`https://soccer.highlightly.net/matches?leagueId=${id}&season=${season}&limit=100`);await sleep(1500);
+      const arr=(j&&j.data)||[];
+      ST.cupfx[id]={country:cc,season,count:arr.length,first:arr.length?arr[0].date:null,last:arr.length?arr[arr.length-1].date:null,
+        sample:arr.slice(0,3).map(x=>({d:x.date,h:x.homeTeam&&x.homeTeam.name,a:x.awayTeam&&x.awayTeam.name,st:x.state&&x.state.description}))};
+      console.log('cupfx',cc,id,arr.length);
+    }catch(e){ST.cupfx[id]={country:cc,season,error:String(e).slice(0,80)}}
+  }
+}
 let changed=false;
 for(const [code,cfg] of Object.entries(WANT)){
   const cur=S[code];
