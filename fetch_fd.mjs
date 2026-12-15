@@ -17,4 +17,10 @@ const matches=j.matches.map(m=>({id:String(m.id),league:m.competition.code,leagu
 let kept=0;
 for(const m of matches){const p=prevById[m.id];if(p&&p.state==='post'&&m.state!=='post'){m.state='post';m.homeScore=p.homeScore;m.awayScore=p.awayScore;kept++}}
 if(kept)console.log('kept final scores for',kept,'matches the provider reported as not finished');
+// Verified finals live in results_ledger.json: a result confirmed from a club or league source
+// outranks a provider that still reports the match as scheduled.
+let ledger={};try{ledger=JSON.parse(fs.readFileSync('results_ledger.json','utf8'))}catch{}
+let fromLedger=0;
+for(const m of matches){const L=ledger[m.id];if(L){if(m.state!=='post'||String(m.homeScore)!==String(L.hs)||String(m.awayScore)!==String(L.as)){fromLedger++}m.state='post';m.homeScore=String(L.hs);m.awayScore=String(L.as)}}
+if(fromLedger)console.log('applied',fromLedger,'verified results from results_ledger.json');
 fs.writeFileSync('data.json',JSON.stringify({generated:new Date().toISOString(),matches}));
