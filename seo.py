@@ -174,7 +174,7 @@ def mnote(m):
     t=lt(m)
     out.append(f"تُلعب المباراة يوم {t:%Y-%m-%d} الساعة {t:%H:%M} بتوقيت غرينتش ({t.astimezone(ZoneInfo('Africa/Casablanca')):%H:%M} بتوقيت المغرب) في إطار {m['leagueAr']}.")
     if not out:return ''
-    return "<h2>لمحة عن المباراة</h2><p>"+e(' '.join(out))+"</p><p class='m'>الأرقام محدثة من جدول الترتيب الحالي، والنتيجة والدقيقة في هذه الصفحة تُحدَّثان تلقائيا كل خمس دقائق من مزود بيانات مرخص. للنتيجة اللحظية الدقيقة تابع القناة الناقلة.</p>"
+    return "<h2>لمحة عن المباراة</h2><p>"+e(' '.join(out))+"</p><p class='m'>الأرقام محدثة من جدول الترتيب الحالي، والنتيجة والدقيقة في هذه الصفحة تُحدَّثان تلقائيا من مزود بيانات مرخص، ووقت آخر تحديث فعلي يظهر في صفحة المباريات. للنتيجة اللحظية الدقيقة تابع القناة الناقلة.</p>"
 # match pages
 for m in ms:
     t=lt(m);tv=m.get('tv') or 'غير مؤكد'
@@ -651,7 +651,7 @@ if tw:
     twbody+=f"<p>برنامج الغد يشمل <b>{len(tw)} مباراة</b> في <b>{_lg} بطولة</b>. أول انطلاقة {e(_f['homeAr'])} ضد {e(_f['awayAr'])} الساعة {lt(_f):%H:%M} بتوقيت غرينتش، وآخر مباراة {e(_l['homeAr'])} ضد {e(_l['awayAr'])} الساعة {lt(_l):%H:%M} بتوقيت غرينتش. في الجدول أسفله تجد لكل مباراة وقت المغرب والسعودية ومصر والجزائر والإمارات، والقناة الرسمية الناقلة حسب الإعلانات المنشورة، ورابط صفحة المباراة لتفاصيلها.</p>"
     _top=[x for x in tw if x['league'] in ('PL','PD','SA','BL1','FL1','CL','SPL','MAR')][:5]
     if _top:twbody+="<h2>أبرز مواجهات الغد</h2><ul>"+''.join(f"<li><a href='{BASE}/match/{x['id']}/'>{e(x['homeAr'])} ضد {e(x['awayAr'])}</a> — {e(x['leagueAr'])}، {lt(x):%H:%M} GMT</li>" for x in _top)+"</ul>"
-    twbody+="<p class='m'>الجدول يُبنى آليا من مزود بيانات مرخص ويُحدَّث كل خمس دقائق، لذلك قد يتغير موعد مباراة أو قناتها بعد النشر. تأكد دائما من إعلان الناقل الرسمي قبل المباراة، وراجع <a href='"+BASE+"/yesterday/'>نتائج أمس</a> لمتابعة ما انتهى.</p>"
+    twbody+="<p class='m'>الجدول يُبنى آليا من مزود بيانات مرخص ويُحدَّث تلقائيا، لذلك قد يتغير موعد مباراة أو قناتها بعد النشر. تأكد دائما من إعلان الناقل الرسمي قبل المباراة، وراجع <a href='"+BASE+"/yesterday/'>نتائج أمس</a> لمتابعة ما انتهى.</p>"
     twbody+=''.join(row(x) for x in tw)
 else:twbody+="<p class='m'>لا توجد مباريات مبرمجة غدا في البطولات التي نغطيها حاليا.</p>"
 twld=''.join(f'<script type="application/ld+json">{json.dumps(x,ensure_ascii=False)}</script>' for x in [x for x in (ev(x) for x in tw[:20]) if x]+[{'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'الرئيسية','item':BASE+'/'},{'@type':'ListItem','position':2,'name':'مباريات الغد','item':BASE+'/tomorrow/'}]}])
