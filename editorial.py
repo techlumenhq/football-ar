@@ -1,6 +1,6 @@
 # Builds hand-written editorial match pages (previews and reports) from editorial_articles.json.
 # Every page built here is listed in news/editorial.json, the only pages that carry ad units.
-import json,os,html
+import json,os,html,re
 import theme
 BASE='https://livekooraofficial.com'
 e=lambda s: html.escape(str(s),quote=True)
@@ -11,6 +11,28 @@ def dn(day):
     return f"{WD[d.weekday()]} {d.day} {MO[d.month-1]} {d.year}"
 try:MS={m['id']:m for m in json.load(open('data.json',encoding='utf-8'))['matches']}
 except Exception:MS={}
+try:S=json.load(open('standings.json',encoding='utf-8'))
+except Exception:S={}
+def _row(team):
+    for c,v in S.items():
+        for r in v.get('table',[]):
+            if r['team']==team:return r
+    return None
+def guard(a,m,body):
+    """Build fails if a points or goals figure in the body is not the one in the table file."""
+    if not m:return
+    rh,ra=_row(m['home']),_row(m['away'])
+    pts=set();goals=set()
+    for r in (rh,ra):
+        if r:pts.add(int(r['pts']));goals.add(int(r['gf']));goals.add(int(r['ga']))
+    txt=re.sub(r'<[^>]+>',' ',body)
+    bad=[]
+    for n in re.findall(r'(?<![\d.])(\d{1,3})\s*(?:نقطة|نقاط)',txt):
+        if int(n) not in pts:bad.append((n,'نقطة',sorted(pts)))
+    for n in re.findall(r'(?<![\d.])(\d{1,3})\s*(?:هدفا|هدف|أهداف)',txt):
+        if goals and int(n) not in goals and int(n) not in pts:bad.append((n,'هدف',sorted(goals)))
+    if bad:
+        raise SystemExit(f"GUARD FAIL {a['slug']}: {bad}")
 try:NL=json.load(open('news/list.json',encoding='utf-8'))
 except Exception:NL={}
 try:EDS=set(json.load(open('news/editorial.json',encoding='utf-8')))
@@ -51,6 +73,7 @@ for a in ARTS:
       f'{crest}<p class="lead"><strong>{a["lead"]}</strong></p>{a["body"]}{mlink}'
       f'{srcblock}'
       f'<p class="m"><a href="{BASE}/news/">كل الأخبار والمعاينات</a> · <a href="{BASE}/">جدول مباريات اليوم</a></p></main>{theme.FOOT}</body></html>')
+    guard(a,m,a['body'])
     os.makedirs(f'news/{slug}',exist_ok=True)
     open(f'news/{slug}/index.html','w',encoding='utf-8').write(page)
     NL['news/'+slug]={'title':a['title'],'desc':a['desc'],'date':d,'kind':kind,'img':'','photo':'',
