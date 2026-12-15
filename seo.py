@@ -544,7 +544,7 @@ def _srow(m):
       f'<span class="th"><a href="{BASE}/match/{m["id"]}/"><img src="{hl}" alt="" loading="lazy" width="26" height="26"><b>{e(m["homeAr"])}</b></a></span>'
       f'<span class="score {cls}" dir="rtl">{scc}</span>'
       f'<span class="ta"><a href="{BASE}/match/{m["id"]}/"><img src="{al}" alt="" loading="lazy" width="26" height="26"><b>{e(m["awayAr"])}</b></a></span></div>'
-      f'<div class="mi"><span>أين تشاهد:</span><span class="ch">{tv}</span></div></div>')
+      f'</div>')
 _ssr_rows=[_srow(m) for m in tm]
 ssr=''.join(_ssr_rows)
 _live=[m for m in ms if m['state']=='in']
