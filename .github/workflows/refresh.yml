@@ -75,9 +75,30 @@ jobs:
         run: rm -rf match league team standings teams scorers yesterday cup && python3 seo.py
       - name: Sync live page
         run: cp live_page.html live/index.html
+      # Race-proof commit. Two refresh runs can be in flight at once - observed on
+      # 2026-12-15: scheduled run 20:02:37-20:05:41 and push run 20:04:29-20:09:29
+      # overlapped even though this workflow declares concurrency group "refresh"
+      # with cancel-in-progress false, and the older run's rebase then hit
+      # rename/delete conflicts between deleted team pages and newly added cup
+      # pages. Do not assume the group prevents overlap.
+      # Instead of rebasing, reset the index onto the newest origin/main and commit
+      # on top of it. The working tree is regenerated output and stays authoritative
+      # for the generated paths; the add is scoped BY NAME so a concurrent code
+      # change elsewhere in the repo is never overwritten by a data refresh.
       - name: Commit data
         run: |
+          set -e
           git config user.name "refresh-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add -A details data.json arab.json hl.json hlt.json cups.json arnames.json press.json standings.json scorers.json index.html live/ tomorrow yesterday match league team cup standings teams scorers news sitemap.xml news-sitemap.xml robots.txt lastmod.json
-          git diff --cached --quiet || (git commit -m "Update data" && git pull --rebase -X theirs && git push)
+          PATHS="details data.json arab.json hl.json hlt.json cups.json arnames.json press.json standings.json scorers.json index.html live tomorrow yesterday match league team cup standings teams scorers news sitemap.xml news-sitemap.xml robots.txt lastmod.json"
+          for attempt in 1 2; do
+            git fetch -q origin main
+            git reset -q --mixed origin/main
+            git add -A -- $PATHS
+            if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+            git commit -q -m "Update data"
+            if git push -q origin HEAD:main; then echo "pushed on attempt $attempt"; exit 0; fi
+            echo "push rejected on attempt $attempt, retrying"
+            sleep 5
+          done
+          echo "could not push after 2 attempts"; exit 1
