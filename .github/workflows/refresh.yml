@@ -47,6 +47,8 @@ jobs:
         run: node fetch_el_table.mjs
       - name: Cup rounds (TheSportsDB free, 6h cache)
         continue-on-error: true
+        env:
+          HIGHLIGHTLY_KEY: ${{ secrets.HIGHLIGHTLY_KEY }}
         run: node fetch_cups.mjs
       - name: Highlightly live scores (free plan, 100 calls per day)
         continue-on-error: true
@@ -77,5 +79,5 @@ jobs:
         run: |
           git config user.name "refresh-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add -A details data.json arab.json hl.json hlt.json cups.json press.json standings.json scorers.json index.html live/ tomorrow yesterday match league team cup standings teams scorers news sitemap.xml news-sitemap.xml robots.txt lastmod.json
+          git add -A details data.json arab.json hl.json hlt.json cups.json arnames.json press.json standings.json scorers.json index.html live/ tomorrow yesterday match league team cup standings teams scorers news sitemap.xml news-sitemap.xml robots.txt lastmod.json
           git diff --cached --quiet || (git commit -m "Update data" && git pull --rebase -X theirs && git push)

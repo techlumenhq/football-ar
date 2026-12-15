@@ -17,6 +17,23 @@ const CUPS = {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let out = { updated: null, cups: {} };
 try { out = JSON.parse(fs.readFileSync('cups.json', 'utf8')); } catch {}
+// One-off: learn the shape of a Highlightly cup payload before writing the fetcher
+// for the Coupe du Trone (MA 700306) and the Egypt Cup (EG 608398). Two matches each,
+// stored verbatim in cups.json so the field names are a record, not a guess.
+const HK = process.env.HIGHLIGHTLY_KEY;
+if (HK && !out.hlProbe) {
+  out.hlProbe = {};
+  for (const [k, id, season] of [['MA', '700306', 2025], ['EG', '608398', 2026]]) {
+    try {
+      const r = await fetch(`https://soccer.highlightly.net/matches?leagueId=${id}&season=${season}&limit=2`, { headers: { 'x-rapidapi-key': HK } });
+      const j = await r.json().catch(() => ({}));
+      out.hlProbe[k] = { id, season, status: r.status, sample: (j.data || []).slice(0, 2) };
+      console.log('hlProbe', k, r.status, (j.data || []).length);
+    } catch (e) { out.hlProbe[k] = { id, season, error: String(e).slice(0, 80) }; }
+    await sleep(1500);
+  }
+  fs.writeFileSync('cups.json', JSON.stringify(out));
+}
 if (out.updated && Date.now() - Date.parse(out.updated) < 6 * 3600e3) {
   console.log('cups fresh, skip'); process.exit(0);
 }

@@ -19,7 +19,14 @@ const get=async u=>{const r=await fetch(u,{headers:{'x-rapidapi-key':KEY}});ST.c
 // Arabic outlets. A null ar means print the club in Latin until a source is found.
 let NAMES={};
 try{NAMES=JSON.parse(fs.readFileSync('arnames.json','utf8'))}catch(e){console.log('arnames err',String(e).slice(0,60))}
-const arName=n=>{const e=NAMES[n];return e&&e.ar?e.ar:null};
+// Resolve by provider team id first, then by league + club name. Name alone is not
+// enough: two different clubs can carry one English name (CR Khemis Zemamra in the
+// Botola and CR Khemis Zemamra in the Coupe du Trone are not the same club).
+const IDX={},BYID={};
+for(const [k,e] of Object.entries(NAMES)){if(!e||typeof e!=='object')continue;IDX[(e.league?e.league+'|':'')+k]=e;if(e.id!=null)BYID[String(e.id)]=e}
+let namesDirty=false;
+const arName=(code,tid,n)=>{if(tid!=null&&BYID[String(tid)])return BYID[String(tid)].ar||null;const e=IDX[code+'|'+n];return e&&e.ar?e.ar:null};
+const learnId=(code,tid,n)=>{if(tid==null)return;const e=IDX[code+'|'+n];if(e&&e.id!==tid){e.id=tid;namesDirty=true}};
 const unverified=()=>Object.entries(NAMES).filter(([,e])=>!e.verified&&e.ar).length;
 const latin=()=>Object.entries(NAMES).filter(([,e])=>!e.ar).map(([n])=>n);
 // One-off: does Highlightly list the Arab cups? Store the COMPLETE league list for
@@ -70,7 +77,7 @@ for(const [code,cfg] of Object.entries(WANT)){
     const j=await get(`https://soccer.highlightly.net/standings?leagueId=${meta.id}&season=${meta.season}`);await sleep(1500);
     const g=(j.groups||[])[0];if(!g){console.log(code,'no groups');continue}
     S[code]={season:String(meta.season),updated:new Date().toISOString(),src:'hl',
-      table:g.standings.map(r=>({pos:r.position,team:r.team?.name,teamAr:arName(r.team?.name)||undefined,logo:r.team?.logo||'',
+      table:g.standings.map(r=>(learnId(code,r.team?.id,r.team?.name),{pos:r.position,team:r.team?.name,teamAr:arName(code,r.team?.id,r.team?.name)||undefined,logo:r.team?.logo||'',
         p:r.total?.games??0,w:r.total?.wins??0,d:r.total?.draws??0,l:r.total?.loses??0,
         gf:r.total?.scoredGoals??0,ga:r.total?.receivedGoals??0,gd:(r.total?.scoredGoals??0)-(r.total?.receivedGoals??0),pts:r.points??0,form:''}))};
     changed=true;console.log(code,'ok',g.standings.length);
@@ -78,4 +85,5 @@ for(const [code,cfg] of Object.entries(WANT)){
 }
 fs.writeFileSync('standings.json',JSON.stringify(S));
 fs.writeFileSync('hlt.json',JSON.stringify(ST));
+if(namesDirty){fs.writeFileSync('arnames.json',JSON.stringify(NAMES,null,1));console.log('arnames.json updated with provider team ids')}
 console.log('tables done calls',ST.calls,'changed',changed,'unverified',unverified(),'latin',latin().join(',')||'none');
