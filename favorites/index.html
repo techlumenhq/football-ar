@@ -270,7 +270,7 @@ function card(m){
  <span class="th"><a href="/match/${esc(m.id)}/"><img src="${esc(m.homeLogo||'')}" alt="" loading="lazy" width="26" height="26"><b>${esc(m.homeAr||m.home)}</b></a></span>
  <span class="score ${pre?'pre':live?'in':''}" dir="rtl">${pre?'vs':(m.est?'<span style="font-size:11px">بدأت — قيد التحديث</span>':'<b>'+esc(m.homeScore)+'</b><i>-</i><b>'+esc(m.awayScore)+'</b>')}</span>
  <span class="ta"><a href="/match/${esc(m.id)}/"><img src="${esc(m.awayLogo||'')}" alt="" loading="lazy" width="26" height="26"><b>${esc(m.awayAr||m.away)}</b></a></span></div>
- <div class="mi"><span>${esc(m.leagueAr||m.league||'')}</span><span>${esc(dayLabel(m.localDay||''))}</span>${m.tv?`<span class="ch">${esc(m.tv)}</span>`:''}</div></div>`;
+ <div class="mi"><span>${esc(m.leagueAr||m.league||'')}</span><span>${esc(dayLabel(m.localDay||''))}</span></div></div>`;
 }
 function draw(){
  readFav();
@@ -307,4 +307,4 @@ document.addEventListener('click',e=>{
 window.addEventListener('storage',e=>{if(e.key==='lk-fav')draw()});
 readFav();draw();load();setInterval(load,60000);
 </script>
-<script src="/assets/lk-pwa.js?v=33" defer></script></body></html>
+<script src="/assets/lk-pwa.js?v=34" defer></script></body></html>
