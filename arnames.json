@@ -1,0 +1,437 @@
+{
+ "Al-Hilal Saudi": {
+  "ar": "الهلال",
+  "verified": true,
+  "source": "spl.com.sa/ar/standings",
+  "checked": "2026-12-15",
+  "league": "SPL"
+ },
+ "Al-Nassr": {
+  "ar": "النصر",
+  "verified": true,
+  "source": "spl.com.sa/ar/standings",
+  "checked": "2026-12-15",
+  "league": "SPL"
+ },
+ "Al-Qadisiyah": {
+  "ar": "القادسية",
+  "verified": true,
+  "source": "spl.com.sa/ar/standings",
+  "checked": "2026-12-15",
+  "league": "SPL"
+ },
+ "Al-Ahli Saudi": {
+  "ar": "الأهلي",
+  "verified": true,
+  "source": "spl.com.sa/ar/standings",
+  "checked": "2026-12-15",
+  "league": "SPL"
+ },
+ "Al-Ittihad FC": {
+  "ar": "الاتحاد",
+  "verified": true,
+  "source": "spl.com.sa/ar/standings",
+  "checked": "2026-12-15",
+  "league": "SPL"
+ },
+ "NEOM SC": {
+  "ar": "نيوم",
+  "verified": true,
+  "source": "spl.com.sa/ar/standings",
+  "checked": "2026-12-15",
+  "league": "SPL"
+ },
+ "Al-Ettifaq": {
+  "ar": "الاتفاق",
+  "verified": true,
+  "source": "spl.com.sa/ar/standings",
+  "checked": "2026-12-15",
+  "league": "SPL"
+ },
+ "Al Shabab": {
+  "ar": "الشباب",
+  "verified": true,
+  "source": "spl.com.sa/ar/standings",
+  "checked": "2026-12-15",
+  "league": "SPL"
+ },
+ "Al Kholood": {
+  "ar": "الخلود",
+  "verified": true,
+  "source": "spl.com.sa/ar/standings",
+  "checked": "2026-12-15",
+  "league": "SPL"
+ },
+ "Al Diriyah": {
+  "ar": "الدرعية",
+  "verified": true,
+  "source": "spl.com.sa/ar/standings",
+  "checked": "2026-12-15",
+  "league": "SPL"
+ },
+ "Al Khaleej Saihat": {
+  "ar": "الخليج",
+  "verified": true,
+  "source": "spl.com.sa/ar/standings",
+  "checked": "2026-12-15",
+  "league": "SPL"
+ },
+ "Al-Fayha FC": {
+  "ar": "الفيحاء",
+  "verified": true,
+  "source": "spl.com.sa/ar/standings",
+  "checked": "2026-12-15",
+  "league": "SPL"
+ },
+ "Al-Faisaly": {
+  "ar": "الفيصلي",
+  "verified": true,
+  "source": "spl.com.sa/ar/standings",
+  "checked": "2026-12-15",
+  "league": "SPL"
+ },
+ "Al-Hazem": {
+  "ar": "الحزم",
+  "verified": true,
+  "source": "spl.com.sa/ar/standings",
+  "checked": "2026-12-15",
+  "league": "SPL"
+ },
+ "Al Riyadh": {
+  "ar": "الرياض",
+  "verified": true,
+  "source": "spl.com.sa/ar/standings",
+  "checked": "2026-12-15",
+  "league": "SPL"
+ },
+ "Al Taawoun FC": {
+  "ar": "التعاون",
+  "verified": true,
+  "source": "spl.com.sa/ar/standings",
+  "checked": "2026-12-15",
+  "league": "SPL"
+ },
+ "Al-Fateh SC": {
+  "ar": "الفتح",
+  "verified": true,
+  "source": "spl.com.sa/ar/standings",
+  "checked": "2026-12-15",
+  "league": "SPL"
+ },
+ "Abha": {
+  "ar": "أبها",
+  "verified": true,
+  "source": "spl.com.sa/ar/standings",
+  "checked": "2026-12-15",
+  "league": "SPL"
+ },
+ "Al Assiouty Sport": {
+  "ar": "بيراميدز",
+  "verified": true,
+  "source": "pyramidsclub.com",
+  "checked": "2026-12-15",
+  "league": "EGY"
+ },
+ "Al Ahly": {
+  "ar": "الأهلي",
+  "verified": false,
+  "source": null,
+  "league": "EGY"
+ },
+ "Zamalek SC": {
+  "ar": "الزمالك",
+  "verified": false,
+  "source": null,
+  "league": "EGY"
+ },
+ "Cerâmica Cleopatra": {
+  "ar": "سيراميكا كليوباترا",
+  "verified": false,
+  "source": null,
+  "league": "EGY"
+ },
+ "ZED FC": {
+  "ar": "زد",
+  "verified": false,
+  "source": null,
+  "league": "EGY"
+ },
+ "Al Ittihad": {
+  "ar": "الاتحاد",
+  "verified": false,
+  "source": null,
+  "league": "EGY"
+ },
+ "El Mokawloon": {
+  "ar": "المقاولون العرب",
+  "verified": false,
+  "source": null,
+  "league": "EGY"
+ },
+ "Modern Sport": {
+  "ar": "مودرن سبورت",
+  "verified": false,
+  "source": null,
+  "league": "EGY"
+ },
+ "National Bank of Egypt": {
+  "ar": "البنك الأهلي",
+  "verified": false,
+  "source": null,
+  "league": "EGY"
+ },
+ "Smouha SC": {
+  "ar": "سموحة",
+  "verified": false,
+  "source": null,
+  "league": "EGY"
+ },
+ "Al-Masry SC": {
+  "ar": "المصري البورسعيدي",
+  "verified": false,
+  "source": null,
+  "league": "EGY"
+ },
+ "Enppi": {
+  "ar": "إنبي",
+  "verified": false,
+  "source": null,
+  "league": "EGY"
+ },
+ "Ghazl El Mehalla": {
+  "ar": "غزل المحلة",
+  "verified": false,
+  "source": null,
+  "league": "EGY"
+ },
+ "El Geish": {
+  "ar": "طلائع الجيش",
+  "verified": false,
+  "source": null,
+  "league": "EGY"
+ },
+ "Wadi Degla": {
+  "ar": "وادي دجلة",
+  "verified": false,
+  "source": null,
+  "league": "EGY"
+ },
+ "Olympic El Qanah": {
+  "ar": "نادي القناة",
+  "verified": true,
+  "source": "olympicelqanah.com",
+  "checked": "2026-12-15",
+  "league": "EGY"
+ },
+ "Petrojet": {
+  "ar": "بتروجت",
+  "verified": false,
+  "source": null,
+  "league": "EGY"
+ },
+ "Abu Qair Semad": {
+  "ar": "سماد أبو قير",
+  "verified": false,
+  "source": null,
+  "league": "EGY"
+ },
+ "Asyut Petroleum": {
+  "ar": "بترول أسيوط",
+  "verified": false,
+  "source": null,
+  "league": "EGY"
+ },
+ "El Gouna": {
+  "ar": "الجونة",
+  "verified": false,
+  "source": null,
+  "league": "EGY"
+ },
+ "CODM Meknès": {
+  "ar": "الكوديم المكناسي",
+  "verified": true,
+  "source": "Arabic press: hespress.com, beladinews.ma, facepress.ma, 212news.net",
+  "checked": "2026-12-15",
+  "league": "MAR"
+ },
+ "Kawkab Marrakech": {
+  "ar": "الكوكب المراكشي",
+  "verified": false,
+  "source": null,
+  "league": "MAR"
+ },
+ "Wydad AC": {
+  "ar": "الوداد البيضاوي",
+  "verified": false,
+  "source": null,
+  "league": "MAR"
+ },
+ "Renaissance Berkane": {
+  "ar": "نهضة بركان",
+  "verified": false,
+  "source": null,
+  "league": "MAR"
+ },
+ "FAR Rabat": {
+  "ar": "الجيش الملكي",
+  "verified": false,
+  "source": null,
+  "league": "MAR"
+ },
+ "Ittihad Tanger": {
+  "ar": "اتحاد طنجة",
+  "verified": true,
+  "source": "irtfoot.ma",
+  "checked": "2026-12-15",
+  "league": "MAR"
+ },
+ "Maghreb de Fès": {
+  "ar": "المغرب الفاسي",
+  "verified": false,
+  "source": null,
+  "league": "MAR"
+ },
+ "Raja Casablanca": {
+  "ar": "الرجاء البيضاوي",
+  "verified": false,
+  "source": null,
+  "league": "MAR"
+ },
+ "Hassania Agadir": {
+  "ar": "حسنية أكادير",
+  "verified": false,
+  "source": null,
+  "league": "MAR"
+ },
+ "Difaa El Jadida": {
+  "ar": "الدفاع الحسني الجديدي",
+  "verified": false,
+  "source": null,
+  "league": "MAR"
+ },
+ "UTS Rabat": {
+  "ar": "اتحاد تواركة",
+  "verified": true,
+  "source": "touargaclub.ma",
+  "checked": "2026-12-15",
+  "league": "MAR"
+ },
+ "FUS Rabat": {
+  "ar": "الفتح الرياضي",
+  "verified": true,
+  "source": "fus.ma",
+  "checked": "2026-12-15",
+  "league": "MAR"
+ },
+ "Amal Tiznit": {
+  "ar": "أمل تزنيت",
+  "verified": false,
+  "source": null,
+  "league": "MAR"
+ },
+ "Widad Témara": {
+  "ar": "وداد تمارة",
+  "verified": false,
+  "source": null,
+  "league": "MAR"
+ },
+ "Moghreb Tétouan": {
+  "ar": "المغرب التطواني",
+  "verified": false,
+  "source": null,
+  "league": "MAR"
+ },
+ "CR Khemis Zemamra": {
+  "ar": "نهضة الزمامرة",
+  "verified": true,
+  "source": "Arabic press: hesport.com, radiomars.ma, facepress.ma (Botola club from Zemamra; provider English name is loose)",
+  "checked": "2026-12-15",
+  "league": "MAR"
+ },
+ "Al-Jazira": {
+  "ar": "الجزيرة",
+  "verified": false,
+  "source": null,
+  "league": "UAE"
+ },
+ "Al Wasl SC": {
+  "ar": "الوصل",
+  "verified": false,
+  "source": null,
+  "league": "UAE"
+ },
+ "Shabab Al Ahli Dubai": {
+  "ar": "شباب الأهلي",
+  "verified": false,
+  "source": null,
+  "league": "UAE"
+ },
+ "Sharjah FC": {
+  "ar": "الشارقة",
+  "verified": false,
+  "source": null,
+  "league": "UAE"
+ },
+ "Al Ain": {
+  "ar": "العين",
+  "verified": false,
+  "source": null,
+  "league": "UAE"
+ },
+ "Ajman": {
+  "ar": "عجمان",
+  "verified": false,
+  "source": null,
+  "league": "UAE"
+ },
+ "Al Wahda FC": {
+  "ar": "الوحدة",
+  "verified": false,
+  "source": null,
+  "league": "UAE"
+ },
+ "Al Nasr": {
+  "ar": "النصر",
+  "verified": false,
+  "source": null,
+  "league": "UAE"
+ },
+ "Al Ittihad Kalba": {
+  "ar": "كلباء",
+  "verified": true,
+  "source": "kalbafc.ae",
+  "checked": "2026-12-15",
+  "league": "UAE"
+ },
+ "Al-Dhafra": {
+  "ar": "الظفرة",
+  "verified": false,
+  "source": null,
+  "league": "UAE"
+ },
+ "Al Khaleej": {
+  "ar": "الخليج",
+  "verified": false,
+  "source": null,
+  "league": "UAE"
+ },
+ "Dubai United": {
+  "ar": "يونايتد إف سي",
+  "verified": true,
+  "source": "utdfc.ae/ar",
+  "checked": "2026-12-15",
+  "league": "UAE"
+ },
+ "Baniyas SC": {
+  "ar": "بني ياس",
+  "verified": false,
+  "source": null,
+  "league": "UAE"
+ },
+ "Hatta SC": {
+  "ar": "حتا",
+  "verified": false,
+  "source": null,
+  "league": "UAE"
+ }
+}

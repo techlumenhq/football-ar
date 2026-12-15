@@ -13,16 +13,19 @@ let ST={ids:{},calls:0,day:''};try{const o=JSON.parse(fs.readFileSync('hlt.json'
 const day=new Date().toISOString().slice(0,10);
 if(ST.day!==day)ST={ids:ST.ids,calls:0,day};
 const get=async u=>{const r=await fetch(u,{headers:{'x-rapidapi-key':KEY}});ST.calls++;if(!r.ok)throw new Error('HTTP '+r.status);return r.json()};
-// Arabic team names: reuse the regex list maintained in fetch_arab.mjs
-let AR=[];
-try{const src=fs.readFileSync('fetch_arab.mjs','utf8');
-  for(const m of src.matchAll(/\[\s*(\/[^\n]*?\/)\s*,\s*'([^']+)'\s*\]/g))AR.push([new RegExp(m[1].slice(1,-1)),m[2]]);
-}catch(e){console.log('armap err',String(e).slice(0,60))}
-const arName=n=>{const k=String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();for(const[r,a]of AR)if(r.test(k))return a;return null};
+// Arabic team names: explicit per-club map, no pattern matching (see arnames.json).
+// Each entry carries either a source for the name (verified) or verified:false for names
+// not yet checked against the club's own site, its federation, or three independent
+// Arabic outlets. A null ar means print the club in Latin until a source is found.
+let NAMES={};
+try{NAMES=JSON.parse(fs.readFileSync('arnames.json','utf8'))}catch(e){console.log('arnames err',String(e).slice(0,60))}
+const arName=n=>{const e=NAMES[n];return e&&e.ar?e.ar:null};
+const unverified=()=>Object.entries(NAMES).filter(([,e])=>!e.verified&&e.ar).length;
+const latin=()=>Object.entries(NAMES).filter(([,e])=>!e.ar).map(([n])=>n);
 let changed=false;
 for(const [code,cfg] of Object.entries(WANT)){
   const cur=S[code];
-  if(cur&&cur.src==='hl'&&Date.now()-Date.parse(cur.updated)<12*3600e3)continue; // fresh enough
+  if(cur&&cur.src==='hl'&&Date.now()-Date.parse(cur.updated)<3*3600e3)continue; // fresh enough
   if(ST.calls>=40){console.log('call budget reached');break}
   try{
     let meta=ST.ids[code];
@@ -46,4 +49,4 @@ for(const [code,cfg] of Object.entries(WANT)){
 }
 fs.writeFileSync('standings.json',JSON.stringify(S));
 fs.writeFileSync('hlt.json',JSON.stringify(ST));
-console.log('tables done calls',ST.calls,'changed',changed);
+console.log('tables done calls',ST.calls,'changed',changed,'unverified',unverified(),'latin',latin().join(',')||'none');
