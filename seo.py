@@ -216,11 +216,21 @@ for c,L in leagues.items():
 CUPS={}
 try:CUPS=json.load(open('cups.json',encoding='utf-8')).get('cups',{})
 except Exception:pass
+# Cup rows resolve their club name at render time through the sourced map, so a name
+# added to arnames.json shows up without waiting for a cup cache refresh.
+ARN={}
+try:ARN=json.load(open('arnames.json',encoding='utf-8'))
+except Exception:pass
+def _cupnm(en,ar):
+    if ar:return e(ar)
+    ent=ARN.get(en or '')
+    if ent and ent.get('ar'):return e(ent['ar'])
+    return e(AR.get(en or '',en or ''))
 cuplinks=''
 def _cuprow(x):
     try:t=datetime.fromisoformat(str(x['date']).replace('Z','+00:00')).astimezone(Z)
     except Exception:return ''
-    h=e(x.get('homeAr') or x['home']);a=e(x.get('awayAr') or x['away'])
+    h=_cupnm(x.get('home'),x.get('homeAr'));a=_cupnm(x.get('away'),x.get('awayAr'))
     sc_=(f"{x['hs']} - {x['as']}" if x.get('hs') is not None and x.get('as') is not None else 'ضد')
     return f"<div class='row'><span>{h} <b>{sc_}</b> {a}</span><span class='m'>{t:%Y-%m-%d} {t:%H:%M} GMT</span></div>"
 for _code,_c in CUPS.items():

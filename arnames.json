@@ -549,5 +549,23 @@
   "verified": true,
   "source": "Arabic press: youm7.com",
   "checked": "2026-12-15"
+ },
+ "Delphi": {
+  "ar": "دلفي",
+  "verified": true,
+  "source": "Arabic press: yallakora.com match report",
+  "checked": "2026-12-15"
+ },
+ "Samanod": {
+  "ar": "منية سمنود",
+  "verified": true,
+  "source": "Arabic press: almasryalyoum.com, maspero.eg, elbalad.news",
+  "checked": "2026-12-15"
+ },
+ "Itesalat": {
+  "ar": "المصرية للاتصالات",
+  "verified": true,
+  "source": "Arabic press: efa.com.eg, egyptke.com",
+  "checked": "2026-12-15"
  }
 }
