@@ -63,6 +63,54 @@ const fx = e => ({
   as: (e.intAwayScore === null || e.intAwayScore === undefined || e.intAwayScore === '') ? null : parseInt(e.intAwayScore, 10),
   status: e.strStatus || '', round: parseInt(e.intRound || 0, 10) || 0,
 });
+// Arab cups from Highlightly (free plan). Same rule as the rest: a page exists only
+// when there is a round played and a round to come. Dormant otherwise - the Coupe du
+// Trone is out of season today, so nothing renders until a new edition appears.
+const HLCUPS = [
+  { code: 'MACUP', ar: 'كأس العرش', slug: 'coupe-du-trone', id: '700306' },
+  { code: 'EGYCUP', ar: 'كأس مصر', slug: 'egypt-cup', id: '608398' },
+];
+const RLBL = [
+  [/round of 128/i, 'دور الـ128'], [/round of 64/i, 'دور الـ64'], [/round of 32/i, 'دور الـ32'],
+  [/round of 16/i, 'دور الـ16'], [/quarter/i, 'ربع النهائي'], [/semi/i, 'نصف النهائي'],
+  [/^final$/i, 'النهائي'], [/round 1/i, 'الدور الأول'], [/round 2/i, 'الدور الثاني'], [/round 3/i, 'الدور الثالث'],
+];
+const rlabel = r => { const t = String(r || ''); for (const [re, a] of RLBL) if (re.test(t)) return a; return t; };
+const rnum = r => { const t = String(r || '').toLowerCase(); const m = t.match(/(\d+)/); if (m) return parseInt(m[1], 10); if (/semi/.test(t)) return 2; if (/quarter/.test(t)) return 4; if (/^final$/.test(t)) return 1; return 0; };
+const HK2 = process.env.HIGHLIGHTLY_KEY;
+if (HK2 && !out.hlCups) {
+  out.hlCups = {};
+  let seasons = {};
+  try { seasons = JSON.parse(fs.readFileSync('hlt.json', 'utf8')).cups || {}; } catch {}
+  for (const c of HLCUPS) {
+    const cc = c.code === 'MACUP' ? 'MA' : 'EG';
+    const known = (((seasons[cc] || {}).leagues) || []).find(l => String(l.id) === c.id);
+    const season = Math.max(...((known && known.seasons) || []).filter(Boolean), 0) || null;
+    if (!season) { out.hlCups[c.code] = { error: 'no season in hlt.json' }; continue; }
+    try {
+      const r = await fetch(`https://soccer.highlightly.net/matches?leagueId=${c.id}&season=${season}&limit=100`, { headers: { 'x-rapidapi-key': HK2 } });
+      const j = await r.json().catch(() => ({}));
+      const arr = (j.data || []).filter(x => x.homeTeam && x.awayTeam);
+      const byR = {};
+      for (const x of arr) { const k = String(x.round || ''); (byR[k] = byR[k] || []).push(x); }
+      const rounds = Object.entries(byR).map(([k, evs]) => ({
+        round: rnum(k), label: rlabel(k),
+        played: evs.every(e => /finished|full time|after/i.test(((e.state || {}).description) || '')),
+        events: evs.map(e => {
+          const sc = ((e.state || {}).score || {}).current;
+          const m = sc ? String(sc).split('-').map(s => parseInt(s.trim(), 10)) : null;
+          return { id: e.id, date: e.date, home: e.homeTeam.name, away: e.awayTeam.name,
+            homeAr: arName(e.homeTeam.name) || undefined, awayAr: arName(e.awayTeam.name) || undefined,
+            hs: m && !isNaN(m[0]) ? m[0] : null, as: m && !isNaN(m[1]) ? m[1] : null,
+            status: ((e.state || {}).description) || '' };
+        }).sort((a, b) => String(a.date).localeCompare(String(b.date))),
+      })).sort((a, b) => b.round - a.round);
+      out.hlCups[c.code] = { ar: c.ar, slug: c.slug, shape: 'ko', season, rounds, updated: new Date().toISOString() };
+      console.log('hlcup', c.code, 'season', season, 'rounds', rounds.map(r => r.label + ':' + r.events.length).join(','));
+    } catch (e) { out.hlCups[c.code] = { error: String(e).slice(0, 80) }; }
+    await sleep(1500);
+  }
+}
 let ok = 0;
 for (const [id, meta] of Object.entries(CUPS)) {
   try {
@@ -81,6 +129,7 @@ for (const [id, meta] of Object.entries(CUPS)) {
     console.log(meta.code, 'last', lr, 'next', nr, 'rounds', rounds.map(r => r.round + ':' + r.events.length).join(','));
   } catch (e) { console.log(meta.code, 'err', String(e).slice(0, 60)); }
 }
+for (const [k, v] of Object.entries(out.hlCups || {})) if (!v.error) out.cups[k] = v;
 out.updated = new Date().toISOString();
 fs.writeFileSync('cups.json', JSON.stringify(out));
 console.log('cups done calls', calls, 'with data', ok, LASTERR ? 'last err ' + LASTERR : '');

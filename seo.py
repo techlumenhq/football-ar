@@ -235,7 +235,7 @@ for _code,_c in CUPS.items():
     _body=f"<h1>{e(_c['ar'])}</h1><p>{_intro}</p>"
     for _r in sorted(_rs,key=lambda r:-r['round']):
         _n=len(_r['events']);_done=all(x.get('hs') is not None for x in _r['events'])
-        _body+=f"<h2>الجولة {_r['round']} - {'النتائج' if _done else 'المباريات'} ({_n})</h2>"+''.join(_cuprow(x) for x in _r['events'])
+        _body+=f"<h2>{_r.get('label') or ('الجولة '+str(_r['round']))} - {'النتائج' if _done else 'المباريات'} ({_n})</h2>"+''.join(_cuprow(x) for x in _r['events'])
     write(f"cup/{_c['slug']}/index.html",f"{_c['ar']}: الجولات والنتائج والمباريات","مواعيد ونتائج مباريات "+_c['ar']+" جولة بجولة بتوقيت غرينتش (GMT).",_body,on='standings',idx=True)
     cuplinks+=f"<a href='{BASE}/cup/{_c['slug']}/'>{e(_c['ar'])}</a>"
 # standings hub
