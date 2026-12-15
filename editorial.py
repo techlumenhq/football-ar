@@ -25,6 +25,7 @@ def guard(a,m,body):
     pts=set();goals=set()
     for r in (rh,ra):
         if r:pts.add(int(r['pts']));goals.add(int(r['gf']));goals.add(int(r['ga']))
+    for n in a.get('allowed_points',[]):pts.add(int(n))
     txt=re.sub(r'<[^>]+>',' ',body)
     bad=[]
     for n in re.findall(r'(?<![\d.])(\d{1,3})\s*(?:نقطة|نقاط)',txt):
