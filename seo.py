@@ -212,6 +212,32 @@ for c,L in leagues.items():
         st=analysis(c)+f"<h2>جدول الترتيب</h2><p class='m'>موسم <bdi>{S[c]['season']}/{str(int(S[c]['season'])+1)[2:]}</bdi></p>"+table_html(c)+"<div class='lg'><span><i style='background:var(--g)'></i>مراكز التأهل الأعلى</span><span><i style='background:var(--red)'></i>مراكز الأسفل</span></div>"
 
     write(f"league/{SLUG.get(c,slug(c))}/index.html",f"{n}: الترتيب والمباريات والنتائج",f"ترتيب {n} الحالي ومواعيد ونتائج المباريات بتوقيت غرينتش (GMT)، مع القناة الرسمية الناقلة.",f"<h1>{e(n)}</h1><p class='m'>القناة الناقلة: {e(tv or 'غير مؤكد')}</p>"+st+("<h2>المباريات</h2>"+''.join(row(x) for x in L) if L else ''),on='standings')
+# cup pages: a knockout gets a round list, never a standings table
+CUPS={}
+try:CUPS=json.load(open('cups.json',encoding='utf-8')).get('cups',{})
+except Exception:pass
+cuplinks=''
+def _cuprow(x):
+    try:t=datetime.fromisoformat(str(x['date']).replace('Z','+00:00')).astimezone(Z)
+    except Exception:return ''
+    h=e(x.get('homeAr') or x['home']);a=e(x.get('awayAr') or x['away'])
+    sc_=(f"{x['hs']} - {x['as']}" if x.get('hs') is not None and x.get('as') is not None else 'ضد')
+    return f"<div class='row'><span>{h} <b>{sc_}</b> {a}</span><span class='m'>{t:%Y-%m-%d} {t:%H:%M} GMT</span></div>"
+for _code,_c in CUPS.items():
+    _rs=[r for r in (_c.get('rounds') or []) if r.get('events')]
+    _played=[r for r in _rs if all(x.get('hs') is not None for x in r['events'])]
+    _next=[r for r in _rs if any(x.get('hs') is None for x in r['events'])]
+    if not _played or not _next:continue  # a knockout needs a round played and a round to come
+    _ko=_c.get('shape','ko')!='league'
+    _intro=("مسابقة بخروج المغلوب: هنا قائمة الجولات ونتائجها ومبارياتها القادمة، وليس جدول ترتيب. الترتيب لا معنى له في كأس يُقصي فيه الخاسر."
+            if _ko else
+            "المرحلة الأولى من هذه المسابقة تُلعب بنظام الدوري من 36 فريقا، ثم تتحول إلى خروج المغلوب. هنا الجولات بنتائجها ومبارياتها القادمة جولة بجولة، لأن جدول الترتيب غير متاح من مصدر البيانات المجاني الذي نستخدمه.")
+    _body=f"<h1>{e(_c['ar'])}</h1><p>{_intro}</p>"
+    for _r in sorted(_rs,key=lambda r:-r['round']):
+        _n=len(_r['events']);_done=all(x.get('hs') is not None for x in _r['events'])
+        _body+=f"<h2>الجولة {_r['round']} - {'النتائج' if _done else 'المباريات'} ({_n})</h2>"+''.join(_cuprow(x) for x in _r['events'])
+    write(f"cup/{_c['slug']}/index.html",f"{_c['ar']}: الجولات والنتائج والمباريات","مواعيد ونتائج مباريات "+_c['ar']+" جولة بجولة بتوقيت غرينتش (GMT).",_body,on='standings',idx=True)
+    cuplinks+=f"<a href='{BASE}/cup/{_c['slug']}/'>{e(_c['ar'])}</a>"
 # standings hub
 if S:
     hub=''.join(f"<h2><a href='{BASE}/league/{SLUG[c]}/'>{e(LN[c])}</a></h2>"+table_html(c,None,False)+"<div class='lg'><span><i style='background:var(--g)'></i>مراكز التأهل الأعلى</span><span><i style='background:var(--red)'></i>مراكز الأسفل</span></div>" for c in ['PL','PD','SA','BL1','FL1','CL','EL'] if c in S)
@@ -219,7 +245,7 @@ if S:
     if arhub:hub+="<h2>الدوريات العربية</h2>"+arhub
     write("standings/index.html","ترتيب الدوريات: الأوروبية والعربية","ترتيب الدوري الإنجليزي والإسباني والإيطالي والألماني والفرنسي ودوري أبطال أوروبا والدوري الأوروبي، وترتيب الدوري المغربي والسعودي والإماراتي والمصري، يتحدث تلقائيا.",f"<h1>ترتيب الدوريات</h1><p>هذه الصفحة تجمع جداول الترتيب الحالية للدوريات الكبرى في أوروبا والعالم العربي: الدوري الإنجليزي الممتاز، الليغا الإسبانية، السيري آ الإيطالي، البوندسليغا الألمانية، الليغ 1 الفرنسية، دوري أبطال أوروبا والدوري الأوروبي، إلى جانب البطولة الاحترافية المغربية والدوري السعودي والإماراتي والمصري. الجداول تُحدَّث آليا بعد كل جولة من مزود بيانات مرخص.</p>"
       f"<h2>كيف تقرأ الجدول؟</h2><p>لكل فريق عدد المباريات التي لعبها، ثم الفوز والتعادل والخسارة، ثم الأهداف المسجلة والمستقبلة وفارق الأهداف، وأخيرا النقاط: ثلاث نقاط للفوز ونقطة للتعادل. عند تساوي النقاط يفصل بين الفرق غالبا فارق الأهداف، وبعض الدوريات تعتمد المواجهات المباشرة أولا. العمود الأخير يعرض آخر خمس نتائج على شكل فوز وتعادل وخسارة.</p>"
-      f"<p>اضغط على اسم البطولة لترى جدولها كاملا مع مبارياتها القادمة ونتائجها الأخيرة، أو على اسم أي فريق لتفتح صفحته بترتيبه ومبارياته. اللون الأخضر في الجدول يعني مراكز التأهل إلى المسابقات الأوروبية، والأحمر يعني مراكز الهبوط حسب قواعد كل بطولة.</p>"+hub,on='standings')
+      f"<p>اضغط على اسم البطولة لترى جدولها كاملا مع مبارياتها القادمة ونتائجها الأخيرة، أو على اسم أي فريق لتفتح صفحته بترتيبه ومبارياته. اللون الأخضر في الجدول يعني مراكز التأهل إلى المسابقات الأوروبية، والأحمر يعني مراكز الهبوط حسب قواعد كل بطولة.</p>"+hub+(f"<h2>الكؤوس</h2><div class='grid'>{cuplinks}</div>" if cuplinks else ''),on='standings')
 # team pages
 teams={}
 for m in ms:
