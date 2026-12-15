@@ -25,6 +25,13 @@ for a in ARTS:
         crest=(f"<div class='mhero' style='margin:10px 0 16px'><div class='side'><img src='{e(m.get('homeLogo') or '')}' alt='' width='46' height='46' loading='lazy'><div>{e(m['homeAr'])}</div></div>"
                f"<div class='mid'><div class='m'>{e(m['leagueAr'])}</div><div class='m'>{e(m['localTime'])} GMT</div></div>"
                f"<div class='side'><img src='{e(m.get('awayLogo') or '')}' alt='' width='46' height='46' loading='lazy'><div>{e(m['awayAr'])}</div></div></div>")
+    if a.get('sources'):
+        _sl=''.join(f"<li><a href='{u}' rel='noopener' target='_blank'>{e(n)}</a></li>" for n,u in a['sources'])
+        srcblock=(f"<h2>المصادر</h2><ul>{_sl}</ul><p class='m'>كل ما ورد في هذا النص من أحداث وأسماء وأرقام مأخوذ من هذه المصادر التي قرأناها، ولم نضف تفصيلا غير مذكور فيها. "
+                   f"أرقام الجدول من مزود البيانات الذي نعتمده (Football-Data.org)، والمواعيد بتوقيت غرينتش.</p>")
+    else:
+        srcblock=("<h2>المصادر والأرقام</h2><p class='m'>أرقام الترتيب والنتائج من مزودي البيانات الذين نعتمدهم (Football-Data.org وTheSportsDB). "
+                  "هذه معاينة تحريرية لا تنبؤ، والقرار النهائي داخل الملعب.</p>")
     mlink=(f"<p><a href='{BASE}/match/{m['id']}/'>صفحة المباراة: التوقيت في خمس مناطق زمنية والقناة الناقلة والمواجهات السابقة</a></p>" if m else '')
     ld={'@context':'https://schema.org','@type':'NewsArticle','headline':a['title'],'description':a['desc'],'inLanguage':'ar',
         'datePublished':d+'T06:00:00+00:00','dateModified':d+'T06:00:00+00:00',
@@ -42,8 +49,7 @@ for a in ARTS:
       f'<h1>{e(a["title"])}</h1>'
       f'<div class="ameta"><span class="tag">{KIND.get(kind,"مقال")}</span><time datetime="{d}">{e(dn(d))}</time><span>· بقلم تحرير لايف كورة</span></div>'
       f'{crest}<p class="lead"><strong>{a["lead"]}</strong></p>{a["body"]}{mlink}'
-      f'<h2>المصادر والأرقام</h2><p class="m">أرقام الترتيب والنتائج والمواجهات من مزودي البيانات الذين نعتمدهم (Football-Data.org وTheSportsDB) ومنها بُني هذا التحليل. '
-      f'المواعيد بتوقيت غرينتش، والقناة الناقلة تُذكر حسب الإعلانات المنشورة. هذه معاينة تحريرية لا تنبؤ، والقرار النهائي داخل الملعب.</p>'
+      f'{srcblock}'
       f'<p class="m"><a href="{BASE}/news/">كل الأخبار والمعاينات</a> · <a href="{BASE}/">جدول مباريات اليوم</a></p></main>{theme.FOOT}</body></html>')
     os.makedirs(f'news/{slug}',exist_ok=True)
     open(f'news/{slug}/index.html','w',encoding='utf-8').write(page)
@@ -51,5 +57,6 @@ for a in ARTS:
                       'kw':a.get('kw',[]),'alt':(f"{m['homeAr']} {m['awayAr']}" if m else '')}
     EDS.add(slug)
 json.dump(NL,open('news/list.json','w',encoding='utf-8'),ensure_ascii=False)
+EDS={x for x in EDS if os.path.isdir('news/'+x)}
 json.dump(sorted(EDS),open('news/editorial.json','w',encoding='utf-8'),ensure_ascii=False)
 print('built',len(ARTS),'editorial pages; ad-bearing slugs:',len(EDS))
