@@ -27,17 +27,18 @@ urls=[]
 FMAP={}
 GATAG='<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5666061164447231" crossorigin="anonymous"></script><script async src="https://www.googletagmanager.com/gtag/js?id=G-DTBRQ130KP"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("consent","default",{analytics_storage:"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",region:["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE","IS","LI","NO","GB","CH"]});gtag("js",new Date());gtag("config","G-DTBRQ130KP")</script>'
 _INLINE_AD='<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5666061164447231" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({})</script>'
-def write(path,title,desc,body,ld=None,on='',kw=None,img='',typ='website',pub='',ads=False):
+def write(path,title,desc,body,ld=None,on='',kw=None,img='',typ='website',pub='',ads=False,idx=True):
     os.makedirs(os.path.dirname(path) or '.',exist_ok=True)
     u=BASE+'/'+path.replace('index.html','')
-    urls.append(u);FMAP[u]=path
+    if idx:urls.append(u);FMAP[u]=path
     j=(ld if isinstance(ld,str) else f'<script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script>') if ld else ''
     k=f'<meta name="keywords" content="{e(", ".join(kw))}">' if kw else ''
     oi=img or BASE+'/img/og.png'
     im=f'<meta property="og:image" content="{e(oi)}"><meta name="twitter:card" content="summary_large_image">'
     pb=f'<meta property="article:published_time" content="{pub}">' if pub else ''
     _ad=_INLINE_AD if ads else ''
-    open(path,'w',encoding='utf-8').write(f'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'+(GATAG if ads else '')+f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} | لايف كورة</title><meta name="description" content="{e(desc)}">{k}<link rel="canonical" href="{u}"><meta property="og:type" content="{typ}"><meta property="og:locale" content="ar_MA"><meta property="og:site_name" content="لايف كورة"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{u}">{im}{pb}{j}{CSS}</head><body>{theme.header(on)}<main>{body}{_ad}</main>{theme.FOOT}</body></html>')
+    _rb='' if idx else '<meta name="robots" content="noindex,follow">'
+    open(path,'w',encoding='utf-8').write(f'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'+(GATAG if ads else '')+f'{_rb}<meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} | لايف كورة</title><meta name="description" content="{e(desc)}">{k}<link rel="canonical" href="{u}"><meta property="og:type" content="{typ}"><meta property="og:locale" content="ar_MA"><meta property="og:site_name" content="لايف كورة"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{u}">{im}{pb}{j}{CSS}</head><body>{theme.header(on)}<main>{body}{_ad}</main>{theme.FOOT}</body></html>')
 def lt(m):return datetime.fromisoformat(m['date'].replace('Z','+00:00')).astimezone(Z)
 def sc(m):return '-' if m['state']=='pre' else f"<span class='sc' dir='rtl'><b>{m['homeScore']}</b><i>-</i><b>{m['awayScore']}</b></span>"
 def row(m):
@@ -240,7 +241,7 @@ for en,(ar,L) in teams.items():
         if _os and _os!=_ns:
             os.makedirs(f"team/{_os}",exist_ok=True)
             open(f"team/{_os}/index.html","w",encoding="utf-8").write(f'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="canonical" href="{BASE}/team/{_ns}/"><meta http-equiv="refresh" content="0;url={BASE}/team/{_ns}/"><title>{e(ar)}</title></head><body><p><a href="{BASE}/team/{_ns}/">{e(ar)}</a></p></body></html>')
-    write(f"team/{slug(en)}/index.html",f"{ar}: المباريات والنتائج والترتيب",f"مواعيد ونتائج مباريات {ar} القادمة والأخيرة وترتيبه في الدوري بتوقيت غرينتش (GMT) وأين تشاهدها.",hero+sb+"<h2>المباريات</h2>"+''.join(row(x) for x in L),on='teams')
+    write(f"team/{slug(en)}/index.html",f"{ar}: المباريات والنتائج والترتيب",f"مواعيد ونتائج مباريات {ar} القادمة والأخيرة وترتيبه في الدوري بتوقيت غرينتش (GMT) وأين تشاهدها.",hero+sb+"<h2>المباريات</h2>"+''.join(row(x) for x in L),on='teams',idx=False)
 # clubs hub
 if S:
     cl=''
