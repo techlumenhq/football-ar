@@ -1,8 +1,5 @@
-import zoneinfo
-try:
-    import tzdata
-    zoneinfo.reset_tzpath(to=[])
-except Exception:pass
+import tzutil
+tzutil.check()   # fail loudly if this machine's tz rules are stale
 # Generates league/team/match pages, sitemap.xml, robots.txt, and pre-renders index (run after localize.py).
 import json,os,re,html,unicodedata
 from datetime import datetime,timezone
@@ -10,7 +7,7 @@ from zoneinfo import ZoneInfo
 import theme
 BASE=theme.BASE
 Z=ZoneInfo('UTC')
-CN={'ma':('المغرب','Africa/Casablanca'),'sa':('السعودية','Asia/Riyadh'),'eg':('مصر','Africa/Cairo'),'dz':('الجزائر','Africa/Algiers'),'ae':('الإمارات','Asia/Dubai')}
+CN=tzutil.CN
 D=json.load(open('data.json',encoding='utf-8'));ms=D['matches']
 SLUG={'PL':'premier-league','PD':'la-liga','FL1':'ligue-1','BL1':'bundesliga','SA':'serie-a','CL':'champions-league','SPL':'saudi-pro-league','EGY':'egyptian-league','UAE':'uae-pro-league','MAR':'botola-pro','CAFCL':'caf-champions-league','CAFCC':'caf-confederation-cup','EL':'europa-league','CHA':'championship','SCO':'scottish-premiership','GRE':'greek-super-league','ERE':'eredivisie','BEL':'belgian-pro-league','POR':'primeira-liga','ECL':'europa-conference-league'}
 e=html.escape
@@ -172,7 +169,7 @@ def mnote(m):
         f1,f2=_form_ar(r1.get('form')),_form_ar(r2.get('form'))
         if f1 and f2:out.append(f"آخر نتائج {m['homeAr']}: {f1}. وآخر نتائج {m['awayAr']}: {f2}.")
     t=lt(m)
-    out.append(f"تُلعب المباراة يوم {t:%Y-%m-%d} الساعة {t:%H:%M} بتوقيت غرينتش ({t.astimezone(ZoneInfo('Africa/Casablanca')):%H:%M} بتوقيت المغرب) في إطار {m['leagueAr']}.")
+    out.append(f"تُلعب المباراة يوم {t:%Y-%m-%d} الساعة {t:%H:%M} بتوقيت غرينتش ({tzutil.fmt(t,'ma')} بتوقيت المغرب) في إطار {m['leagueAr']}.")
     if not out:return ''
     return "<h2>لمحة عن المباراة</h2><p>"+e(' '.join(out))+"</p><p class='m'>الأرقام محدثة من جدول الترتيب الحالي، والنتيجة والدقيقة في هذه الصفحة تُحدَّثان تلقائيا من مزود بيانات مرخص، ووقت آخر تحديث فعلي يظهر في صفحة المباريات. للنتيجة اللحظية الدقيقة تابع القناة الناقلة.</p>"
 # match pages
@@ -186,13 +183,13 @@ for m in ms:
     him=f"<img src='{hl}' alt='' loading='lazy'>" if hl else ''
     aim=f"<img src='{al}' alt='' loading='lazy'>" if al else ''
     if m['state']=='pre':
-        mid=f"<div class='bigsc'>{t:%H:%M}</div><div class='m'>بتوقيت غرينتش · المغرب {t.astimezone(ZoneInfo('Africa/Casablanca')):%H:%M}</div>"
+        mid=f"<div class='bigsc'>{t:%H:%M}</div><div class='m'>بتوقيت غرينتش · المغرب {tzutil.fmt(t,'ma')}</div>"
     else:
         mid=f"<div class='bigsc'>{sc(m)}</div>"
         if m['state']=='in':
             _mi=str(m.get('minute') or (rd(m['id']) or {}).get('minute') or '').strip()
             if _mi:mid+=f"<div class='m'>الدقيقة {e(_mi)} حسب مزود البيانات</div>"
-    chips='<span>غرينتش <b>'+f"{t:%H:%M}"+'</b></span>'+''.join(f"<span>{c[0]} <b>{t.astimezone(ZoneInfo(c[1])):%H:%M}</b></span>" for c in CN.values())
+    chips='<span>غرينتش <b>'+f"{t:%H:%M}"+'</b></span>'+''.join(f"<span>{c[0]} <b>{tzutil.fmt(t,c[0])}</b></span>" for c in CN.values())
     body=(f"<h1>{e(ti)}</h1>"
       f"<div class='mhero'><div class='side'>{him}<div>{e(m['homeAr'])}</div></div>"
       f"<div class='mid'><span class='pill {stc}'>{stl}</span>{mid}<div class='m'>{e(m['leagueAr'])} · {t:%Y-%m-%d}</div></div>"

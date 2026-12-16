@@ -4,7 +4,8 @@
 # matching news/list.json entry. Idempotent, never fails the build.
 import json, os, html
 from datetime import datetime, timezone
-from zoneinfo import ZoneInfo
+import tzutil
+tzutil.check()
 import theme
 
 BASE = 'https://livekooraofficial.com'
@@ -30,7 +31,7 @@ PHOTOS = [
 e = html.escape
 
 def main():
-    now = datetime.now(ZoneInfo('Africa/Casablanca'))
+    now = datetime.now(tzutil.zone('ma'))
     if now.hour < 7:
         print('today article: too early', now.isoformat()); return
     date = now.strftime('%Y-%m-%d')
@@ -45,7 +46,7 @@ def main():
             dt = datetime.fromisoformat(str(m['date']).replace('Z', '+00:00'))
         except Exception:
             continue
-        if dt.astimezone(ZoneInfo('Africa/Casablanca')).strftime('%Y-%m-%d') == date:
+        if dt.astimezone(tzutil.zone('ma')).strftime('%Y-%m-%d') == date:
             ms.append((dt, m))
     if not ms:
         print('today article: no matches'); return
@@ -78,9 +79,9 @@ def main():
     iso = now.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S+00:00')
 
     def times(dt):
-        ma = dt.astimezone(ZoneInfo('Africa/Casablanca')).strftime('%H:%M')
-        sa = dt.astimezone(ZoneInfo('Asia/Riyadh')).strftime('%H:%M')
-        eg = dt.astimezone(ZoneInfo('Africa/Cairo')).strftime('%H:%M')
+        ma = dt.astimezone(tzutil.zone('ma')).strftime('%H:%M')
+        sa = dt.astimezone(tzutil.zone('sa')).strftime('%H:%M')
+        eg = dt.astimezone(tzutil.zone('eg')).strftime('%H:%M')
         return ma, sa, eg
 
     sections = []

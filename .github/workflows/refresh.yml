@@ -61,7 +61,7 @@ jobs:
           CURRENTS_KEY: ${{ secrets.CURRENTS_KEY }}
         run: node fetch_press.mjs
       - name: Install tzdata
-        run: pip install tzdata
+        run: pip install "tzdata==2026.6"
       - name: Add Morocco time and Arabic names
         run: python3 localize.py
       - name: Match details
