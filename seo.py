@@ -189,7 +189,7 @@ for m in ms:
         if m['state']=='in':
             _mi=str(m.get('minute') or (rd(m['id']) or {}).get('minute') or '').strip()
             if _mi:mid+=f"<div class='m'>الدقيقة {e(_mi)} حسب مزود البيانات</div>"
-    chips='<span>غرينتش <b>'+f"{t:%H:%M}"+'</b></span>'+''.join(f"<span>{c[0]} <b>{tzutil.fmt(t,c[0])}</b></span>" for c in CN.values())
+    chips='<span>غرينتش <b>'+f"{t:%H:%M}"+'</b></span>'+''.join(f"<span>{c[0]} <b>{tzutil.fmt(t,_k)}</b></span>" for _k,c in CN.items())
     body=(f"<h1>{e(ti)}</h1>"
       f"<div class='mhero'><div class='side'>{him}<div>{e(m['homeAr'])}</div></div>"
       f"<div class='mid'><span class='pill {stc}'>{stl}</span>{mid}<div class='m'>{e(m['leagueAr'])} · {t:%Y-%m-%d}</div></div>"

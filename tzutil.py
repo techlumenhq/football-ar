@@ -25,8 +25,8 @@ CN = {
 
 # One fixed instant and the answer every zone must give for it.
 # 2026-12-16T17:30Z is a winter evening. Morocco is UTC+0 in winter under the
-# legal-time decree of 25 June 2026; IANA tzdata 2026.6 and later carry that
-# rule. The Gulf is UTC+3/+4, Egypt UTC+2, Algeria UTC+1.
+# legal-time decree of 25 June 2026 (dahir 2-26-530), carried by IANA tzdata
+# 2026.6 and later. The Gulf is UTC+3/+4, Egypt UTC+2, Algeria UTC+1.
 _CHECK_INSTANT = datetime(2026, 12, 16, 17, 30, tzinfo=UTC)
 _EXPECTED = {'ma': '17:30', 'sa': '20:30', 'eg': '19:30', 'dz': '18:30', 'ae': '21:30'}
 
@@ -48,19 +48,12 @@ def fmt(t, key):
     return lt.strftime('%H:%M') + ('+1' if lt.date() > t.date() else '-1')
 
 
-def _rules_ok():
-    for k in CN:
-        if fmt(_CHECK_INSTANT, k) != _EXPECTED[k]:
-            return False
-    return True
+def _use_pinned_tzdata():
+    """Always prefer the pinned pip tzdata package over the system database.
 
-
-def _prefer_bundled_tzdata():
-    """If the system tz database is stale, switch to the pip tzdata package.
-
-    A stale /usr/share/zoneinfo is what made Morocco print an hour early.
-    The pip package is installed and pinned in the workflow, so prefer its
-    zoneinfo tree when the system one disagrees with known rules.
+    The system database is whatever the runner image shipped with, and a stale
+    one is exactly what made Morocco print the wrong hour. The workflow pins
+    tzdata==2026.6, so use that tree when it is present.
     """
     try:
         import os
@@ -70,16 +63,17 @@ def _prefer_bundled_tzdata():
             return False
         import zoneinfo
         zoneinfo.reset_tzpath(to=[cand])
-        zoneinfo.ZoneInfo.clear_cache()   # drop zones built from the stale database
+        zoneinfo.ZoneInfo.clear_cache()
         return True
     except Exception:
         return False
 
 
+_use_pinned_tzdata()
+
+
 def check():
     """Raise if this machine's tz rules disagree with reality. Called by every build step."""
-    if not _rules_ok() and _prefer_bundled_tzdata():
-        pass  # rules re-read below from the bundled package
     bad = []
     for k in CN:
         got = fmt(_CHECK_INSTANT, k)
