@@ -14,10 +14,9 @@ def fetch_data():
         return json.loads(r.read().decode('utf-8'))
 
 def morocco(hhmm):
-    """localTime is UTC on this feed; Morocco is UTC+1 (Ramadan excepted)."""
-    h, m = [int(x) for x in hhmm.split(':')]
-    t = datetime.datetime(2000,1,1,h,m) + datetime.timedelta(hours=1)
-    return t.strftime('%H:%M')
+    """localTime on this feed is UTC; Morocco is UTC+0 in winter under the 2026
+    legal-time decree, so the two match. Kept as a hook so the rule has one home."""
+    return hhmm
 
 def build(data):
     today = data['today']
