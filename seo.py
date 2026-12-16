@@ -444,8 +444,8 @@ for day,L in sorted(bydays.items()):
         d2=datetime.strptime(day,'%Y-%m-%d')
         dname=f"{WD2[d2.weekday()]} {d2.day} {MO2[d2.month-1]} {d2.year}"
         def mtime(x):
-            hh,mm=x['localTime'].split(':');ma=(int(hh)+1)%24
-            return f"{x['localTime']} غرينتش ({ma:02d}:{mm} المغرب)"
+            t=datetime.fromisoformat(str(x['date']).replace('Z','+00:00')).astimezone(Z)
+            return f"{x['localTime']} غرينتش ({tzutil.fmt(t,'ma')} المغرب)"
         gmp={}
         for x in pre:gmp.setdefault(x['leagueAr'],[]).append(x)
         title=f"مباريات الغد: المواعيد والقنوات الناقلة ({dname})"
