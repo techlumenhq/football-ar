@@ -552,7 +552,7 @@ try:EDS=set(json.load(open('news/editorial.json',encoding='utf-8')))
 except Exception:EDS=set()
 for _p in sorted(set(_ga.glob('news/**/index.html',recursive=True))):
     _sl=_p.split('/')[-2]
-    _ads=_sl in EDS or _sl.startswith(('story-','topic-','mp-','rp-'))
+    _ads=_sl in EDS or _sl.startswith(('mp-','rp-'))
     try:_h=open(_p,encoding='utf-8').read()
     except Exception:continue
     _chg=False
