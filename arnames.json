@@ -567,5 +567,103 @@
   "verified": true,
   "source": "Arabic press: efa.com.eg, egyptke.com",
   "checked": "2026-12-15"
+ },
+ "Trabzonspor": {
+  "ar": "طرابزون سبور",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D8%B7%D8%B1%D8%A7%D8%A8%D8%B2%D9%88%D9%86_%D8%B3%D8%A8%D9%88%D8%B1",
+  "checked": "2026-12-17",
+  "league": "ECL"
+ },
+ "FC Copenhagen": {
+  "ar": "كوبنهاغن",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%86%D8%A7%D8%AF%D9%8A_%D9%83%D9%88%D8%A8%D9%86%D9%87%D8%A7%D8%BA%D9%86",
+  "checked": "2026-12-17",
+  "league": "ECL"
+ },
+ "Crvena Zvezda": {
+  "ar": "النجم الأحمر بلغراد",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D8%A7%D9%84%D9%86%D8%AC%D9%85_%D8%A7%D9%84%D8%A3%D8%AD%D9%85%D8%B1_%D8%A8%D9%84%D8%BA%D8%B1%D8%A7%D8%AF",
+  "checked": "2026-12-17",
+  "league": "ECL"
+ },
+ "CSKA Sofia": {
+  "ar": "سسكا صوفيا",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D8%B3%D8%B3%D9%83%D8%A7_%D8%B5%D9%88%D9%81%D9%8A%D8%A7",
+  "checked": "2026-12-17",
+  "league": "ECL"
+ },
+ "Lugano": {
+  "ar": "لوغانو",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%86%D8%A7%D8%AF%D9%8A_%D9%84%D9%88%D8%BA%D8%A7%D9%86%D9%88",
+  "checked": "2026-12-17",
+  "league": "ECL"
+ },
+ "Brann": {
+  "ar": "بران",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%86%D8%A7%D8%AF%D9%8A_%D8%A8%D8%B1%D8%A7%D9%86",
+  "checked": "2026-12-17",
+  "league": "ECL"
+ },
+ "Thun": {
+  "ar": "ثون",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%86%D8%A7%D8%AF%D9%8A_%D8%AB%D9%88%D9%86",
+  "checked": "2026-12-17",
+  "league": "ECL"
+ },
+ "Egnatia": {
+  "ar": "إغناتيا",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%86%D8%A7%D8%AF%D9%8A_%D8%A5%D8%BA%D9%86%D8%A7%D8%AA%D9%8A%D8%A7",
+  "checked": "2026-12-17",
+  "league": "ECL"
+ },
+ "Iberia 1999": {
+  "ar": "إيبيريا 1999",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%86%D8%A7%D8%AF%D9%8A_%D8%A5%D9%8A%D8%A8%D9%8A%D8%B1%D9%8A%D8%A7_1999",
+  "checked": "2026-12-17",
+  "league": "ECL"
+ },
+ "Inter Club d'Escaldes": {
+  "ar": "إنتر كلوب ديسكالديز",
+  "verified": true,
+  "source": "https://www.sofascore.com/ar/football/team/inter-club-descaldes/37946",
+  "checked": "2026-12-17",
+  "league": "ECL"
+ },
+ "Kairat Almaty": {
+  "ar": "كايرات ألماتي",
+  "verified": true,
+  "source": "https://www.sofascore.com/ar/football/team/fc-kairat-almaty/68802",
+  "checked": "2026-12-17",
+  "league": "ECL"
+ },
+ "Kauno Žalgiris": {
+  "ar": "كانو-زالجيريس",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%83%D8%A7%D9%86%D9%88-%D8%B2%D8%A7%D9%84%D8%AC%D9%8A%D8%B1%D9%8A%D8%B3",
+  "checked": "2026-12-17",
+  "league": "ECL"
+ },
+ "Riga FC": {
+  "ar": "ريغا",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%86%D8%A7%D8%AF%D9%8A_%D8%B1%D9%8A%D8%BA%D8%A7",
+  "checked": "2026-12-17",
+  "league": "ECL"
+ },
+ "Universitatea Craiova": {
+  "ar": "يونيفيرسيتاتيا كرايوفا",
+  "verified": true,
+  "source": "https://www.sofascore.com/ar/football/team/cs-universitatea-craiova/116223",
+  "checked": "2026-12-17",
+  "league": "ECL"
  }
 }
