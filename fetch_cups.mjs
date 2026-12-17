@@ -35,8 +35,21 @@ if (HK && !out.hlProbe) {
   }
   writeCache('cups.json', out);
 }
+// Arabic names are resolved when the cup fixtures are fetched, so a change to
+// arnames.json has to invalidate this cache, or a corrected name sits unapplied
+// for up to six hours. Hash the name map and treat a changed map as stale.
+const namesHash = (() => {
+  try {
+    const s = fs.readFileSync('arnames.json', 'utf8');
+    let h = 0;
+    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+    return s.length + ':' + h;
+  } catch { return 'none'; }
+})();
+const prevNamesHash = out.namesHash;
+out.namesHash = namesHash;
 const missingRounds = Object.values(out.cups || {}).some(c => !((c || {}).rounds || []).length);
-if (out.updated && out.hlCups && !missingRounds && Date.now() - Date.parse(out.updated) < 6 * 3600e3) {
+if (out.updated && out.hlCups && !missingRounds && prevNamesHash === namesHash && Date.now() - Date.parse(out.updated) < 6 * 3600e3) {
   console.log('cups fresh, skip'); process.exit(0);
 }
 // Arabic names: the sourced map first (arnames.json, same file the tables use),
