@@ -75,6 +75,8 @@ jobs:
         run: rm -rf match league team standings teams scorers yesterday cup && python3 seo.py
       - name: Sync live page
         run: cp live_page.html live/index.html
+      - name: AdSense code on every page
+        run: python3 ads_inject.py .
       # Race-proof commit. Two refresh runs can be in flight at once - observed on
       # 2026-12-15: scheduled run 20:02:37-20:05:41 and push run 20:04:29-20:09:29
       # overlapped even though this workflow declares concurrency group "refresh"
