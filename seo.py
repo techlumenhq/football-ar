@@ -624,11 +624,24 @@ def _srow(m):
       f'<span class="score {cls}" dir="rtl">{scc}</span>'
       f'<span class="ta"><a href="{BASE}/match/{m["id"]}/"><img src="{al}" alt="" loading="lazy" width="26" height="26"><b>{e(m["awayAr"])}</b></a></span></div>'
       f'</div>')
-_ssr_rows=[_srow(m) for m in tm]
-ssr=''.join(_ssr_rows)
+def _grouped(rows):
+    g={}
+    for m in rows:g.setdefault(m.get('leagueAr') or '',[]).append(m)
+    _o={'in':0,'pre':1,'post':2}
+    ent=[]
+    for l,ms_ in g.items():
+        ms_.sort(key=lambda x:(_o.get(x['state'],1),x['date']))
+        ent.append((0 if any(x['state']=='in' for x in ms_) else 1,l,ms_))
+    ent.sort(key=lambda t:(t[0],t[1]))
+    out=''
+    for _,l,ms_ in ent:
+        nl=sum(1 for x in ms_ if x['state']=='in')
+        out+=f'<div class="lg">{e(l)}'+(f'<span class="lvc">{nl} جارية</span>' if nl else '')+f'<span>{len(ms_)} مباراة</span></div>'+''.join(_srow(m) for m in ms_)
+    return out
+ssr=_grouped(tm)
 _live=[m for m in ms if m['state']=='in' and (datetime.now(timezone.utc)-lt(m)).total_seconds()<4*3600]
 _live.sort(key=lambda x:x['date'])
-live_html=(f'<div class="lvhead"><span class="livedot"></span>مباشر الآن<span class="n">{len(_live)} مباراة</span></div>'+''.join(_srow(m) for m in _live)) if _live else ''
+live_html=(f'<div class="lvhead"><span class="livedot"></span>مباشر الآن<span class="n">{len(_live)} مباراة</span></div>'+_grouped(_live)) if _live else ''
 ld=''.join(f'<script type="application/ld+json">{json.dumps(x,ensure_ascii=False)}</script>' for x in (ev(m) for m in tm[:20]) if x)
 links=' · '.join(f'<a href="league/{SLUG.get(c,slug(c))}/">{e(LN.get(c) or L[0]["leagueAr"])}</a>' for c,L in leagues.items())+'<br>'
 h=open('index.html',encoding='utf-8').read()
