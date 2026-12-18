@@ -285,8 +285,7 @@ function liveSec(){
  const L=D.matches.filter(m=>m.state==='in').sort((a,b)=>a.date.localeCompare(b.date));
  const hp=$('herolive');if(hp)hp.textContent=L.length?L.length+' مباراة جارية الآن':'لا مباريات جارية الآن';
  const s=$('livenow');if(!s)return;
- const g={};L.forEach(m=>(g[m.leagueAr]??=[]).push(m));let i=0;
- s.innerHTML=L.length?'<div class="lvhead"><span class="livedot"></span>مباشر الآن<span class="n">'+L.length+' مباراة</span></div>'+Object.entries(g).sort((a,b)=>a[0].localeCompare(b[0],'ar')).map(([l,ms])=>`<div class="lg">${esc(l)}<span>${ms.length} مباراة</span></div>`+ms.map(m=>card(m,i++)).join('')).join(''):'';
+ s.innerHTML=L.length?'<div class="lvhead"><span class="livedot"></span>مباشر الآن<span class="n">'+L.length+' مباراة</span></div>'+L.map((m,i)=>card(m,i)).join(''):'';
 }
 function draw(){
  liveSec();
@@ -305,6 +304,7 @@ function draw(){
  ent.sort((a,b)=>a[2]-b[2]||a[0].localeCompare(b[0],'ar'));
  if(!first)$('list').classList.add('noanim');
  $('list').innerHTML=L.length?ent.map(([l,ms])=>{const nl=ms.filter(m=>m.state==='in').length;const cd=ms[0].league;const emb=LGEMB[cd]?`<img src="https://crests.football-data.org/${cd}.png" alt="" onerror="this.remove()">`:'';return `<div class="lg">${emb}${esc(l)}${nl?`<span class="lvc">${nl} جارية</span>`:''}<span>${ms.length} مباراة</span></div>`+ms.map(m=>card(m,i++)).join('')}).join(''):`<div class="empty">${filt==='fav'?'أضف فرقك المفضلة بالنجمة ★ لتظهر هنا':filt==='live'?'لا توجد مباريات جارية الآن':'لا توجد مباريات مطابقة'}</div>`;
+},6000)}}catch(e){}
  first=0;
 }
 function nextM(){
