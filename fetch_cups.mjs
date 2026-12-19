@@ -134,12 +134,6 @@ if (HK2 && !out.hlCups) {
     await sleep(1500);
   }
 }
-// The renderer (seo.py) reads cups.json's `cups` map. Highlightly cups were being
-// written only to `hlCups`, so their pages kept whatever an older build left there -
-// including Arabic names from before the club map was corrected. Mirror them in.
-for (const [k, v] of Object.entries(out.hlCups || {})) {
-  if (v && (v.rounds || []).length) out.cups[k] = v;
-}
 let ok = 0;
 out.backoff = out.backoff || {};
 for (const [id, meta] of Object.entries(CUPS)) {
@@ -168,7 +162,9 @@ for (const [id, meta] of Object.entries(CUPS)) {
     console.log(meta.code, 'last', lr, 'next', nr, 'rounds', rounds.map(r => r.round + ':' + r.events.length).join(','));
   } catch (e) { console.log(meta.code, 'err', String(e).slice(0, 60)); markBackoff(out, meta.code); }
 }
-for (const [k, v] of Object.entries(out.hlCups || {})) if (!v.error) out.cups[k] = v;
+// An empty refetch must not delete a page that is already rendered: only a cup
+// that came back with rounds replaces the stored one.
+for (const [k, v] of Object.entries(out.hlCups || {})) if (!v.error && (v.rounds || []).length) out.cups[k] = v;
 out.updated = new Date().toISOString();
 writeCache('cups.json', out);
 console.log('cups done calls', calls, 'with data', ok, LASTERR ? 'last err ' + LASTERR : '');
