@@ -14,6 +14,7 @@ FILES = (
     ('arab.json', 'updated'),
     ('hlt.json', 'updated'),
     ('data.json', 'generated'),
+    ('arnames.json', '_updated'),
 )
 
 
