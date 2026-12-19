@@ -33,7 +33,35 @@ def stamp(path, key, from_origin=False):
     return value if isinstance(value, str) else None
 
 
+def merge_arnames():
+    # arnames.json is a source file, not generated output: a stale run must never be
+    # able to drop a sourced name. Keep the union of both copies, newest check wins.
+    path = 'arnames.json'
+    try:
+        with open(path, encoding='utf-8') as fh:
+            ours = json.load(fh)
+        theirs = json.loads(subprocess.check_output(['git', 'show', 'origin/main:' + path],
+                                                    stderr=subprocess.DEVNULL))
+    except Exception:
+        return
+    if not isinstance(ours, dict) or not isinstance(theirs, dict):
+        return
+    merged = dict(theirs)
+    for key, val in ours.items():
+        cur = merged.get(key)
+        if cur is None:
+            merged[key] = val
+        elif isinstance(cur, dict) and isinstance(val, dict):
+            if str(val.get('checked') or '') > str(cur.get('checked') or ''):
+                merged[key] = val
+    if merged != ours:
+        with open(path, 'w', encoding='utf-8') as fh:
+            json.dump(merged, fh, ensure_ascii=False, indent=1)
+        print('merged arnames.json: %d entries (origin %d, ours %d)' % (len(merged), len(theirs), len(ours)))
+
+
 def main():
+    merge_arnames()
     for path, key in FILES:
         if not os.path.exists(path):
             continue
