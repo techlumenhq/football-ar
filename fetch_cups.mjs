@@ -134,6 +134,12 @@ if (HK2 && !out.hlCups) {
     await sleep(1500);
   }
 }
+// The renderer (seo.py) reads cups.json's `cups` map. Highlightly cups were being
+// written only to `hlCups`, so their pages kept whatever an older build left there -
+// including Arabic names from before the club map was corrected. Mirror them in.
+for (const [k, v] of Object.entries(out.hlCups || {})) {
+  if (v && (v.rounds || []).length) out.cups[k] = v;
+}
 let ok = 0;
 out.backoff = out.backoff || {};
 for (const [id, meta] of Object.entries(CUPS)) {
