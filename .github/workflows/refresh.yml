@@ -98,10 +98,11 @@ jobs:
             git reset -q --mixed origin/main
             # keep whichever copy of a timestamped data file is newer
             python3 tools/keep_newer.py || echo 'keep_newer failed, continuing'
-            # No -A: a run whose checkout predates another run's commit must not stage
-            # the deletion of files it never had (it deleted a whole day's news pages
-            # on 20 Dec). Additions and edits still stage; deletions do not.
-            git add -- $PATHS
+            # --ignore-removal: a run whose checkout predates another run's commit must
+            # not stage the deletion of files it never had. Plain `git add <path>` still
+            # records removals (git 2.0), which deleted a whole day's news pages twice
+            # on 20 Dec. Additions and edits stage; deletions do not.
+            git add --ignore-removal -- $PATHS
             if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
             git commit -q -m "Update data"
             if git push -q origin HEAD:main; then echo "pushed on attempt $attempt"; exit 0; fi

@@ -60,8 +60,38 @@ def merge_arnames():
         print('merged arnames.json: %d entries (origin %d, ours %d)' % (len(merged), len(theirs), len(ours)))
 
 
+def merge_news_list():
+    # news/list.json drives the hub and carries no timestamp, so a stale run's copy
+    # would drop the day's stories from the hub; keep the union instead.
+    path = 'news/list.json'
+    try:
+        with open(path, encoding='utf-8') as fh:
+            ours = json.load(fh)
+        theirs = json.loads(subprocess.check_output(['git', 'show', 'origin/main:' + path],
+                                                    stderr=subprocess.DEVNULL))
+    except Exception:
+        return
+    if not isinstance(ours, dict) or not isinstance(theirs, dict):
+        return
+    merged = dict(ours)
+    added = 0
+    for key, val in theirs.items():
+        cur = merged.get(key)
+        if cur is None:
+            merged[key] = val
+            added += 1
+        elif isinstance(cur, dict) and isinstance(val, dict):
+            if str(val.get('date') or '') > str(cur.get('date') or ''):
+                merged[key] = val
+    if merged != ours:
+        with open(path, 'w', encoding='utf-8') as fh:
+            json.dump(merged, fh, ensure_ascii=False)
+        print('merged news/list.json: %d entries, %d restored' % (len(merged), added))
+
+
 def main():
     merge_arnames()
+    merge_news_list()
     for path, key in FILES:
         if not os.path.exists(path):
             continue
