@@ -129,6 +129,10 @@ LN={'PL':'الدوري الإنجليزي الممتاز','PD':'الدوري ا�
 HLN=['SPL','MAR','UAE','EGY']
 DOWN={'PL':3,'PD':3,'SA':3,'BL1':2,'FL1':2}
 def tar(n):return ((ARN.get(n) or {}).get('ar')) or AR.get(n,n)
+# A standings row stores the Arabic name it was fetched with. Resolve it from the
+# sourced map by the English club name first, so a name corrected in arnames.json
+# shows up even when the stored snapshot still carries the old one.
+def trow(r):return ((ARN.get(r['team']) or {}).get('ar')) or r.get('teamAr') or AR.get(r['team'],r['team'])
 TS={r['team'] for c in S for r in S[c].get('table',[])}
 def tl(n,a):return f"<a href='{BASE}/team/{slug(n)}/'>{e(a)}</a>" if n in TS else e(a)
 def pts_w(n):
@@ -141,18 +145,18 @@ def table_html(c,limit=None,full=True):
     rows=''
     for r in (T[:limit] if limit else T):
         cl='z1' if r['pos']<=4 and c not in ('CL','EL') else ('z1' if c in ('CL','EL') and r['pos']<=8 else ('zd' if dn and r['pos']>n-dn else ''))
-        rows+=f"<tr class='{cl}'><td class='pos'>{r['pos']}</td><td class='tm'><a href='{BASE}/team/{slug(r['team'])}/'><img src='{e(r['logo'] or '')}' alt='' loading='lazy' width='22' height='22'>{e(tar(r.get('teamAr') or r['team']))}</a></td><td>{r['p']}</td><td>{r['w']}</td><td>{r['d']}</td><td>{r['l']}</td><td class='hx'>{r['gf']}:{r['ga']}</td><td class='hx'><bdi>{r['gd']:+d}</bdi></td><td class='pts'>{r['pts']}</td>"+(f"<td>{ftag(r['form'])}</td>" if full else '')+'</tr>'
+        rows+=f"<tr class='{cl}'><td class='pos'>{r['pos']}</td><td class='tm'><a href='{BASE}/team/{slug(r['team'])}/'><img src='{e(r['logo'] or '')}' alt='' loading='lazy' width='22' height='22'>{e(trow(r))}</a></td><td>{r['p']}</td><td>{r['w']}</td><td>{r['d']}</td><td>{r['l']}</td><td class='hx'>{r['gf']}:{r['ga']}</td><td class='hx'><bdi>{r['gd']:+d}</bdi></td><td class='pts'>{r['pts']}</td>"+(f"<td>{ftag(r['form'])}</td>" if full else '')+'</tr>'
     return f"<div class='tw'><table><thead><tr><th>#</th><th class='tm'>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th class='hx'>له:عليه</th><th class='hx'>فارق</th><th>نقاط</th>"+("<th>آخر 5</th>" if full else '')+f"</tr></thead><tbody>{rows}</tbody></table></div>"
 def analysis(c):
     T=S[c]['table']
     if len(T)<4:return ''
     a,b=T[0],T[1];gap=a['pts']-b['pts']
-    g=('بفارق '+pts_w(gap)+' عن '+tar(b.get('teamAr') or b['team'])) if gap>0 else ('بنفس رصيد '+tar(b.get('teamAr') or b['team'])+' من النقاط، ويفصل بينهما فارق الأهداف' if gap==0 else '')
-    o=f"يتصدر {tar(a.get('teamAr') or a['team'])} ترتيب {LN[c]} برصيد {pts_w(a['pts'])} بعد {a['p']} مباراة، {g}."
+    g=('بفارق '+pts_w(gap)+' عن '+trow(b)) if gap>0 else ('بنفس رصيد '+trow(b)+' من النقاط، ويفصل بينهما فارق الأهداف' if gap==0 else '')
+    o=f"يتصدر {trow(a)} ترتيب {LN[c]} برصيد {pts_w(a['pts'])} بعد {a['p']} مباراة، {g}."
     att=max(T,key=lambda r:r['gf']);de=min(T,key=lambda r:r['ga'])
-    o+=f" أقوى هجوم لدى {tar(att.get('teamAr') or att['team'])} بـ{att['gf']} هدفا، وأفضل دفاع لدى {tar(de.get('teamAr') or de['team'])} الذي استقبل {de['ga']} هدفا."
+    o+=f" أقوى هجوم لدى {trow(att)} بـ{att['gf']} هدفا، وأفضل دفاع لدى {trow(de)} الذي استقبل {de['ga']} هدفا."
     if c not in ('CL','EL'):
-        last=T[-1];o+=f" وفي الأسفل يحتل {tar(last.get('teamAr') or last['team'])} المركز الأخير برصيد {pts_w(last['pts'])}."
+        last=T[-1];o+=f" وفي الأسفل يحتل {trow(last)} المركز الأخير برصيد {pts_w(last['pts'])}."
     return f"<div class='hint'><b>قراءة سريعة من الأرقام:</b> {e(o)}<br><span class='m'>الملخص مكتوب آليا من جدول الترتيب الحالي، وأرقامه تتحدث مع كل تحديث للبيانات.</span></div>"
 team_pos={}
 for c,v in S.items():
