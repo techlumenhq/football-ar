@@ -252,8 +252,8 @@
  "Olympic El Qanah": {
   "ar": "نادي القناة",
   "verified": true,
-  "source": "olympicelqanah.com",
-  "checked": "2026-12-15",
+  "source": "https://ar.wikipedia.org/wiki/نادي_القناة (article title: نادي القناة الرياضي, Ismailia, founded 1946; club site olympicelqanah.com). نادي قنا is a different club in Qena city, third division",
+  "checked": "2026-12-21",
   "league": "EGY",
   "id": 11763306
  },
@@ -286,10 +286,10 @@
   "id": 1340258
  },
  "CODM Meknès": {
-  "ar": "الكوديم المكناسي",
+  "ar": "النادي المكناسي",
   "verified": true,
-  "source": "Arabic press: hespress.com, beladinews.ma, facepress.ma, 212news.net",
-  "checked": "2026-12-15",
+  "source": "https://ar.wikipedia.org/wiki/النادي_المكناسي (article title; club is COD Meknès, founded 1962, back in the first division 2024)",
+  "checked": "2026-12-21",
   "league": "MAR",
   "id": 18908302
  },

@@ -35,23 +35,6 @@ if (HK && !out.hlProbe) {
   }
   writeCache('cups.json', out);
 }
-// Arabic names are resolved when the cup fixtures are fetched, so a change to
-// arnames.json has to invalidate this cache, or a corrected name sits unapplied
-// for up to six hours. Hash the name map and treat a changed map as stale.
-const namesHash = (() => {
-  try {
-    const s = fs.readFileSync('arnames.json', 'utf8');
-    let h = 0;
-    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
-    return s.length + ':' + h;
-  } catch { return 'none'; }
-})();
-const prevNamesHash = out.namesHash;
-out.namesHash = namesHash;
-const missingRounds = Object.values(out.cups || {}).some(c => !((c || {}).rounds || []).length);
-if (out.updated && out.hlCups && !missingRounds && prevNamesHash === namesHash && Date.now() - Date.parse(out.updated) < 6 * 3600e3) {
-  console.log('cups fresh, skip'); process.exit(0);
-}
 // Arabic names: the sourced map first (arnames.json, same file the tables use),
 // then the fixture map. Latin is a failure state, not a default.
 let NAMES = {};
@@ -67,6 +50,34 @@ const arNameRe = n => { const k = String(n || '').normalize('NFD').replace(/[\u0
 // would give them a neighbour's name.
 const LATIN_ONLY = new Set(['cr khemis zemamra', 'khemis zemamra']);
 const arName = n => (LATIN_ONLY.has(String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()) ? null : (srcName(n) || arNameRe(n)));
+// Names are re-applied to every stored cup row on every run, never trusted from
+// the snapshot. A cup that stops returning fixtures (a finished season) keeps its
+// last rounds, and names frozen at that moment would otherwise never pick up later
+// arnames additions. The hash below only decides whether fixtures are refetched.
+const relabel = () => {
+  let n = 0;
+  for (const c of Object.values(out.cups || {})) for (const r of (c || {}).rounds || []) for (const e of r.events || []) {
+    const h = arName(e.home) || undefined, a = arName(e.away) || undefined;
+    if (e.homeAr !== h || e.awayAr !== a) { e.homeAr = h; e.awayAr = a; n++; }
+  }
+  return n;
+};
+const namesHash = (() => {
+  try {
+    const s = fs.readFileSync('arnames.json', 'utf8');
+    let h = 0;
+    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+    return s.length + ':' + h;
+  } catch { return 'none'; }
+})();
+const prevNamesHash = out.namesHash;
+out.namesHash = namesHash;
+const missingRounds = Object.values(out.cups || {}).some(c => !((c || {}).rounds || []).length);
+const relabelled = relabel();
+if (out.updated && out.hlCups && !missingRounds && prevNamesHash === namesHash && Date.now() - Date.parse(out.updated) < 6 * 3600e3) {
+  if (relabelled) writeCache('cups.json', out);
+  console.log('cups fresh, skip; names re-applied to', relabelled, 'rows'); process.exit(0);
+}
 let calls = 0, LASTERR = '';
 const get = async u => {
   for (let i = 0; i < 2; i++) {
@@ -168,6 +179,7 @@ for (const [id, meta] of Object.entries(CUPS)) {
 // An empty refetch must not delete a page that is already rendered: only a cup
 // that came back with rounds replaces the stored one.
 for (const [k, v] of Object.entries(out.hlCups || {})) if (!v.error && (v.rounds || []).length) out.cups[k] = v;
+console.log('names re-applied to', relabel(), 'rows');
 out.updated = new Date().toISOString();
 writeCache('cups.json', out);
 console.log('cups done calls', calls, 'with data', ok, LASTERR ? 'last err ' + LASTERR : '');

@@ -117,12 +117,18 @@ try:S=json.load(open('standings.json',encoding='utf-8'))
 except Exception:S={}
 try:AR=json.load(open('ar.json',encoding='utf-8'))
 except Exception:AR={}
+# The sourced map (arnames.json) is the source of truth for a club name at render
+# time; ar.json is a fallback mirror. A name added to arnames then shows up on the
+# next build even when a stored snapshot (standings.json, cups.json) still carries
+# an older or wrong one.
+try:ARN=json.load(open('arnames.json',encoding='utf-8'))
+except Exception:ARN={}
 try:ARABEV=(json.load(open('arab.json',encoding='utf-8')) or {}).get('events') or {}
 except Exception:ARABEV={}
 LN={'PL':'الدوري الإنجليزي الممتاز','PD':'الدوري الإسباني','SA':'الدوري الإيطالي','BL1':'الدوري الألماني','FL1':'الدوري الفرنسي','CL':'دوري أبطال أوروبا','SPL':'الدوري السعودي للمحترفين','MAR':'البطولة الاحترافية المغربية','UAE':'دوري الإمارات للمحترفين','EGY':'الدوري المصري الممتاز','EL':'الدوري الأوروبي','CHA':'دوري البطولة الإنجليزية','SCO':'الدوري الاسكتلندي الممتاز','GRE':'الدوري اليوناني الممتاز','ERE':'الدوري الهولندي الممتاز','BEL':'الدوري البلجيكي للمحترفين','POR':'الدوري البرتغالي الممتاز','ECL':'دوري المؤتمر الأوروبي'}
 HLN=['SPL','MAR','UAE','EGY']
 DOWN={'PL':3,'PD':3,'SA':3,'BL1':2,'FL1':2}
-def tar(n):return AR.get(n,n)
+def tar(n):return ((ARN.get(n) or {}).get('ar')) or AR.get(n,n)
 TS={r['team'] for c in S for r in S[c].get('table',[])}
 def tl(n,a):return f"<a href='{BASE}/team/{slug(n)}/'>{e(a)}</a>" if n in TS else e(a)
 def pts_w(n):
@@ -214,14 +220,12 @@ CUPS={}
 try:CUPS=json.load(open('cups.json',encoding='utf-8')).get('cups',{})
 except Exception:pass
 # Cup rows resolve their club name at render time through the sourced map, so a name
-# added to arnames.json shows up without waiting for a cup cache refresh.
-ARN={}
-try:ARN=json.load(open('arnames.json',encoding='utf-8'))
-except Exception:pass
+# added to arnames.json shows up without waiting for a cup cache refresh, and a
+# sourced name beats a stale value stored in the cup snapshot.
 def _cupnm(en,ar):
-    if ar:return e(ar)
     ent=ARN.get(en or '')
     if ent and ent.get('ar'):return e(ent['ar'])
+    if ar:return e(ar)
     return e(AR.get(en or '',en or ''))
 cuplinks=''
 def _cuprow(x):
