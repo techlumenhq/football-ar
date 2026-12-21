@@ -63,7 +63,10 @@ try {
   for (const m of src.matchAll(/\[\s*(\/[^\n]*?\/)\s*,\s*'([^']+)'\s*\]/g)) AR.push([new RegExp(m[1].slice(1, -1)), m[2]]);
 } catch (e) { console.log('armap err', String(e).slice(0, 60)); }
 const arNameRe = n => { const k = String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); for (const [r, a] of AR) if (r.test(k)) return a; return null; };
-const arName = n => srcName(n) || arNameRe(n);
+// Clubs with no defensible Arabic source stay Latin, even if a loose pattern
+// would give them a neighbour's name.
+const LATIN_ONLY = new Set(['cr khemis zemamra', 'khemis zemamra']);
+const arName = n => (LATIN_ONLY.has(String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()) ? null : (srcName(n) || arNameRe(n)));
 let calls = 0, LASTERR = '';
 const get = async u => {
   for (let i = 0; i < 2; i++) {
