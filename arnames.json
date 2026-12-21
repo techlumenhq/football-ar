@@ -820,7 +820,7 @@
   "checked": "2026-12-19",
   "league": "MAR"
  },
- "_updated": "2026-12-21T10:31:14Z",
+ "_updated": "2026-12-21T10:38:40Z",
  "Willem II": {
   "ar": "فيلم 2 تيلبورخ",
   "verified": true,
@@ -853,6 +853,13 @@
   "ar": "ويليتي",
   "verified": true,
   "source": "parent-approved transliteration, main agent relay 2026-12-21",
+  "checked": "2026-12-21",
+  "league": "CAFCL"
+ },
+ "Colombe Sportive": {
+  "ar": "Colombe Sportive du Dja",
+  "verified": true,
+  "source": "identity from the fixture venue (Stade Municipal de Sangmélima, Cameroon); parent decision 2026-12-21",
   "checked": "2026-12-21",
   "league": "CAFCL"
  }
