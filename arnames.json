@@ -862,5 +862,12 @@
   "source": "identity from the fixture venue (Stade Municipal de Sangmélima, Cameroon); parent decision 2026-12-21",
   "checked": "2026-12-21",
   "league": "CAFCL"
+ },
+ "United FC Dubai": {
+  "ar": "نادي يونايتد (دبي)",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/نادي_يونايتد_(دبي) (article title; UAE club from Dubai, UAE First Division)",
+  "checked": "2026-12-22",
+  "league": "UAE"
  }
 }
