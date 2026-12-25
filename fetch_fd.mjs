@@ -23,4 +23,8 @@ let ledger={};try{ledger=JSON.parse(fs.readFileSync('results_ledger.json','utf8'
 let fromLedger=0;
 for(const m of matches){const L=ledger[m.id];if(L){if(m.state!=='post'||String(m.homeScore)!==String(L.hs)||String(m.awayScore)!==String(L.as)){fromLedger++}m.state='post';m.homeScore=String(L.hs);m.awayScore=String(L.as)}}
 if(fromLedger)console.log('applied',fromLedger,'verified results from results_ledger.json');
+// Corrected kickoffs (kickoff_overrides.json): when a club or the league moves a
+// fixture the provider can keep the original time, so the verified time wins.
+let OV={};try{OV=JSON.parse(fs.readFileSync('kickoff_overrides.json','utf8'))}catch{}
+for(const m of matches){const o=OV[m.id];if(o&&o.date){if(m.date!==o.date)console.log('kickoff override:',m.id,m.home,'vs',m.away,m.date,'->',o.date,'|',String(o.source||'').slice(0,70));m.date=o.date;if(o.venue)m.venue=o.venue}}
 fs.writeFileSync('data.json',JSON.stringify({generated:new Date().toISOString(),matches}));

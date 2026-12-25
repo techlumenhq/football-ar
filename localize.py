@@ -5,6 +5,22 @@ tzutil.check()   # fail loudly if this machine's tz rules are stale
 U=timezone.utc
 C=tzutil.CN
 d=json.load(open('data.json'))
+
+# Corrected kickoffs: a provider can keep the original time after a club or the
+# league moves a fixture. kickoff_overrides.json holds the verified UTC kickoff
+# and its source, and is applied here so the site tables, the daily article and
+# the Telegram post all read the same corrected date.
+try:
+    OV=json.load(open('kickoff_overrides.json'))
+except FileNotFoundError:
+    OV={}
+for m in d['matches']:
+    o=OV.get(str(m.get('id')))
+    if not isinstance(o,dict) or not o.get('date'):continue
+    if m.get('date')!=o['date']:
+        print('kickoff override:',m.get('id'),m.get('home'),'vs',m.get('away'),m.get('date'),'->',o['date'],'|',(o.get('source') or '')[:70])
+    m['date']=o['date']
+    if o.get('venue'):m['venue']=o['venue']
 for m in d['matches']:
     t=datetime.fromisoformat(m['date'].replace('Z','+00:00')).astimezone(U)
     m['localDay']=t.strftime('%Y-%m-%d');m['localTime']=t.strftime('%H:%M')

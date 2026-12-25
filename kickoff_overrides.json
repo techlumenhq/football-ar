@@ -1,0 +1,8 @@
+{
+ "_doc": "Corrected kickoffs where the provider still carries the original time after a club or league moved a fixture. Keyed by provider match id; 'date' is the verified UTC kickoff; 'source' is where the time was checked. Applied in fetch_fd.mjs and localize.py, so every consumer (site tables, daily article, Telegram post) uses it.",
+ "t2653801": {
+  "date": "2026-12-25T16:00:00Z",
+  "venue": "ملعب الحارثي، مراكش",
+  "source": "SNRT Botola J12 calendar (Fri 25 Dec, 16:00, Stade El Harti) + Kawkab Marrakech club statement via L'Opinion, 23 Dec 2026"
+ }
+}
