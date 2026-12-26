@@ -47,6 +47,18 @@ for st in spec['stories']:
     fig = (f"<figure class='hero'><img src='{e(ph['thumb'])}' alt='{e(st.get('alt') or title)}'>"
            f"<figcaption>{e(ph.get('caption',''))} صورة: {e(ph['author'])} · الترخيص {e(ph['license'])} · "
            f"<a href='{e(ph['page'])}' rel='noopener nofollow' target='_blank'>Wikimedia Commons</a></figcaption></figure>")
+    rel = []
+    for rk, rv in sorted(NL.items(), key=lambda kv: (kv[1].get('date', ''), kv[0]), reverse=True):
+        if rk == path or rv.get('kind') == 'topic':
+            continue
+        rel.append((rk, rv))
+        if len(rel) == 3:
+            break
+    relhtml = ''
+    if rel:
+        relhtml = ("<h2>اقرأ أيضا</h2><ul class='m'>" +
+                   ''.join(f"<li><a href='{BASE}/{rk}'>{e(rv['title'])}</a></li>" for rk, rv in rel) +
+                   "</ul>")
     srclis = ''.join(f"<li><a href='{e(u)}' rel='noopener nofollow' target='_blank'>{e(lbl)} ↗</a></li>"
                      for lbl, u in st['sources'])
     rumor_pill = " <span class='tag tag2'>تقارير غير مؤكدة</span>" if st.get('rumor') else ''
@@ -54,7 +66,7 @@ for st in spec['stories']:
             f"<p><span class='tag'>{e(cat)}</span>{rumor_pill}</p>"
             f"<h1>{e(title)}</h1>"
             f"<p class='m'>{e(cat)} · <time datetime='{date}'>{e(date_ar)} · {e(tm)} GMT</time> · لايف كورة</p>"
-            f"<p><strong>{e(st['lede'])}</strong></p>{fig}{st['body']}"
+            f"<p><strong>{e(st['lede'])}</strong></p>{fig}{st['body']}{relhtml}"
             f"<h2>المصادر</h2><ul class='m'>{srclis}</ul>"
             f"<p class='m'>النص من إعداد لايف كورة ولا ننسخ من المواقع الأخرى. الصورة مرخصة من Wikimedia Commons كما هو موضح أعلاه.</p>")
     out = head + main + f"</main>{theme.FOOT}</body></html>"

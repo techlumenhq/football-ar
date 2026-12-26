@@ -594,7 +594,8 @@ for _p in sorted(set(_ga.glob('news/**/index.html',recursive=True))):
 from datetime import timedelta as _td
 cut=(datetime.strptime(today_,'%Y-%m-%d')-_td(days=2)).strftime('%Y-%m-%d')
 nsm='<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">'
-for k,v in latest:
+_allnews=sorted([kv for kv in NL.items() if kv[1].get('kind')!='topic'],key=lambda kv:(kv[1]['date'],kv[0]),reverse=True)
+for k,v in _allnews:
     if v['date']>=cut:nsm+=f"<url><loc>{BASE}/{k}</loc><news:news><news:publication><news:name>لايف كورة</news:name><news:language>ar</news:language></news:publication><news:publication_date>{v['date']}T00:00:00+00:00</news:publication_date><news:title>{html.escape(v['title'])}</news:title></news:news></url>"
 nsm+='</urlset>'
 save('news-sitemap.xml',nsm)
