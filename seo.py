@@ -1149,7 +1149,7 @@ for _p in sorted(set(_ga.glob('news/**/index.html',recursive=True))):
 from datetime import timedelta as _td
 cut=(datetime.strptime(today_,'%Y-%m-%d')-_td(days=2)).strftime('%Y-%m-%d')
 nsm='<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">'
-_allnews=sorted([kv for kv in NL.items() if kv[1].get('kind')!='topic'],key=lambda kv:(kv[1]['date'],kv[0]),reverse=True)
+_allnews=sorted([kv for kv in NL.items() if kv[1].get('kind') not in ('topic','preview') and '/matches-today/' not in kv[0]],key=lambda kv:(kv[1]['date'],kv[0]),reverse=True)
 for k,v in _allnews:
     if v['date']>=cut:nsm+=f"<url><loc>{BASE}/{k}</loc><news:news><news:publication><news:name>لايف كورة</news:name><news:language>ar</news:language></news:publication><news:publication_date>{v['date']}T00:00:00+00:00</news:publication_date><news:title>{html.escape(v['title'])}</news:title></news:news></url>"
 nsm+='</urlset>'
@@ -1281,6 +1281,22 @@ else:yvbody+="<p class='m'>لا توجد مباريات مسجلة أمس في �
 yvbody+=_YESTERDAY_EXTRA
 yvld=''.join(f'<script type="application/ld+json">{json.dumps(x,ensure_ascii=False)}</script>' for x in [x for x in (ev(x) for x in yv[:20]) if x]+[{'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'الرئيسية','item':BASE+'/'},{'@type':'ListItem','position':2,'name':'نتائج أمس','item':BASE+'/yesterday/'}]}])
 write('yesterday/index.html',f'نتائج مباريات أمس {yst}: النتائج والملخص',f'نتائج مباريات أمس {yst} بتوقيت غرينتش (GMT) في الدوريات الكبرى والبطولة الاحترافية المغربية والعربية، مع رابط تفاصيل كل مباراة.',yvbody,yvld,on='yesterday',kw=['نتائج أمس','نتائج مباريات أمس','مباريات الأمس','نتائج المباريات'])
+# Low-value pages out of the index. The auto fixture page per match and the auto
+# daily fixture lists are a score table with a headline: useful to a reader who is
+# already here, exactly what a reviewer calls thin content. They keep working and
+# keep their internal links, but they carry noindex and stay out of both sitemaps.
+import glob as _g3
+_NOIDX=['match/*/index.html','news/preview-*/index.html','news/*/matches-today/index.html']
+_noidx=0
+for _pat in _NOIDX:
+    for _p in _g3.glob(_pat):
+        _h=open(_p,encoding='utf-8').read()
+        if 'name="robots"' in _h:continue
+        _h=_h.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="robots" content="noindex,follow">',1)
+        open(_p,'w',encoding='utf-8').write(_h);_noidx+=1
+print('noindex added to',_noidx,'auto fixture pages')
+urls=[u for u in urls if '/match/' not in u and '/news/preview-' not in u and '/matches-today/' not in u]
+
 # sitemap, robots
 import glob as _g
 NEWS=sorted(os.path.basename(x) for x in _g.glob('news-*.html'))
@@ -1290,7 +1306,7 @@ for s in static:
     if s not in SFILE and s.endswith('.html'):SFILE[s]=s
 for s in SFILE:
     FMAP.setdefault(BASE+'/'+s,SFILE[s])
-allu=[BASE+'/'+s for s in static]+urls+[BASE+'/'+k for k in NL]
+allu=[BASE+'/'+s for s in static]+urls+[BASE+'/'+k for k in NL if '/matches-today/' not in k and not k.startswith('news/preview-')]
 allu=list(dict.fromkeys(allu))
 now=datetime.now(timezone.utc).strftime('%Y-%m-%d')
 # real per-page lastmod: keep the day a page's content actually changed (lastmod.json tracks content hashes)
