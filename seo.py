@@ -1293,7 +1293,7 @@ import glob as _g3
 try:_NICFG=json.load(open('noindex.json',encoding='utf-8'))
 except Exception:_NICFG={}
 _NOIDX=_NICFG.get('families') or ['match/*/index.html','news/preview-*/index.html','news/*/matches-today/index.html']
-_NIPAGES=_NICFG.get('pages') or []
+_NIPAGES=(_NICFG.get('pages') or [])+(_NICFG.get('archive_thin') or [])
 _noidx=0
 for _pat in list(_NOIDX)+[p for p in _NIPAGES if os.path.exists(p)]:
     for _p in _g3.glob(_pat):

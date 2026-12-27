@@ -34,7 +34,7 @@ def pages(cfg):
     out = []
     for pat in cfg.get('families', []):
         out.extend(sorted(glob.glob(os.path.join(ROOT, pat))))
-    for p in cfg.get('pages', []):
+    for p in cfg.get('pages', []) + cfg.get('archive_thin', []):
         full = os.path.join(ROOT, p)
         if os.path.exists(full):
             out.append(full)
@@ -80,12 +80,28 @@ def filter_sitemap(path, prefixes, exact=()):
     return len(drop)
 
 
+def undo(cfg):
+    stripped = 0
+    for path in pages(cfg):
+        with open(path, encoding='utf-8') as fh:
+            html = fh.read()
+        if TAG in html:
+            with open(path, 'w', encoding='utf-8') as fh:
+                fh.write(html.replace(TAG, '', 1))
+            stripped += 1
+    print('noindex undo: %d pages untagged' % stripped)
+
+
 def main():
     cfg = load_cfg()
+    if '--undo' in sys.argv:
+        undo(cfg)
+        return 0
     added, already = apply_noindex(cfg)
     prefixes = cfg.get('url_prefixes', [])
     base = 'https://livekooraofficial.com/'
-    exact = {base + p.replace('/index.html', '').rstrip('/') for p in cfg.get('pages', [])}
+    exact = {base + p.replace('/index.html', '').rstrip('/')
+             for p in cfg.get('pages', []) + cfg.get('archive_thin', [])}
     dropped = filter_sitemap(os.path.join(ROOT, 'sitemap.xml'), prefixes, exact)
     dropped += filter_sitemap(os.path.join(ROOT, 'news-sitemap.xml'), prefixes, exact)
     total = len(pages(cfg))
