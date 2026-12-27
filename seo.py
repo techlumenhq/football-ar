@@ -1286,16 +1286,25 @@ write('yesterday/index.html',f'نتائج مباريات أمس {yst}: النت�
 # already here, exactly what a reviewer calls thin content. They keep working and
 # keep their internal links, but they carry noindex and stay out of both sitemaps.
 import glob as _g3
-_NOIDX=['match/*/index.html','news/preview-*/index.html','news/*/matches-today/index.html']
+# The list lives in noindex.json at the repo root, not here: another tool edits this
+# file, and a pass that exists only in this file can be reverted by a merge without
+# anyone noticing. tools/noindex_pass.py applies the same list again after every
+# build, from the workflow, as the mechanism; this is the belt to that braces.
+try:_NICFG=json.load(open('noindex.json',encoding='utf-8'))
+except Exception:_NICFG={}
+_NOIDX=_NICFG.get('families') or ['match/*/index.html','news/preview-*/index.html','news/*/matches-today/index.html']
+_NIPAGES=_NICFG.get('pages') or []
 _noidx=0
-for _pat in _NOIDX:
+for _pat in list(_NOIDX)+[p for p in _NIPAGES if os.path.exists(p)]:
     for _p in _g3.glob(_pat):
         _h=open(_p,encoding='utf-8').read()
         if 'name="robots"' in _h:continue
         _h=_h.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="robots" content="noindex,follow">',1)
         open(_p,'w',encoding='utf-8').write(_h);_noidx+=1
 print('noindex added to',_noidx,'auto fixture pages')
-urls=[u for u in urls if '/match/' not in u and '/news/preview-' not in u and '/matches-today/' not in u]
+_NIPFX=_NICFG.get('url_prefixes') or ['/match/','/news/preview-','/matches-today/']
+_NIEXACT={BASE+'/'+p.replace('/index.html','').strip('/') for p in _NIPAGES}
+urls=[u for u in urls if not any(x in u for x in _NIPFX) and u.rstrip('/') not in _NIEXACT]
 
 # sitemap, robots
 import glob as _g
@@ -1307,7 +1316,7 @@ for s in static:
 for s in SFILE:
     FMAP.setdefault(BASE+'/'+s,SFILE[s])
 allu=[BASE+'/'+s for s in static]+urls+[BASE+'/'+k for k in NL if '/matches-today/' not in k and not k.startswith('news/preview-')]
-allu=list(dict.fromkeys(allu))
+allu=[u for u in dict.fromkeys(allu) if not any(x in u for x in _NIPFX) and u.rstrip('/') not in _NIEXACT]
 now=datetime.now(timezone.utc).strftime('%Y-%m-%d')
 # real per-page lastmod: keep the day a page's content actually changed (lastmod.json tracks content hashes)
 import hashlib

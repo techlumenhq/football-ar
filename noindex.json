@@ -1,0 +1,24 @@
+{
+  "_comment": "Pages kept out of the index. Read by tools/noindex_pass.py (run by .github/workflows/refresh.yml after every build) and by seo.py. This file lives outside the build scripts on purpose: another tool edits seo.py, and the list must survive that.",
+  "version": 1,
+  "families": [
+    "match/*/index.html",
+    "news/preview-*/index.html",
+    "news/*/matches-today/index.html"
+  ],
+  "url_prefixes": [
+    "/match/",
+    "/news/preview-",
+    "/matches-today/"
+  ],
+  "pages": [
+    "news/mp-2026-12-15-ahli-ettifaq/index.html",
+    "news/mp-2026-12-15-wadidegla-ceramica/index.html",
+    "news/mp-2026-12-16-mokawloon-modern/index.html",
+    "news/rp-2026-12-14-atalanta-genoa/index.html",
+    "news/rp-2026-12-14-juventus-monza/index.html",
+    "news/rp-2026-12-14-hull-tottenham/index.html",
+    "news/rp-2026-12-14-ahly-asyut/index.html",
+    "news/rp-2026-12-14-zed-petrojet/index.html"
+  ]
+}
