@@ -48,12 +48,10 @@ for st in spec['stories']:
            f"<figcaption>{e(ph.get('caption',''))} صورة: {e(ph['author'])} · الترخيص {e(ph['license'])} · "
            f"<a href='{e(ph['page'])}' rel='noopener nofollow' target='_blank'>Wikimedia Commons</a></figcaption></figure>")
     rel = []
-    for rk, rv in sorted(NL.items(), key=lambda kv: (kv[1].get('date', ''), kv[0]), reverse=True):
-        if rk == path or rv.get('kind') == 'topic':
-            continue
-        rel.append((rk, rv))
-        if len(rel) == 3:
-            break
+    _cand = [(rk, rv) for rk, rv in NL.items() if rk != path and rv.get('kind') != 'topic']
+    _cand.sort(key=lambda kv: (kv[1].get('date', ''), kv[0]), reverse=True)
+    _cand.sort(key=lambda kv: kv[0].startswith('news/preview-'))  # stories before the auto daily guides
+    rel = _cand[:3]
     relhtml = ''
     if rel:
         relhtml = ("<h2>اقرأ أيضا</h2><ul class='m'>" +
