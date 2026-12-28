@@ -1151,11 +1151,12 @@
   "note": "النادي يظهر باسم وست هام اختصارا"
  },
  "Preston North End": {
-  "ar": "Preston North End",
-  "verified": false,
-  "source": "",
+  "ar": "بريستون نورث إند",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D8%A8%D8%B1%D9%8A%D8%B3%D8%AA%D9%88%D9%86_%D9%86%D9%88%D8%B1%D8%AB_%D8%A5%D9%8A%D9%86%D8%AF",
   "checked": "2026-12-28",
-  "note": "لا توجد مقالة عربية للنادي ولا مصدر عربي يمكن الدفاع عنه؛ يبقى الاسم باللاتينية"
+  "article": "بريستون نورث إيند",
+  "note": "عنوان المقالة بريستون نورث إيند، ونصها يستعمل بريستون نورث إند"
  },
  "RAAL La Louvière": {
   "ar": "RAAL La Louvière",
