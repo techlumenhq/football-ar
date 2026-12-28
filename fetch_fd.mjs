@@ -5,8 +5,21 @@ const COMP={PL:['الدوري الإنجليزي الممتاز','beIN SPORTS'],
  BL1:['الدوري الألماني','MBC Action / شاهد'],SA:['الدوري الإيطالي',null],CL:['دوري أبطال أوروبا','beIN SPORTS']};
 const iso=d=>d.toISOString().slice(0,10),n=new Date();
 const from=iso(new Date(n-864e5)),to=iso(new Date(+n+3*864e5));
-const r=await fetch(`https://api.football-data.org/v4/matches?dateFrom=${from}&dateTo=${to}&competitions=${Object.keys(COMP).join(',')}`,{headers:{'X-Auth-Token':T}});
-if(!r.ok) throw new Error('HTTP '+r.status);
+// Retry a few times before failing the run. On 28 Dec the provider answered HTTP 500
+// three cycles in a row and the whole pipeline died at this first step, so the site
+// stopped updating although only one upstream call was down.
+let r, lastErr;
+for(let attempt=1;attempt<=4;attempt++){
+  try{
+    r=await fetch(`https://api.football-data.org/v4/matches?dateFrom=${from}&dateTo=${to}&competitions=${Object.keys(COMP).join(',')}`,{headers:{'X-Auth-Token':T}});
+    if(r.ok) break;
+    lastErr=new Error('HTTP '+r.status);
+    if(r.status!==429&&r.status<500) break;
+  }catch(e){lastErr=e;}
+  console.log('football-data.org attempt '+attempt+' failed: '+(lastErr&&lastErr.message));
+  if(attempt<4) await new Promise(res=>setTimeout(res,attempt*4000));
+}
+if(!r||!r.ok) throw lastErr||new Error('fetch failed');
 const j=await r.json();
 const st={SCHEDULED:'pre',TIMED:'pre',IN_PLAY:'in',PAUSED:'in',FINISHED:'post'};
 let prev={};try{prev=JSON.parse(fs.readFileSync('data.json','utf8'))}catch{}
