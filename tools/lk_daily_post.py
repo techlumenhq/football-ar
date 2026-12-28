@@ -42,6 +42,23 @@ def build(data):
         return '\n'.join(parts)
     return None
 
+def daily_piece(today):
+    """The day's long editorial piece, when one exists. Since 28 Dec the edition is
+    one 600-700 word page at news/<date>/, so the post points readers at it."""
+    try:
+        url = 'https://livekooraofficial.com/news/list.json?cb=' + datetime.datetime.utcnow().strftime('%Y%m%d%H%M')
+        req = urllib.request.Request(url, headers={'User-Agent':'livekoora-daily-post/1.0','Cache-Control':'no-cache'})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            lst = json.loads(r.read().decode('utf-8'))
+    except Exception:
+        return None
+    e = lst.get(f'news/{today}/') or {}
+    title = (e.get('title') or '').strip()
+    if not title:
+        return None
+    return title, f'https://livekooraofficial.com/news/{today}/'
+
+
 def send(text):
     token = open(TOKEN_FILE).read().strip()
     payload = urllib.parse.urlencode({'chat_id':CHANNEL,'text':text,'disable_web_page_preview':'true'}).encode()
@@ -55,7 +72,12 @@ def send(text):
         return False, repr(e)
 
 if __name__ == '__main__':
-    msg = build(fetch_data())
+    data = fetch_data()
+    msg = build(data)
+    if msg:
+        piece = daily_piece(data['today'])
+        if piece:
+            msg += f"\n\n\U0001F4D6 {piece[0]}\n{piece[1]}"
     if not msg:
         print('no matches today or tomorrow; skipped'); sys.exit(0)
     print('--- message ---'); print(msg); print('--- end ---')
