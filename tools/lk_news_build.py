@@ -17,7 +17,9 @@ GATAG = ''
 
 for st in spec['stories']:
     slug = st['slug']
-    path = f"news/{date}/{slug}/"
+    # Long-form daily edition takes over the day's own URL (news/<date>/) so every
+    # link already sent keeps working. The spec sets 'path' explicitly for that.
+    path = st.get("path") or f"news/{date}/{slug}/"
     url = BASE + '/' + path
     title = st['title']
     if st.get('rumor') and not title.startswith(('تقارير', 'يُقال', 'إشاعة')):

@@ -973,11 +973,18 @@ for day,L in sorted(bydays.items()):
             main+=f"<h2>{e(lg_)}</h2>"+''.join(row(x) for x in xs)
         main+=f"<p>راجع <a href='{BASE}/standings/'>الترتيب المحدث</a> و<a href='{BASE}/live/'>المباريات الجارية</a>.</p>"
         rel=[(f'news/{day}/{lgslug(xs[0])}/',f"نتائج {lg_} ليوم {dn(day)}") for lg_,xs in gm.items() if all(y['state']=='post' for y in xs)]
-        newspage(f'news/{day}/',title,intro,main,day,'recap',['نتائج المباريات','حصاد اليوم','كرة القدم']+list(gm),top,dn(day),rel)
-    # per-league recaps
+        _daypage=f'news/{day}/index.html'
+        _ed=os.path.exists(_daypage) and 'data-longform="1"' in open(_daypage,encoding='utf-8').read()
+        if not _ed:
+            newspage(f'news/{day}/',title,intro,main,day,'recap',['نتائج المباريات','حصاد اليوم','كرة القدم']+list(gm),top,dn(day),rel)
+    # per-league recaps (stopped 28 Dec on main's call: the long daily piece carries
+    # the day's results; these pages stay out of the index and are no longer built)
+    try:_STOPL=json.load(open('noindex.json',encoding='utf-8')).get('stop_league_recaps')
+    except Exception:_STOPL=False
     gm={}
     for x in L:gm.setdefault((x['league'],x['leagueAr']),[]).append(x)
     for (c,lg_),xs in gm.items():
+        if _STOPL:continue
         if day>today_:continue
         if c not in ('PL','PD','SA','BL1','FL1','CL'):continue
         fin=[x for x in xs if x['state']=='post']

@@ -184,5 +184,7 @@
     "news/topic-transfers/index.html",
     "news/topic-womens-football/index.html",
     "news/topic-youth/index.html"
-  ]
+  ],
+  "stop_league_recaps": true,
+  "_stop_league_recaps_comment": "Set 28 Dec 2026 on main's call ('Per-league recaps stop publishing as indexable pages'). seo.py skips building them while this is true."
 }
