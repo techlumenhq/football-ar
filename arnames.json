@@ -869,5 +869,299 @@
   "source": "https://ar.wikipedia.org/wiki/نادي_يونايتد_(دبي) (article title; UAE club from Dubai, UAE First Division)",
   "checked": "2026-12-22",
   "league": "UAE"
+ },
+ "Antwerp": {
+  "ar": "أنتويرب",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D8%B1%D9%88%D9%8A%D8%A7%D9%84_%D8%A3%D9%86%D8%AA%D9%88%D9%8A%D8%B1%D8%A8",
+  "checked": "2026-12-28",
+  "article": "رويال أنتويرب",
+  "note": "النادي يظهر باسم أنتويرب، والمقالة بعنوان رويال أنتويرب"
+ },
+ "Arsenal": {
+  "ar": "أرسنال",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%86%D8%A7%D8%AF%D9%8A_%D8%A3%D8%B1%D8%B3%D9%86%D8%A7%D9%84",
+  "checked": "2026-12-28",
+  "article": "نادي أرسنال"
+ },
+ "Aston Villa": {
+  "ar": "أستون فيلا",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D8%A3%D8%B3%D8%AA%D9%88%D9%86_%D9%81%D9%8A%D9%84%D8%A7",
+  "checked": "2026-12-28",
+  "article": "أستون فيلا"
+ },
+ "Benfica": {
+  "ar": "بنفيكا",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%86%D8%A7%D8%AF%D9%8A_%D8%A8%D9%86%D9%81%D9%8A%D9%83%D8%A7",
+  "checked": "2026-12-28",
+  "article": "نادي بنفيكا"
+ },
+ "Birmingham City": {
+  "ar": "برمنغهام سيتي",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D8%A8%D8%B1%D9%85%D9%86%D8%BA%D9%87%D8%A7%D9%85_%D8%B3%D9%8A%D8%AA%D9%8A",
+  "checked": "2026-12-28",
+  "article": "برمنغهام سيتي"
+ },
+ "Blackburn Rovers": {
+  "ar": "بلاكبيرن روفرز",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D8%A8%D9%84%D8%A7%D9%83%D8%A8%D9%8A%D8%B1%D9%86_%D8%B1%D9%88%D9%81%D8%B1%D8%B2",
+  "checked": "2026-12-28",
+  "article": "بلاكبيرن روفرز"
+ },
+ "Bournemouth": {
+  "ar": "بورنموث",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%86%D8%A7%D8%AF%D9%8A_%D8%A8%D9%88%D8%B1%D9%86%D9%85%D9%88%D8%AB",
+  "checked": "2026-12-28",
+  "article": "نادي بورنموث"
+ },
+ "Brentford": {
+  "ar": "برنتفورد",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%86%D8%A7%D8%AF%D9%8A_%D8%A8%D8%B1%D9%8A%D9%86%D8%AA%D9%81%D9%88%D8%B1%D8%AF",
+  "checked": "2026-12-28",
+  "article": "نادي برينتفورد",
+  "note": "النادي يظهر باسم برنتفورد، والمقالة بعنوان نادي برينتفورد"
+ },
+ "Brighton Hove": {
+  "ar": "برايتون",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D8%A8%D8%B1%D8%A7%D9%8A%D8%AA%D9%88%D9%86_%D8%A3%D9%86%D8%AF_%D9%87%D9%88%D9%81_%D8%A3%D9%84%D8%A8%D9%8A%D9%88%D9%86",
+  "checked": "2026-12-28",
+  "article": "برايتون أند هوف ألبيون",
+  "note": "النادي يظهر باسم برايتون اختصارا"
+ },
+ "Burnley": {
+  "ar": "بيرنلي",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%86%D8%A7%D8%AF%D9%8A_%D8%A8%D9%8A%D8%B1%D9%86%D9%84%D9%8A",
+  "checked": "2026-12-28",
+  "article": "نادي بيرنلي"
+ },
+ "Charlton Athletic": {
+  "ar": "تشارلتون أثلتيك",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D8%AA%D8%B4%D8%A7%D8%B1%D9%84%D8%AA%D9%88%D9%86_%D8%A3%D8%AB%D9%84%D8%AA%D9%8A%D9%83",
+  "checked": "2026-12-28",
+  "article": "تشارلتون أثلتيك"
+ },
+ "Chelsea": {
+  "ar": "تشيلسي",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%86%D8%A7%D8%AF%D9%8A_%D8%AA%D8%B4%D9%8A%D9%84%D8%B3%D9%8A",
+  "checked": "2026-12-28",
+  "article": "نادي تشيلسي"
+ },
+ "Coventry City": {
+  "ar": "كوفنتري سيتي",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%83%D9%88%D9%81%D9%86%D8%AA%D8%B1%D9%8A_%D8%B3%D9%8A%D8%AA%D9%8A",
+  "checked": "2026-12-28",
+  "article": "كوفنتري سيتي"
+ },
+ "Crystal Palace": {
+  "ar": "كريستال بالاس",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%83%D8%B1%D9%8A%D8%B3%D8%AA%D8%A7%D9%84_%D8%A8%D8%A7%D9%84%D8%A7%D8%B3",
+  "checked": "2026-12-28",
+  "article": "كريستال بالاس"
+ },
+ "Derby County": {
+  "ar": "ديربي كاونتي",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D8%AF%D8%B1%D8%A8%D9%8A_%D9%83%D8%A7%D9%88%D9%86%D8%AA%D9%8A",
+  "checked": "2026-12-28",
+  "article": "دربي كاونتي"
+ },
+ "Everton": {
+  "ar": "إيفرتون",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%86%D8%A7%D8%AF%D9%8A_%D8%A5%D9%8A%D9%81%D8%B1%D8%AA%D9%88%D9%86",
+  "checked": "2026-12-28",
+  "article": "نادي إيفرتون"
+ },
+ "Fulham": {
+  "ar": "فولهام",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%86%D8%A7%D8%AF%D9%8A_%D9%81%D9%88%D9%84%D9%87%D8%A7%D9%85",
+  "checked": "2026-12-28",
+  "article": "نادي فولهام"
+ },
+ "Hull City": {
+  "ar": "هال سيتي",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%87%D8%A7%D9%84_%D8%B3%D9%8A%D8%AA%D9%8A",
+  "checked": "2026-12-28",
+  "article": "هال سيتي"
+ },
+ "Ipswich Town": {
+  "ar": "إبسويتش تاون",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D8%A5%D9%8A%D8%A8%D8%B3%D9%88%D9%8A%D8%AA%D8%B4_%D8%AA%D8%A7%D9%88%D9%86",
+  "checked": "2026-12-28",
+  "article": "إيبسويتش تاون"
+ },
+ "Leeds United": {
+  "ar": "ليدز يونايتد",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%84%D9%8A%D8%AF%D8%B2_%D9%8A%D9%88%D9%86%D8%A7%D9%8A%D8%AA%D8%AF",
+  "checked": "2026-12-28",
+  "article": "ليدز يونايتد"
+ },
+ "Liverpool": {
+  "ar": "ليفربول",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%86%D8%A7%D8%AF%D9%8A_%D9%84%D9%8A%D9%81%D8%B1%D8%A8%D9%88%D9%84",
+  "checked": "2026-12-28",
+  "article": "نادي ليفربول"
+ },
+ "Man City": {
+  "ar": "مانشستر سيتي",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%85%D8%A7%D9%86%D8%B4%D8%B3%D8%AA%D8%B1_%D8%B3%D9%8A%D8%AA%D9%8A",
+  "checked": "2026-12-28",
+  "article": "مانشستر سيتي"
+ },
+ "Man United": {
+  "ar": "مانشستر يونايتد",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%85%D8%A7%D9%86%D8%B4%D8%B3%D8%AA%D8%B1_%D9%8A%D9%88%D9%86%D8%A7%D9%8A%D8%AA%D8%AF",
+  "checked": "2026-12-28",
+  "article": "مانشستر يونايتد"
+ },
+ "Middlesbrough": {
+  "ar": "ميدلزبره",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%86%D8%A7%D8%AF%D9%8A_%D9%85%D9%8A%D8%AF%D9%84%D8%B2%D8%A8%D8%B1%D9%87",
+  "checked": "2026-12-28",
+  "article": "نادي ميدلزبره"
+ },
+ "Newcastle": {
+  "ar": "نيوكاسل",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%86%D9%8A%D9%88%D9%83%D8%A7%D8%B3%D9%84_%D9%8A%D9%88%D9%86%D8%A7%D9%8A%D8%AA%D8%AF",
+  "checked": "2026-12-28",
+  "article": "نيوكاسل يونايتد",
+  "note": "النادي يظهر باسم نيوكاسل اختصارا"
+ },
+ "Nottingham": {
+  "ar": "نوتينغهام فورست",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%86%D9%88%D8%AA%D9%8A%D9%86%D8%BA%D9%87%D8%A7%D9%85_%D9%81%D9%88%D8%B1%D8%B3%D8%AA",
+  "checked": "2026-12-28",
+  "article": "نوتينغهام فورست"
+ },
+ "Porto": {
+  "ar": "بورتو",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%86%D8%A7%D8%AF%D9%8A_%D8%A8%D9%88%D8%B1%D8%AA%D9%88",
+  "checked": "2026-12-28",
+  "article": "نادي بورتو"
+ },
+ "Portsmouth": {
+  "ar": "بورتسموث",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%86%D8%A7%D8%AF%D9%8A_%D8%A8%D9%88%D8%B1%D8%AA%D8%B3%D9%85%D9%88%D8%AB",
+  "checked": "2026-12-28",
+  "article": "نادي بورتسموث"
+ },
+ "Queens Park Rangers": {
+  "ar": "كوينز بارك رينجرز",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%83%D9%88%D9%8A%D9%86%D8%B2_%D8%A8%D8%A7%D8%B1%D9%83_%D8%B1%D9%8A%D9%86%D8%AC%D8%B1%D8%B2",
+  "checked": "2026-12-28",
+  "article": "كوينز بارك رينجرز"
+ },
+ "RS Berkane": {
+  "ar": "نهضة بركان",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%86%D8%A7%D8%AF%D9%8A_%D8%A7%D9%84%D9%86%D9%87%D8%B6%D8%A9_%D8%A7%D9%84%D8%A8%D8%B1%D9%83%D8%A7%D9%86%D9%8A%D8%A9",
+  "checked": "2026-12-28",
+  "article": "نادي النهضة البركانية",
+  "note": "النادي يظهر باسم نهضة بركان اختصارا"
+ },
+ "Sheffield United": {
+  "ar": "شيفيلد يونايتد",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D8%B4%D9%8A%D9%81%D9%8A%D9%84%D8%AF_%D9%8A%D9%88%D9%86%D8%A7%D9%8A%D8%AA%D8%AF",
+  "checked": "2026-12-28",
+  "article": "شيفيلد يونايتد"
+ },
+ "Sporting CP": {
+  "ar": "سبورتينغ لشبونة",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D8%B3%D8%A8%D9%88%D8%B1%D8%AA%D9%8A%D9%86%D8%BA_%D9%84%D8%B4%D8%A8%D9%88%D9%86%D8%A9",
+  "checked": "2026-12-28",
+  "article": "سبورتينغ لشبونة"
+ },
+ "Stoke City": {
+  "ar": "ستوك سيتي",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D8%B3%D8%AA%D9%88%D9%83_%D8%B3%D9%8A%D8%AA%D9%8A",
+  "checked": "2026-12-28",
+  "article": "ستوك سيتي"
+ },
+ "Sunderland": {
+  "ar": "سندرلاند",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%86%D8%A7%D8%AF%D9%8A_%D8%B3%D9%86%D8%AF%D8%B1%D9%84%D8%A7%D9%86%D8%AF",
+  "checked": "2026-12-28",
+  "article": "نادي سندرلاند"
+ },
+ "Swansea City": {
+  "ar": "سوانزي سيتي",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D8%B3%D9%88%D8%A7%D9%86%D8%B2%D9%8A_%D8%B3%D9%8A%D8%AA%D9%8A",
+  "checked": "2026-12-28",
+  "article": "سوانزي سيتي"
+ },
+ "Tottenham": {
+  "ar": "توتنهام",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D8%AA%D9%88%D8%AA%D9%86%D9%87%D8%A7%D9%85_%D9%87%D9%88%D8%AA%D8%B3%D8%A8%D9%8A%D8%B1",
+  "checked": "2026-12-28",
+  "article": "توتنهام هوتسبير",
+  "note": "النادي يظهر باسم توتنهام اختصارا"
+ },
+ "Watford": {
+  "ar": "واتفورد",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%86%D8%A7%D8%AF%D9%8A_%D9%88%D8%A7%D8%AA%D9%81%D9%88%D8%B1%D8%AF",
+  "checked": "2026-12-28",
+  "article": "نادي واتفورد"
+ },
+ "West Bromwich Albion": {
+  "ar": "وست بروميتش ألبيون",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%88%D8%B3%D8%AA_%D8%A8%D8%B1%D9%88%D9%85%D9%8A%D8%AA%D8%B4_%D8%A3%D9%84%D8%A8%D9%8A%D9%88%D9%86",
+  "checked": "2026-12-28",
+  "article": "وست بروميتش ألبيون"
+ },
+ "West Ham United": {
+  "ar": "وست هام",
+  "verified": true,
+  "source": "https://ar.wikipedia.org/wiki/%D9%88%D8%B3%D8%AA_%D9%87%D8%A7%D9%85_%D9%8A%D9%88%D9%86%D8%A7%D9%8A%D8%AA%D8%AF",
+  "checked": "2026-12-28",
+  "article": "وست هام يونايتد",
+  "note": "النادي يظهر باسم وست هام اختصارا"
+ },
+ "Preston North End": {
+  "ar": "Preston North End",
+  "verified": false,
+  "source": "",
+  "checked": "2026-12-28",
+  "note": "لا توجد مقالة عربية للنادي ولا مصدر عربي يمكن الدفاع عنه؛ يبقى الاسم باللاتينية"
+ },
+ "RAAL La Louvière": {
+  "ar": "RAAL La Louvière",
+  "verified": false,
+  "source": "",
+  "checked": "2026-12-28",
+  "note": "لا توجد مقالة عربية للنادي ولا مصدر عربي يمكن الدفاع عنه؛ يبقى الاسم باللاتينية"
  }
 }

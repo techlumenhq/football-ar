@@ -16,6 +16,11 @@ const start = src.indexOf('const AR=[');
 const end = src.indexOf('];', start);
 if (start < 0 || end < 0) { console.error('could not find the AR pattern list in fetch_arab.mjs'); process.exit(2); }
 const AR = eval(src.slice(start + 'const AR='.length, end + 1));
+// Two entries in that list are held in place by ORDER, not by the pattern itself:
+// /dundee united/ must stay above /dundee/ and /ghazl/ above /mahalla/, or "Dundee
+// United" prints as Dundee and "Ghazl El Mahalla" prints as Baladeyet El Mahalla,
+// renaming two clubs with no error anywhere. Do not reorder the array without
+// running this check: it prints those overlaps on every run.
 const LATIN_ONLY = new Set(['cr khemis zemamra', 'khemis zemamra']);
 const norm = n => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const arName = n => { const k = norm(n); if (LATIN_ONLY.has(k)) return null; for (const [r, a] of AR) if (r.test(k)) return a; return null; };
@@ -32,8 +37,10 @@ for (const m of feed.matches || []) { if (m.home) names.add(m.home); if (m.away)
 
 const stillLatin = [], overlaps = [], fragments = [];
 for (const name of names) {
-  const arabic = arName(name);
-  if (!arabic && !dict[name]) stillLatin.push(name);
+  // What the site will actually print: ar.json first (localize.py), then the
+  // fallback pattern list, then the Latin name itself.
+  const shown = dict[name] || arName(name) || name;
+  if (shown === name) stillLatin.push(name);
   const k = norm(name);
   const hits = AR.filter(([r]) => r.test(k)).map(([r, a]) => [String(r), a]);
   if (new Set(hits.map(h => h[1])).size > 1) overlaps.push([name, hits.map(h => h[1])]);
