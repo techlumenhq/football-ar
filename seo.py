@@ -1126,7 +1126,7 @@ for _p in sorted(set(_ga.glob('news/**/index.html',recursive=True))):
     try:_h=open(_p,encoding='utf-8').read()
     except Exception:continue
     _chg=False
-    _m=_re.search(r'<style>.*?</style>',_h,_re.S)
+    _m=_re.search(r'<style>.*?section.hero,div.hero{display:none!important}#lnk{display:none!important}</style>',_h,_re.S)
     if _m and '/*lk3*/' not in _m.group(0):
         _h=_h[:_m.start()]+_CUR_STYLE+_h[_m.end():];_chg=True
     if "<figure class='hero'><img " in _h and "class='artimg'" not in _h:
