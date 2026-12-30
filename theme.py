@@ -209,9 +209,6 @@ html[data-theme="light"] .tt .ic-sun{display:none}
 @media(max-width:560px){.tt{width:32px;height:32px}.tt svg{width:17px;height:17px}}
 
 /* Glow cards everywhere */
-.m,.ncard,.ncard2,.hcard{border:2px solid transparent!important;border-radius:22px!important;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(137deg,#FF3D77 0%,#FFB1CE 45%,#FF9D3C 100%) border-box!important;box-shadow:0 10px 34px -8px rgba(255,61,119,.45)!important}
-.m:nth-child(3n+2),.ncard:nth-child(3n+2),.ncard2:nth-child(3n+2){background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(137deg,#7DD3FC 0%,#06B6D4 55%,#22D3EE 100%) border-box!important;box-shadow:0 10px 34px -8px rgba(6,182,212,.45)!important}
-.m:nth-child(3n),.ncard:nth-child(3n),.ncard2:nth-child(3n){background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(137deg,#4361EE 0%,#E0AEFF 45%,#F72585 100%) border-box!important;box-shadow:0 10px 34px -8px rgba(247,37,133,.40)!important}
 .herosub,.hero .sub{display:none}</style>'''
 _TT_BTN='<button class="tt" type="button" data-theme-toggle aria-label="تبديل الوضع الفاتح والداكن" title="فاتح / داكن"><svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button>'
 def header(on=''):
