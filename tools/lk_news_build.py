@@ -66,7 +66,7 @@ for st in spec['stories']:
             f"<p><span class='tag'>{e(cat)}</span>{rumor_pill}</p>"
             f"<h1>{e(title)}</h1>"
             f"<p class='m'>{e(cat)} · <time datetime='{date}'>{e(date_ar)} · {e(tm)} GMT</time> · لايف كورة</p>"
-            f"<p><strong>{e(st['lede'])}</strong></p>{fig}{st['body']}{relhtml}"
+            f"<p><strong>{e(st['lede'])}</strong></p>{fig}<div data-longform=\"1\"></div>{st['body']}{relhtml}"
             f"<h2>المصادر</h2><ul class='m'>{srclis}</ul>"
             f"<p class='m'>النص من إعداد لايف كورة ولا ننسخ من المواقع الأخرى. الصورة مرخصة من Wikimedia Commons كما هو موضح أعلاه.</p>")
     out = head + main + f"</main>{theme.FOOT}</body></html>"
