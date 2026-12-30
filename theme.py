@@ -182,23 +182,23 @@ section.hero h1 em,div.hero h1 em{font-style:normal;color:var(--g)}@supports ((-
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 /* Light theme: variable overrides + overrides for hardcoded dark values. Dark (v2) is untouched. */
 html[data-theme="light"]{--bg:#05070f;--bg2:#0b1020;--card:#0b1020;--card2:#111936;--line:#1a2340;--g:#ff6a00;--g2:#ff7a00;--teal:#1e4bff;--glass:rgba(11,16,32,.85);--t:#ffffff;--m:#aab4d8;--red:#f3727f;--gold:#ffa42b}
-html[data-theme="light"] body{background:repeating-linear-gradient(115deg,transparent 0 110px,rgba(6,122,60,.03) 110px 111px),radial-gradient(1000px 460px at 88% -100px,rgba(6,122,60,.10),transparent 70%),radial-gradient(760px 480px at -10% 42%,rgba(13,148,136,.08),transparent 70%),radial-gradient(700px 500px at 95% 88%,rgba(6,122,60,.06),transparent 70%),var(--bg)}
+html[data-theme="light"] body{background:repeating-linear-gradient(115deg,transparent 0 110px,rgba(255,106,0,.03) 110px 111px),radial-gradient(1000px 460px at 88% -100px,rgba(255,106,0,.10),transparent 70%),radial-gradient(760px 480px at -10% 42%,rgba(13,148,136,.08),transparent 70%),radial-gradient(700px 500px at 95% 88%,rgba(255,106,0,.06),transparent 70%),var(--bg)}
 html[data-theme="light"] .top{background:rgba(5,7,15,.92)}
-html[data-theme="light"] .logo svg{filter:drop-shadow(0 2px 8px rgba(6,122,60,.25))}
-html[data-theme="light"] .card,html[data-theme="light"] .row,html[data-theme="light"] .ncard,html[data-theme="light"] .ncard2,html[data-theme="light"] .rcard{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(238,244,240,.92)) padding-box,linear-gradient(135deg,rgba(6,122,60,.35),rgba(6,122,60,.04) 38%,rgba(0,0,0,.05)) border-box;box-shadow:0 10px 24px -20px rgba(18,32,25,.3)}
-html[data-theme="light"] .card:hover,html[data-theme="light"] .row:hover,html[data-theme="light"] .ncard:hover,html[data-theme="light"] .ncard2:hover,html[data-theme="light"] .rcard:hover{box-shadow:0 0 0 1px rgba(6,122,60,.3),var(--sh2)}
+html[data-theme="light"] .logo svg{filter:drop-shadow(0 2px 8px rgba(255,106,0,.25))}
+html[data-theme="light"] .card,html[data-theme="light"] .row,html[data-theme="light"] .ncard,html[data-theme="light"] .ncard2,html[data-theme="light"] .rcard{background:linear-gradient(180deg,rgba(11,16,32,.95),rgba(17,25,54,.95)) padding-box,linear-gradient(135deg,rgba(255,106,0,.35),rgba(255,106,0,.04) 38%,rgba(0,0,0,.05)) border-box;box-shadow:0 10px 24px -20px rgba(18,32,25,.3)}
+html[data-theme="light"] .card:hover,html[data-theme="light"] .row:hover,html[data-theme="light"] .ncard:hover,html[data-theme="light"] .ncard2:hover,html[data-theme="light"] .rcard:hover{box-shadow:0 0 0 1px rgba(255,106,0,.3),var(--sh2)}
 html[data-theme="light"] td{border-bottom:1px solid #e4eae6}
 html[data-theme="light"] .tag,html[data-theme="light"] .f .W,html[data-theme="light"] .f .D{color:#fff}
 html[data-theme="light"] .tag2{color:#241a00}
-html[data-theme="light"] .mi .ch{color:#067a3c;background:rgba(6,122,60,.1);border-color:rgba(6,122,60,.3)}
-html[data-theme="light"] .th img,html[data-theme="light"] .ta img{background:rgba(6,122,60,.08);box-shadow:0 0 0 1px rgba(6,122,60,.25),0 0 12px -4px rgba(6,122,60,.3)}
+html[data-theme="light"] .mi .ch{color:#ff6a00;background:rgba(255,106,0,.1);border-color:rgba(255,106,0,.3)}
+html[data-theme="light"] .th img,html[data-theme="light"] .ta img{background:rgba(255,106,0,.08);box-shadow:0 0 0 1px rgba(255,106,0,.25),0 0 12px -4px rgba(255,106,0,.3)}
 html[data-theme="light"] .grid a:hover,html[data-theme="light"] .day:hover,html[data-theme="light"] .chip:hover{border-color:#8fb59d}
-html[data-theme="light"] .search input:focus{box-shadow:0 0 0 3px rgba(6,122,60,.15)}
-html[data-theme="light"] .day.on{background:linear-gradient(160deg,#22d36b,#0fb35a);box-shadow:0 8px 24px -8px rgba(6,122,60,.35)}
-html[data-theme="light"] .press .src{background:rgba(6,122,60,.1);border-color:rgba(6,122,60,.3)}
-html[data-theme="light"] section.hero,html[data-theme="light"] div.hero{background:radial-gradient(420px 200px at 88% -40px,rgba(6,122,60,.14),transparent 70%),radial-gradient(380px 200px at 6% 115%,rgba(13,148,136,.12),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.92),rgba(238,244,240,.92)) padding-box,linear-gradient(135deg,rgba(6,122,60,.4),rgba(13,148,136,.2) 45%,rgba(0,0,0,.06)) border-box}
-html[data-theme="light"] section.hero:before,html[data-theme="light"] div.hero:before{background:repeating-linear-gradient(115deg,transparent 0 84px,rgba(6,122,60,.06) 84px 85px)}
-html[data-theme="light"] @supports ((-webkit-background-clip:text) or (background-clip:text)){section.hero h1 em,html[data-theme="light"] div.hero h1 em{background:linear-gradient(90deg,#067a3c,#0d9488)}}
+html[data-theme="light"] .search input:focus{box-shadow:0 0 0 3px rgba(255,106,0,.15)}
+html[data-theme="light"] .day.on{background:linear-gradient(160deg,#22d36b,#0fb35a);box-shadow:0 8px 24px -8px rgba(255,106,0,.35)}
+html[data-theme="light"] .press .src{background:rgba(255,106,0,.1);border-color:rgba(255,106,0,.3)}
+html[data-theme="light"] section.hero,html[data-theme="light"] div.hero{background:radial-gradient(420px 200px at 88% -40px,rgba(255,106,0,.14),transparent 70%),radial-gradient(380px 200px at 6% 115%,rgba(13,148,136,.12),transparent 70%),linear-gradient(180deg,rgba(11,16,32,.95),rgba(17,25,54,.95)) padding-box,linear-gradient(135deg,rgba(255,106,0,.4),rgba(13,148,136,.2) 45%,rgba(0,0,0,.06)) border-box}
+html[data-theme="light"] section.hero:before,html[data-theme="light"] div.hero:before{background:repeating-linear-gradient(115deg,transparent 0 84px,rgba(255,106,0,.06) 84px 85px)}
+html[data-theme="light"] @supports ((-webkit-background-clip:text) or (background-clip:text)){section.hero h1 em,html[data-theme="light"] div.hero h1 em{background:linear-gradient(90deg,#ff6a00,#1e4bff)}}
 /* Theme toggle button */
 .tt{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;flex:none;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--t);cursor:pointer;transition:.2s;padding:0}
 .tt:hover{border-color:var(--g);color:var(--g)}
