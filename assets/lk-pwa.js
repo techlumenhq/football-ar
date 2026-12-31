@@ -5,7 +5,7 @@
   var deferred = null;
   var bar = document.createElement('div');
   bar.id = 'lk-pwa-bar';
-  bar.style.cssText = 'position:fixed;bottom:14px;inset-inline-start:14px;z-index:60;display:flex;gap:8px;flex-direction:column';
+  bar.style.cssText = 'position:fixed;bottom:84px;inset-inline-start:14px;z-index:60;display:flex;gap:8px;flex-direction:column';
   document.body.appendChild(bar);
   function chip(label) {
     var b = document.createElement('button');
