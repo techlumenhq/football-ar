@@ -24,18 +24,11 @@
   // fixed bottom:84px put the chips on top of its text and its two buttons.
   function placeBar() {
     var c = document.getElementById('lk-consent');
-    var lift = 0;
-    if (c && c.style.display !== 'none') {
-      var r = c.getBoundingClientRect();
-      if (r.height > 0) lift = Math.max(0, window.innerHeight - r.top);
-    }
-    bar.style.bottom = (lift + 16) + 'px';
+    var visible = !!(c && c.style.display !== 'none' && c.getBoundingClientRect().height > 0);
+    if (visible) { bar.style.display = 'none'; return; }
+    bar.style.display = 'flex';
+    bar.style.bottom = '84px';
   }
-  placeBar();
-  window.addEventListener('resize', placeBar);
-  document.addEventListener('click', function (e) {
-    if (e.target && (e.target.id === 'lk-ok' || e.target.id === 'lk-no')) setTimeout(placeBar, 50);
-  }, true);
   var c0 = document.getElementById('lk-consent');
   if (c0 && window.ResizeObserver) new ResizeObserver(placeBar).observe(c0);
   if (c0 && window.MutationObserver) new MutationObserver(placeBar).observe(c0, { attributes: true, attributeFilter: ['style', 'class'] });
@@ -50,19 +43,6 @@
     b.style.cssText = 'background:#101114;color:#fff;border:1px solid #555;border:0;border-radius:999px;padding:10px 16px;font:700 14px Cairo,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer';
     bar.appendChild(b); return b;
   }
-  // --- install ---
-  window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault(); deferred = e;
-    if (localStorage.getItem('lk-install-dismissed')) return;
-    var b = chip('📲 ثبّت تطبيق لايف كورة');
-    b.onclick = function () {
-      deferred.prompt();
-      deferred.userChoice.then(function (r) {
-        if (r.outcome !== 'accepted') localStorage.setItem('lk-install-dismissed', '1');
-        b.remove(); deferred = null;
-      });
-    };
-  });
   // --- notifications ---
   if (!('Notification' in window)) return;
   var on = localStorage.getItem('lk-notify') === '1' && Notification.permission === 'granted';
