@@ -24,17 +24,26 @@
   // fixed bottom:84px put the chips on top of its text and its two buttons.
   function placeBar() {
     var c = document.getElementById('lk-consent');
-    var h = (c && c.style.display !== 'none') ? c.getBoundingClientRect().height : 0;
-    bar.style.bottom = (h + 12) + 'px';
+    var lift = 0;
+    if (c && c.style.display !== 'none') {
+      var r = c.getBoundingClientRect();
+      if (r.height > 0) lift = Math.max(0, window.innerHeight - r.top);
+    }
+    bar.style.bottom = (lift + 16) + 'px';
   }
   placeBar();
   window.addEventListener('resize', placeBar);
   document.addEventListener('click', function (e) {
     if (e.target && (e.target.id === 'lk-ok' || e.target.id === 'lk-no')) setTimeout(placeBar, 50);
   }, true);
-  [400, 1200, 2000, 3200, 5000].forEach(function (t) { setTimeout(placeBar, t); });
   var c0 = document.getElementById('lk-consent');
-  if (c0 && window.MutationObserver) new MutationObserver(placeBar).observe(c0, { attributes: true, attributeFilter: ['style'] });
+  if (c0 && window.ResizeObserver) new ResizeObserver(placeBar).observe(c0);
+  if (c0 && window.MutationObserver) new MutationObserver(placeBar).observe(c0, { attributes: true, attributeFilter: ['style', 'class'] });
+  if (window.MutationObserver) new MutationObserver(placeBar).observe(bar, { childList: true });
+  var ticks = 0;
+  var iv = setInterval(function () { placeBar(); if (++ticks > 40) clearInterval(iv); }, 500);
+  window.addEventListener('scroll', placeBar, { passive: true });
+  window.addEventListener('load', placeBar);
   function chip(label) {
     var b = document.createElement('button');
     b.type = 'button'; b.textContent = label;
