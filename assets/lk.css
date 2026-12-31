@@ -646,3 +646,42 @@ main > nav.m a:hover{color:var(--acc)}
   #lk-pwa-bar{gap:0!important}
   #lk-pwa-bar button{font-size:12.5px!important;padding:8px 14px!important;white-space:nowrap}
 }
+
+
+/* ---------- legacy pages: the old inline theme, restyled to the new one ----------
+   Old templates inline their own palette and force a flat #101114 background with
+   !important. lk-pwa.js marks them html[data-lk-legacy] (and the :has() selector
+   catches the same pages before the script runs), so these rules put the old
+   markup on the new palette: readable body text, the volt wordmark and mark, a
+   real active nav pill, and no light-theme bleed. */
+html:has(style#onedark),html[data-lk-legacy]{
+  --bg:#0f1823;--bg2:#0f1823;--card:#131f2b;--card2:#1a2632;--line:#22303d;
+  --g:#cfdae5;--g2:#cfdae5;--m:#9fb0c0;--t:#eef3f8;--read:#cfdae5;
+  --teal:#c7f63f;--red:#c7f63f;--gold:#c7f63f;--glass:rgba(15,24,35,.88);
+  color-scheme:dark;
+}
+html:has(style#onedark) body,html[data-lk-legacy] body{background:#0f1823!important;color:#e6edf4!important}
+html:has(style#onedark) header,html:has(style#onedark) .top,html:has(style#onedark) footer,html:has(style#onedark) main,html:has(style#onedark) section,html:has(style#onedark) .card,html:has(style#onedark) .match,html:has(style#onedark) .mcard,html[data-lk-legacy] header,html[data-lk-legacy] .top,html[data-lk-legacy] footer,html[data-lk-legacy] main,html[data-lk-legacy] section,html[data-lk-legacy] .card,html[data-lk-legacy] .match,html[data-lk-legacy] .mcard{background-color:transparent!important}
+html:has(style#onedark) .top,html[data-lk-legacy] .top{background:rgba(15,24,35,.94)!important;border-bottom:1px solid #22303d!important}
+html:has(style#onedark) .top:after,html[data-lk-legacy] .top:after{background:linear-gradient(90deg,#c7f63f,#a6e21f 45%,transparent)!important}
+html:has(style#onedark) body,html:has(style#onedark) p,html:has(style#onedark) li,html:has(style#onedark) td,html[data-lk-legacy] body,html[data-lk-legacy] p,html[data-lk-legacy] li,html[data-lk-legacy] td{color:#cfdae5}
+html:has(style#onedark) h1,html:has(style#onedark) h2,html:has(style#onedark) h3,html:has(style#onedark) b,html:has(style#onedark) strong,html[data-lk-legacy] h1,html[data-lk-legacy] h2,html[data-lk-legacy] h3,html[data-lk-legacy] b,html[data-lk-legacy] strong{color:#eef3f8}
+html:has(style#onedark) a,html[data-lk-legacy] a{color:#cfdae5}
+html:has(style#onedark) a:hover,html[data-lk-legacy] a:hover{color:#c7f63f}
+html:has(style#onedark) .logo,html[data-lk-legacy] .logo{color:#eef3f8!important}
+html:has(style#onedark) .logo b,html[data-lk-legacy] .logo b{color:#c7f63f!important}
+html:has(style#onedark) .logo svg,html[data-lk-legacy] .logo svg{filter:none!important}
+html:has(style#onedark) .logo svg rect,html[data-lk-legacy] .logo svg rect{fill:#c7f63f!important}
+html:has(style#onedark) .logo svg polygon,html[data-lk-legacy] .logo svg polygon{fill:#0a1015!important}
+html:has(style#onedark) .logo svg g path,html[data-lk-legacy] .logo svg g path{stroke:#0a1015!important}
+html:has(style#onedark) .top nav a,html[data-lk-legacy] .top nav a{color:#9fb0c0!important}
+html:has(style#onedark) .top nav a:hover,html[data-lk-legacy] .top nav a:hover{color:#eef3f8!important;background:#1a2632!important}
+html:has(style#onedark) .top nav a.on,html:has(style#onedark) .top nav a.active,html[data-lk-legacy] .top nav a.on,html[data-lk-legacy] .top nav a.active{background:#1a2632!important;color:#c7f63f!important;text-decoration:none!important}
+html:has(style#onedark) footer,html[data-lk-legacy] footer{color:#8fa0b0!important;border-top:1px solid #22303d!important}
+html:has(style#onedark) .btn,html:has(style#onedark) .cta,html[data-lk-legacy] .btn,html[data-lk-legacy] .cta{background:#c7f63f!important;color:#0a1015!important;border-color:#c7f63f!important}
+html:has(style#onedark) table,html[data-lk-legacy] table{color:#cfdae5}
+html:has(style#onedark) tr,html:has(style#onedark) td,html:has(style#onedark) th,html[data-lk-legacy] tr,html[data-lk-legacy] td,html[data-lk-legacy] th{border-color:#22303d!important}
+html:has(style#onedark) .empty,html[data-lk-legacy] .empty{display:block;padding:40px 22px;margin:18px 0;text-align:center;color:#cfdae5;font-size:15.5px;line-height:2;background:#131f2b;border:1px solid #22303d;border-radius:18px}
+html:has(style#onedark) .empty:before,html[data-lk-legacy] .empty:before{content:"\2605";display:block;font-size:34px;line-height:1;color:#c7f63f;margin-bottom:12px}
+html:has(style#onedark) .empty .backlink,html[data-lk-legacy] .empty .backlink{display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:12px 22px;border-radius:999px;background:#c7f63f;color:#0a1015!important;font-weight:800;font-size:15px;text-decoration:none!important;border:1px solid #c7f63f}
+html:has(style#onedark) .empty .backlink:hover,html[data-lk-legacy] .empty .backlink:hover{background:#a6e21f;border-color:#a6e21f}
