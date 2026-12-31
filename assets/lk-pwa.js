@@ -10,7 +10,7 @@
   function chip(label) {
     var b = document.createElement('button');
     b.type = 'button'; b.textContent = label;
-    b.style.cssText = 'background:#ff6a00;color:#fff;border:0;border-radius:999px;padding:10px 16px;font:700 14px Cairo,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer';
+    b.style.cssText = 'background:#c8ff00;color:#fff;border:0;border-radius:999px;padding:10px 16px;font:700 14px Cairo,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer';
     bar.appendChild(b); return b;
   }
   // --- install ---
