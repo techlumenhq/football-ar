@@ -7,6 +7,10 @@
   try {
     if (!localStorage.getItem('lk-theme')) document.documentElement.setAttribute('data-theme', 'dark');
   } catch (e) {}
+  // Old templates carry the inline style#onedark block that forces a flat
+  // #101114 background; the new ones do not. Mark them before the stylesheet
+  // loads so lk.css can restyle that markup on the new palette.
+  if (document.getElementById('onedark')) document.documentElement.setAttribute('data-lk-legacy', '1');
   if (!document.querySelector('link[href*="lk.css"]')) {
     var css = document.createElement('link');
     css.rel = 'stylesheet';
