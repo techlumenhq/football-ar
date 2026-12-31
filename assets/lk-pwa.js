@@ -2,11 +2,39 @@
 // Notifications fire while the site/app is open (incl. background tab);
 // true push would need a server, which this static site does not have.
 (function () {
+  // New design: pages generated before 2027-01 still inline the old theme CSS.
+  // Load the shared stylesheet once, and keep the dark look as the default.
+  try {
+    if (!localStorage.getItem('lk-theme')) document.documentElement.setAttribute('data-theme', 'dark');
+  } catch (e) {}
+  if (!document.querySelector('link[href*="lk.css"]')) {
+    var css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = '/assets/lk.css?v=1';
+    document.head.appendChild(css);
+  }
   var deferred = null;
   var bar = document.createElement('div');
   bar.id = 'lk-pwa-bar';
   bar.style.cssText = 'position:fixed;bottom:84px;inset-inline-start:14px;z-index:60;display:flex;gap:8px;flex-direction:column';
   document.body.appendChild(bar);
+
+  // Keep the chips clear of the consent banner. The banner (#lk-consent) is
+  // position:fixed bottom:0 and is about 120px tall on a 390px viewport, so a
+  // fixed bottom:84px put the chips on top of its text and its two buttons.
+  function placeBar() {
+    var c = document.getElementById('lk-consent');
+    var h = (c && c.style.display !== 'none') ? c.getBoundingClientRect().height : 0;
+    bar.style.bottom = (h + 12) + 'px';
+  }
+  placeBar();
+  window.addEventListener('resize', placeBar);
+  document.addEventListener('click', function (e) {
+    if (e.target && (e.target.id === 'lk-ok' || e.target.id === 'lk-no')) setTimeout(placeBar, 50);
+  }, true);
+  [400, 1200, 2000, 3200, 5000].forEach(function (t) { setTimeout(placeBar, t); });
+  var c0 = document.getElementById('lk-consent');
+  if (c0 && window.MutationObserver) new MutationObserver(placeBar).observe(c0, { attributes: true, attributeFilter: ['style'] });
   function chip(label) {
     var b = document.createElement('button');
     b.type = 'button'; b.textContent = label;
