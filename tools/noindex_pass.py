@@ -92,12 +92,40 @@ def undo(cfg):
     print('noindex undo: %d pages untagged' % stripped)
 
 
+def strip_untracked_news(cfg):
+    """Remove the auto noindex tag from news article pages the config does not list.
+
+    Article pages are written by more than one tool during a refresh, so a tag
+    removed by hand can come back on the next run. Pages named by the configured
+    families, pages and archive_thin lists keep their tag; every other news page
+    that still carries it has it removed here, at the end of the run.
+    """
+    keep = set(p.replace(chr(92), '/') for p in cfg.get('pages', []) + cfg.get('archive_thin', []))
+    for pat in cfg.get('families', []):
+        keep.update(p.replace(chr(92), '/') for p in glob.glob(os.path.join(ROOT, pat)))
+    stripped = 0
+    for path in glob.glob(os.path.join(ROOT, 'news', '**', 'index.html'), recursive=True):
+        rel = os.path.relpath(path, ROOT).replace(chr(92), '/')
+        if rel in keep:
+            continue
+        with open(path, encoding='utf-8') as fh:
+            html = fh.read()
+        if TAG not in html:
+            continue
+        with open(path, 'w', encoding='utf-8') as fh:
+            fh.write(html.replace(TAG, '', 1))
+        stripped += 1
+    print('noindex strip: %d untracked news pages untagged' % stripped)
+    return stripped
+
+
 def main():
     cfg = load_cfg()
     if '--undo' in sys.argv:
         undo(cfg)
         return 0
     added, already = apply_noindex(cfg)
+    strip_untracked_news(cfg)
     prefixes = cfg.get('url_prefixes', [])
     base = 'https://livekooraofficial.com/'
     exact = {base + p.replace('/index.html', '').rstrip('/')
