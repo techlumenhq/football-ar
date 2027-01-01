@@ -726,7 +726,7 @@ for m in ms:
       f"<div class='side'>{aim}<div>{e(m['awayAr'])}</div></div></div>"
       f"<div class='card'>📺 <b>{e(tv)}</b> — القناة الرسمية حسب الإعلانات المنشورة، تأكد من مزودك.</div>"+
       f"<h2>التوقيت</h2><div class='chips'>{chips}</div>"+mnote(m)+mcontext(m)+extra(m)+f"<p><a href='{lg_url}'>{e(m['leagueAr'])}</a> · {tl(m['home'],m['homeAr'])} · {tl(m['away'],m['awayAr'])}</p>")
-    write(f"match/{m['id']}/index.html",f"{ti} | {t:%Y-%m-%d}",d,body,ev(m))
+    write(f"match/{m['id']}/index.html",f"{ti} | {t:%Y-%m-%d}",d,body,ev(m),idx=(datetime.now(timezone.utc)-t).total_seconds()<=14*86400)  # AdSense: match older than 14 days -> noindex + out of sitemap
 # league pages
 leagues={}
 for m in ms:leagues.setdefault(m['league'],[]).append(m)
@@ -1319,7 +1319,7 @@ urls=[u for u in urls if not any(x in u for x in _NIPFX) and u.rstrip('/') not i
 # sitemap, robots
 import glob as _g
 NEWS=sorted(os.path.basename(x) for x in _g.glob('news-*.html'))
-static=['','live/','tomorrow/','yesterday/','about.html','contact.html','privacy.html','terms.html','articles.html','legal-watch-morocco.html','how-to-read-standings.html','champions-league-format.html','botola-guide.html','european-leagues-guide.html','match-page-guide.html','botola-history-guide.html','live-data-guide.html','arab-national-teams-guide.html','editorial-team.html','analysis.html','analysis-big-teams-lose.html','analysis-unbeaten-run.html','analysis-moroccan-derbies.html']+NEWS
+static=['','live/','tomorrow/','yesterday/','about.html','contact.html','privacy.html','terms.html','articles.html','legal-watch-morocco.html','how-to-read-standings.html','champions-league-format.html','botola-guide.html','european-leagues-guide.html','match-page-guide.html','botola-history-guide.html','live-data-guide.html','arab-national-teams-guide.html','editorial-team.html','disclosure.html','transfer-news-guide.html','analysis.html','analysis-big-teams-lose.html','analysis-unbeaten-run.html','analysis-moroccan-derbies.html']+NEWS
 SFILE={'':'index.html','live/':'live/index.html','tomorrow/':'tomorrow/index.html','yesterday/':'yesterday/index.html'}
 for s in static:
     if s not in SFILE and s.endswith('.html'):SFILE[s]=s
