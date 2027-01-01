@@ -1229,7 +1229,7 @@ def _grouped(rows):
     out=''
     for _,l,ms_ in ent:
         nl=sum(1 for x in ms_ if x['state']=='in')
-        out+=f'<div class="lg">{e(l)}'+(f'<span class="lvc">{nl} جارية</span>' if nl else '')+f'<span>{len(ms_)} مباراة</span></div>'+''.join(_srow(m) for m in ms_)
+        out+=f'<div class="lg"><span class="lgn">{e(l)}</span>'+(f'<span class="lvc">{nl} جارية</span>' if nl else '')+f'<span>{len(ms_)} مباراة</span></div>'+''.join(_srow(m) for m in ms_)
     return out
 ssr=_grouped(tm)
 _live=[m for m in ms if m['state']=='in' and (datetime.now(timezone.utc)-lt(m)).total_seconds()<4*3600]
