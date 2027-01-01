@@ -714,7 +714,7 @@ html:has(style#onedark) .top nav,html[data-lk-legacy] .top nav{-webkit-mask-imag
 }
 
 /* ---------- match rows on a phone: names wrap, never cut ---------- */
-.th b,.ta b{white-space:normal;text-overflow:clip;overflow-wrap:break-word;line-height:1.25}
+.th b,.ta b{white-space:normal;text-overflow:clip;overflow-wrap:break-word;line-height:1.25;display:block;-webkit-line-clamp:none;-webkit-box-orient:initial}
 @media(max-width:640px){
   .mr{grid-template-columns:38px minmax(0,1fr) 46px minmax(0,1fr);gap:4px;padding:10px 8px}
   .th,.ta{font-size:12.5px;letter-spacing:-.1px}
