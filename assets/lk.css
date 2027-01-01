@@ -692,3 +692,7 @@ html:has(style#onedark) .top nav,html[data-lk-legacy] .top nav{display:flex;flex
 html:has(style#onedark) .top nav::-webkit-scrollbar,html[data-lk-legacy] .top nav::-webkit-scrollbar{display:none;height:0}
 html:has(style#onedark) .top nav a,html[data-lk-legacy] .top nav a{flex:0 0 auto;white-space:nowrap}
 html:has(style#onedark) .top>div,html[data-lk-legacy] .top>div{max-width:100%;min-width:0}
+
+
+/* lk-nav-fade: soften the ends of the scrollable legacy nav */
+html:has(style#onedark) .top nav,html[data-lk-legacy] .top nav{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 20px,#000 calc(100% - 20px),transparent 100%);mask-image:linear-gradient(to left,transparent 0,#000 20px,#000 calc(100% - 20px),transparent 100%)}
