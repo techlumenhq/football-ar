@@ -1319,7 +1319,7 @@ urls=[u for u in urls if not any(x in u for x in _NIPFX) and u.rstrip('/') not i
 # sitemap, robots
 import glob as _g
 NEWS=sorted(os.path.basename(x) for x in _g.glob('news-*.html'))
-static=['','live/','tomorrow/','yesterday/','about.html','contact.html','privacy.html','terms.html','articles.html','legal-watch-morocco.html','how-to-read-standings.html','champions-league-format.html','botola-guide.html','european-leagues-guide.html','match-page-guide.html','botola-history-guide.html','live-data-guide.html','arab-national-teams-guide.html','editorial-team.html','analysis.html','analysis-big-teams-lose.html','analysis-unbeaten-run.html','analysis-moroccan-derbies.html']+NEWS
+static=['','live/','tomorrow/','yesterday/','about.html','contact.html','privacy.html','terms.html','articles.html','legal-watch-morocco.html','how-to-read-standings.html','champions-league-format.html','botola-guide.html','european-leagues-guide.html','match-page-guide.html','botola-history-guide.html','live-data-guide.html','arab-national-teams-guide.html','editorial-team.html','disclosure.html','transfer-news-guide.html','analysis.html','analysis-big-teams-lose.html','analysis-unbeaten-run.html','analysis-moroccan-derbies.html']+NEWS
 SFILE={'':'index.html','live/':'live/index.html','tomorrow/':'tomorrow/index.html','yesterday/':'yesterday/index.html'}
 for s in static:
     if s not in SFILE and s.endswith('.html'):SFILE[s]=s
