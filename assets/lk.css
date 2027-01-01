@@ -7,25 +7,25 @@
 
 /* ---------- tokens ---------- */
 :root{
-  --bg:#f2f7fb;
+  --bg:#dce7f0;
   --bg-2:#dce7f0;
-  --surface:#dce7f0;
-  --surface-2:#f2f7fb;
-  --surface-3:#dce7f0;
+  --surface:rgba(255,255,255,.55);
+  --surface-2:rgba(255,255,255,.72);
+  --surface-3:rgba(255,255,255,.85);
   --line:rgba(44,53,64,.16);
   --line-2:rgba(44,53,64,.28);
   --t:#2c3540;
   --t-2:#2c3540;
-  --m:#2c3540;
-  --m-2:#2c3540;
-  --acc:#dce7f0;
-  --acc-2:#dce7f0;
+  --m:#46525f;
+  --m-2:#55606d;
+  --acc:#ffd21f;
+  --acc-2:#f0c400;
   --acc-ink:#2c3540;
   --acc-soft:rgba(255,210,31,.28);
   --acc-line:rgba(255,210,31,.85);
-  --live:#dce7f0;
+  --live:#ffd21f;
   --live-soft:rgba(255,210,31,.32);
-  --warn:#dce7f0;
+  --warn:#c98f00;
   --r:14px;
   --r-lg:18px;
   --r-sm:10px;
@@ -568,7 +568,7 @@ footer a:hover{color:#2c3540}
    toggle's stored value rendered the home page light while the generated
    pages stayed dark. Removing the palette means no page can come out light,
    whatever attribute the markup or a stale localStorage value sets. */
-html[data-theme="light"]{color-scheme:dark}
+html[data-theme="light"]{color-scheme:light}
 
 /* ---------- measure + polish pass ---------- */
 main > p,main > h2,main > h3,main > ul,main > ol,main > blockquote,main > .hint,main > .lead,main > figure.hero,main > .ameta{max-width:var(--read)}
@@ -631,10 +631,10 @@ main > nav.m a:hover{color:#2c3540}
    markup on the new palette: readable body text, the volt wordmark and mark, a
    real active nav pill, and no light-theme bleed. */
 html:has(style#onedark),html[data-lk-legacy]{
-  --bg:#f2f7fb;--bg2:#f2f7fb;--card:#dce7f0;--card2:#f2f7fb;--line:rgba(44,53,64,.16);
-  --g:#dce7f0;--g2:#dce7f0;--m:#2c3540;--t:#2c3540;--read:#2c3540;
-  --teal:#dce7f0;--red:#dce7f0;--gold:#dce7f0;--glass:rgba(220,231,240,.88);
-  color-scheme:dark;
+  --bg:#dce7f0;--bg2:#f2f7fb;--card:#dce7f0;--card2:#f2f7fb;--line:rgba(44,53,64,.16);
+  --g:#dce7f0;--g2:#dce7f0;--m:#46525f;--t:#2c3540;--read:#2c3540;
+  --teal:#2c3540;--red:#ffd21f;--gold:#ffd21f;--glass:rgba(220,231,240,.88);
+  color-scheme:light;
 }
 html:has(style#onedark) body,html[data-lk-legacy] body{background:#dce7f0!important;color:#2c3540!important}
 html:has(style#onedark) header,html:has(style#onedark) .top,html:has(style#onedark) footer,html:has(style#onedark) main,html:has(style#onedark) section,html:has(style#onedark) .card,html:has(style#onedark) .match,html:has(style#onedark) .mcard,html[data-lk-legacy] header,html[data-lk-legacy] .top,html[data-lk-legacy] footer,html[data-lk-legacy] main,html[data-lk-legacy] section,html[data-lk-legacy] .card,html[data-lk-legacy] .match,html[data-lk-legacy] .mcard{background-color:transparent!important}
@@ -648,18 +648,18 @@ html:has(style#onedark) .logo,html[data-lk-legacy] .logo{color:#2c3540!important
 html:has(style#onedark) .logo b,html[data-lk-legacy] .logo b{color:#2c3540!important}
 html:has(style#onedark) .logo svg,html[data-lk-legacy] .logo svg{filter:none!important}
 html:has(style#onedark) .logo svg rect,html[data-lk-legacy] .logo svg rect{fill:#2c3540!important}
-html:has(style#onedark) .logo svg polygon,html[data-lk-legacy] .logo svg polygon{fill:#dce7f0!important}
-html:has(style#onedark) .logo svg g path,html[data-lk-legacy] .logo svg g path{stroke:#dce7f0!important}
+html:has(style#onedark) .logo svg polygon,html[data-lk-legacy] .logo svg polygon{fill:#ffd21f!important}
+html:has(style#onedark) .logo svg g path,html[data-lk-legacy] .logo svg g path{stroke:#ffd21f!important}
 html:has(style#onedark) .top nav a,html[data-lk-legacy] .top nav a{color:#2c3540!important}
 html:has(style#onedark) .top nav a:hover,html[data-lk-legacy] .top nav a:hover{color:#2c3540!important;background:#ffd21f!important}
 html:has(style#onedark) .top nav a.on,html:has(style#onedark) .top nav a.active,html[data-lk-legacy] .top nav a.on,html[data-lk-legacy] .top nav a.active{background:#ffd21f!important;color:#2c3540!important;text-decoration:none!important}
 html:has(style#onedark) footer,html[data-lk-legacy] footer{color:#55606d!important;border-top:1px solid #ffd21f!important}
-html:has(style#onedark) .btn,html:has(style#onedark) .cta,html[data-lk-legacy] .btn,html[data-lk-legacy] .cta{background:#ffd21f!important;color:#dce7f0!important;border-color:#2c3540!important}
+html:has(style#onedark) .btn,html:has(style#onedark) .cta,html[data-lk-legacy] .btn,html[data-lk-legacy] .cta{background:#ffd21f!important;color:#2c3540!important;border-color:#2c3540!important}
 html:has(style#onedark) table,html[data-lk-legacy] table{color:#2c3540}
 html:has(style#onedark) tr,html:has(style#onedark) td,html:has(style#onedark) th,html[data-lk-legacy] tr,html[data-lk-legacy] td,html[data-lk-legacy] th{border-color:#ffd21f!important}
-html:has(style#onedark) .empty,html[data-lk-legacy] .empty{display:block;padding:40px 22px;margin:18px 0;text-align:center;color:#2c3540;font-size:15.5px;line-height:2;background:#f2f7fb;border:1px solid #ffd21f;border-radius:18px}
+html:has(style#onedark) .empty,html[data-lk-legacy] .empty{display:block;padding:40px 22px;margin:18px 0;text-align:center;color:#2c3540;font-size:15.5px;line-height:2;background:rgba(255,255,255,.55);border:1px solid #ffd21f;border-radius:18px}
 html:has(style#onedark) .empty:before,html[data-lk-legacy] .empty:before{content:"\2605";display:block;font-size:34px;line-height:1;color:#2c3540;margin-bottom:12px}
-html:has(style#onedark) .empty .backlink,html[data-lk-legacy] .empty .backlink{display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:12px 22px;border-radius:999px;background:#ffd21f;color:#dce7f0!important;font-weight:800;font-size:15px;text-decoration:none!important;border:1px solid #2c3540}
+html:has(style#onedark) .empty .backlink,html[data-lk-legacy] .empty .backlink{display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:12px 22px;border-radius:999px;background:#ffd21f;color:#2c3540!important;font-weight:800;font-size:15px;text-decoration:none!important;border:1px solid #2c3540}
 html:has(style#onedark) .empty .backlink:hover,html[data-lk-legacy] .empty .backlink:hover{background:#ffd21f;border-color:#2c3540}
 
 
@@ -747,4 +747,26 @@ html:has(style#onedark) .top nav,html[data-lk-legacy] .top nav{-webkit-mask-imag
 .card,.rcard,.row,.escard,#list .m,#livenow .m,.chip,.day,.lchips a{transition:transform .35s cubic-bezier(.22,1.4,.36,1),box-shadow .35s}
 .card:active,.rcard:active,.row:active,.escard:active,#list .m:active,.chip:active,.day:active{transform:scale(.98)}
 @media (prefers-reduced-motion:reduce){.card,.rcard,.row,.escard,#list .m,.chip,.day{transition:none}}
-@supports not (backdrop-filter:blur(1px)){.top,.bnav,.card,.rcard,.row,.escard,.feat,#list .m{background:rgba(242,247,251,.92)!important}}
+@supports not (backdrop-filter:blur(1px)){.top,.bnav,.card,.rcard,.row,.escard,.feat,#list .m{background:rgba(238,244,250,.95)!important}}
+
+/* ---------- palettefix 2027-01-01: Pale Sky base, readable links/logo, Storm on Sun ---------- */
+body{background:#dce7f0!important;color:#2c3540}
+body::before{background:radial-gradient(760px 380px at 50% -140px,rgba(255,210,31,.22),transparent 72%),radial-gradient(680px 420px at 100% 0,rgba(255,255,255,.5),transparent 70%),#dce7f0}
+p a,li a,figcaption a,.ed a,main nav.m a,footer a{color:#2c3540!important;font-weight:700;text-decoration:underline;text-decoration-color:#c98f00;text-decoration-thickness:2px;text-underline-offset:3px}
+p a:hover,li a:hover,.ed a:hover,footer a:hover{background:rgba(255,210,31,.45);text-decoration-color:#2c3540}
+.logo{color:#2c3540!important}
+.logo b{color:#2c3540!important;box-shadow:inset 0 -.38em 0 #ffd21f;padding:0 2px}
+.logo svg polygon{fill:#ffd21f}
+.logo svg g path{stroke:#ffd21f}
+.top nav a{color:#3d4754}
+.top nav a.on{background:#ffd21f!important;color:#2c3540!important;font-weight:800}
+.top nav a.on::after{background:#2c3540}
+h2::before{background:#ffd21f;box-shadow:0 0 0 1px rgba(44,53,64,.25)}
+.hint,.empty{background:linear-gradient(135deg,rgba(255,255,255,.6),rgba(220,231,240,.4))!important;backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(255,255,255,.65)!important;border-inline-start:4px solid #ffd21f!important;color:#2c3540}
+.chip.on,.day.on,.lchips a.on,.feat .b1,.tag,.btn,.cta,.backlink,#lk-ok{background:linear-gradient(135deg,rgba(255,226,92,.98),rgba(255,210,31,.92))!important;color:#2c3540!important;border-color:rgba(44,53,64,.35)!important}
+.bnav a.on{color:#2c3540!important;background:#ffd21f;border-radius:12px}
+.pill.live::before,.livedot,.min:before{background:#c98f00!important}
+.fav{color:rgba(44,53,64,.45)}
+.fav.on,.fav:hover{color:#c98f00}
+::selection{background:#ffd21f;color:#2c3540}
+:focus-visible{outline:2px solid #c98f00}
