@@ -113,7 +113,7 @@ function draw(){
  const ent=Object.entries(g).map(([l,ms])=>{ms.sort((a,b)=>ord(a)-ord(b)||a.date.localeCompare(b.date));return [l,ms,ms.some(m=>m.state==='in')?0:1]});
  ent.sort((a,b)=>a[2]-b[2]||a[0].localeCompare(b[0],'ar'));
  if(!first)$('list').classList.add('noanim');
- $('list').innerHTML=L.length?ent.map(([l,ms])=>{const nl=ms.filter(m=>m.state==='in').length;const cd=ms[0].league;const emb=LGEMB[cd]?`<img src="https://crests.football-data.org/${cd}.png" alt="" onerror="this.remove()">`:'';return `<div class="lg">${emb}${esc(l)}${nl?`<span class="lvc">${nl} جارية</span>`:''}<span>${ms.length} مباراة</span></div>`+ms.map(m=>card(m,i++)).join('')}).join(''):`<div class="empty">${filt==='fav'?'أضف فرقك المفضلة بالنجمة ★ لتظهر هنا':filt==='live'?'لا توجد مباريات جارية الآن':'لا توجد مباريات مطابقة'}</div>`;
+ $('list').innerHTML=L.length?ent.map(([l,ms])=>{const nl=ms.filter(m=>m.state==='in').length;const cd=ms[0].league;const emb=LGEMB[cd]?`<img src="https://crests.football-data.org/${cd}.png" alt="" onerror="this.remove()">`:'';return `<div class="lg">${emb}<span class="lgn">${esc(l)}</span>${nl?`<span class="lvc">${nl} جارية</span>`:''}<span>${ms.length} مباراة</span></div>`+ms.map(m=>card(m,i++)).join('')}).join(''):`<div class="empty">${filt==='fav'?'أضف فرقك المفضلة بالنجمة ★ لتظهر هنا':filt==='live'?'لا توجد مباريات جارية الآن':'لا توجد مباريات مطابقة'}</div>`;
  first=0;
 }
 function nextM(){
