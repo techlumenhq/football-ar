@@ -14,9 +14,29 @@
   if (!document.querySelector('link[href*="lk.css"]')) {
     var css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = '/assets/lk.css?v=1';
+    css.href = '/assets/lk.css?v=2';
     document.head.appendChild(css);
   }
+
+  // Scrolling nav: mark which side still has items, so the stylesheet can fade
+  // that edge instead of leaving a letter cut in half.
+  (function () {
+    var nav = document.querySelector('.top nav');
+    if (!nav) return;
+    function upd() {
+      var max = nav.scrollWidth - nav.clientWidth;
+      var pos = Math.abs(nav.scrollLeft);
+      var rtl = getComputedStyle(nav).direction === 'rtl';
+      var atStart = pos <= 2, atEnd = pos >= max - 2;
+      nav.classList.toggle('nav-more-start', !atStart);
+      nav.classList.toggle('nav-more-end', !atEnd);
+      if (!rtl && max <= 0) { nav.classList.remove('nav-more-start'); nav.classList.remove('nav-more-end'); }
+    }
+    nav.addEventListener('scroll', upd, { passive: true });
+    window.addEventListener('resize', upd);
+    upd();
+    setTimeout(upd, 400);
+  })();
   var deferred = null;
   var bar = document.createElement('div');
   bar.id = 'lk-pwa-bar';
