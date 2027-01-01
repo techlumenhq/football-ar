@@ -562,37 +562,13 @@ footer a:hover{color:var(--acc)}
   *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 
-/* ---------- light theme ---------- */
-html[data-theme="light"]{
-  --bg:#f4f6f8;
-  --bg-2:#eef1f4;
-  --surface:#ffffff;
-  --surface-2:#f7f9fb;
-  --surface-3:#eef2f6;
-  --line:rgba(9,17,24,.10);
-  --line-2:rgba(9,17,24,.18);
-  --t:#0b141c;
-  --t-2:#22303c;
-  --m:#5b6b78;
-  --m-2:#7a8a97;
-  --acc:#1f8f3d;
-  --acc-2:#177031;
-  --acc-ink:#ffffff;
-  --acc-soft:rgba(31,143,61,.10);
-  --acc-line:rgba(31,143,61,.32);
-  --live:#1f8f3d;
-  --live-soft:rgba(31,143,61,.10);
-  --sh:0 1px 2px rgba(9,17,24,.06),0 12px 30px -24px rgba(9,17,24,.35);
-  --sh-2:0 18px 44px -30px rgba(9,17,24,.45);
-}
-html[data-theme="light"] body::before{background:radial-gradient(760px 380px at 50% -140px,rgba(31,143,61,.10),transparent 72%),var(--bg)}
-html[data-theme="light"] .top{background:rgba(255,255,255,.9)}
-html[data-theme="light"] .logo svg{box-shadow:0 6px 16px -8px rgba(31,143,61,.5)}
-html[data-theme="light"] .feat,html[data-theme="light"] .mhero{background:linear-gradient(180deg,#fff,#f7f9fb)}
-html[data-theme="light"] .hcard .ov{background:linear-gradient(180deg,rgba(7,11,16,0) 30%,rgba(7,11,16,.86) 84%)}
-html[data-theme="light"] .hcard .ov h2{color:#fff}
-html[data-theme="light"] .st.live,html[data-theme="light"] .escard .liveb{color:#b41f30}
-html[data-theme="light"] .bnav{background:rgba(255,255,255,.95)}
+/* ---------- dark only ----------
+   The site is dark-only (the toggle is gone). The light palette used to be
+   applied by html[data-theme="light"], and a phone that still held the old
+   toggle's stored value rendered the home page light while the generated
+   pages stayed dark. Removing the palette means no page can come out light,
+   whatever attribute the markup or a stale localStorage value sets. */
+html[data-theme="light"]{color-scheme:dark}
 
 /* ---------- measure + polish pass ---------- */
 main > p,main > h2,main > h3,main > ul,main > ol,main > blockquote,main > .hint,main > .lead,main > figure.hero,main > .ameta{max-width:var(--read)}
@@ -735,3 +711,33 @@ html:has(style#onedark) .top nav,html[data-lk-legacy] .top nav{-webkit-mask-imag
 .top nav.nav-more-start{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 26px,#000 100%)!important;mask-image:linear-gradient(to left,transparent 0,#000 26px,#000 100%)!important}
 .top nav.nav-more-end{-webkit-mask-image:linear-gradient(to left,#000 0,#000 calc(100% - 26px),transparent 100%)!important;mask-image:linear-gradient(to left,#000 0,#000 calc(100% - 26px),transparent 100%)!important}
 .top nav.nav-more-start.nav-more-end{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%)!important;mask-image:linear-gradient(to left,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%)!important}
+
+/* ---------- phone match rows: give the names the room ----------
+   Two nested .wrap paddings plus main's own padding left a match row about
+   290px wide on a 390px screen, so a name column could not hold «ولفرهامبتون»
+   on one line and the word broke in half («ولفرها» / «متون»). Dropping the
+   nested padding and tightening the status/score columns and the row's own
+   padding widens each name column by roughly 30px, which is the difference
+   between a name that wraps between words and one that is cut in the middle. */
+@media(max-width:640px){
+  .wrap .wrap{padding-inline:0}
+  main#list{padding-inline:10px}
+  .mr{grid-template-columns:34px minmax(0,1fr) 44px minmax(0,1fr);gap:3px;padding:10px 6px}
+  .st{font-size:11px}
+  .st.end{font-size:10px}
+  .score{min-width:44px;font-size:14.5px}
+  .th img,.ta img{width:17px;height:17px}
+  .th a,.ta a{gap:4px}
+  .fav{width:12px;font-size:10px}
+  .mi{padding-inline-start:34px}
+}
+@media(max-width:380px){
+  .mr{grid-template-columns:26px minmax(0,1fr) 42px minmax(0,1fr);gap:2px;padding:9px 4px}
+  .st{font-size:10px}
+  .score{min-width:42px;font-size:14px}
+  .th b,.ta b{font-size:11.5px}
+  .th a,.ta a{gap:3px}
+  .th img,.ta img{width:15px;height:15px}
+  .fav{width:11px}
+}
+@media(max-width:340px){.th b,.ta b{font-size:10.5px}}
