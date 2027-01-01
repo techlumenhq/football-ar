@@ -38,7 +38,7 @@
   try {
     var nv = document.querySelector('.top nav');
     var on = nv && nv.querySelector('a.on, a.active');
-    if (nv && on) nv.scrollLeft = on.offsetLeft - (nv.clientWidth - on.offsetWidth) / 2;
+    if (nv && on && on.scrollIntoView) on.scrollIntoView({inline: 'center', block: 'nearest'});
   } catch (e) {}
 
   // Keep the chips clear of the consent banner. The banner (#lk-consent) is
