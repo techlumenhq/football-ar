@@ -685,3 +685,10 @@ html:has(style#onedark) .empty,html[data-lk-legacy] .empty{display:block;padding
 html:has(style#onedark) .empty:before,html[data-lk-legacy] .empty:before{content:"\2605";display:block;font-size:34px;line-height:1;color:#c7f63f;margin-bottom:12px}
 html:has(style#onedark) .empty .backlink,html[data-lk-legacy] .empty .backlink{display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:12px 22px;border-radius:999px;background:#c7f63f;color:#0a1015!important;font-weight:800;font-size:15px;text-decoration:none!important;border:1px solid #c7f63f}
 html:has(style#onedark) .empty .backlink:hover,html[data-lk-legacy] .empty .backlink:hover{background:#a6e21f;border-color:#a6e21f}
+
+
+/* ---------- legacy header: one scrollable row, nothing clipped ---------- */
+html:has(style#onedark) .top nav,html[data-lk-legacy] .top nav{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;overflow-y:hidden;width:100%;max-width:100%;min-width:0;margin:0;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+html:has(style#onedark) .top nav::-webkit-scrollbar,html[data-lk-legacy] .top nav::-webkit-scrollbar{display:none;height:0}
+html:has(style#onedark) .top nav a,html[data-lk-legacy] .top nav a{flex:0 0 auto;white-space:nowrap}
+html:has(style#onedark) .top>div,html[data-lk-legacy] .top>div{max-width:100%;min-width:0}
