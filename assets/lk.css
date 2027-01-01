@@ -708,7 +708,7 @@ html:has(style#onedark) .top nav,html[data-lk-legacy] .top nav{-webkit-mask-imag
 /* ---------- mobile nav: make the clipped item read as scrollable ---------- */
 @media(max-width:640px){
   .top nav{
-    -webkit-mask-image:linear-gradient(to left,transparent 0,#000 28px,#000 calc(100% - 28px),transparent 100%)!important;
-    mask-image:linear-gradient(to left,transparent 0,#000 28px,#000 calc(100% - 28px),transparent 100%)!important
+    -webkit-mask-image:linear-gradient(to left,#000 0,#000 calc(100% - 30px),transparent 100%)!important;
+    mask-image:linear-gradient(to left,#000 0,#000 calc(100% - 30px),transparent 100%)!important
   }
 }
