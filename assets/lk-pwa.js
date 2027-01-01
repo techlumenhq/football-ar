@@ -12,13 +12,13 @@
     localStorage.removeItem('lk-theme');
   } catch (e) {}
   // Old templates carry the inline style#onedark block that forces a flat
-  // #eeeeee background; the new ones do not. Mark them before the stylesheet
+  // #dce7f0 background; the new ones do not. Mark them before the stylesheet
   // loads so lk.css can restyle that markup on the new palette.
   if (document.getElementById('onedark')) document.documentElement.setAttribute('data-lk-legacy', '1');
   if (!document.querySelector('link[href*="lk.css"]')) {
     var css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = '/assets/lk.css?v=4';
+    css.href = '/assets/lk.css?v=5';
     document.head.appendChild(css);
   }
 
@@ -63,7 +63,7 @@
   function chip(label) {
     var b = document.createElement('button');
     b.type = 'button'; b.textContent = label;
-    b.style.cssText = 'background:#eeeeee;color:#000000;border:1px solid #aaaaaa;border:0;border-radius:999px;padding:10px 16px;font:700 14px Cairo,sans-serif;box-shadow:0 4px 16px rgba(255,255,255,.25);cursor:pointer';
+    b.style.cssText = 'background:#dce7f0;color:#2c3540;border:1px solid #55606d;border:0;border-radius:999px;padding:10px 16px;font:700 14px Cairo,sans-serif;box-shadow:0 4px 16px rgba(220,231,240,.25);cursor:pointer';
     bar.appendChild(b); return b;
   }
   // --- notifications ---
