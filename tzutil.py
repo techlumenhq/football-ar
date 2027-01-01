@@ -9,7 +9,7 @@ tzdata is missing or stale that silently produces pre-2018 rules (Morocco
 came out as UTC+0 in December, an hour early for the whole audience).
 Instead we check the rules we depend on at build time and fail loudly.
 """
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 UTC = timezone.utc
@@ -22,6 +22,15 @@ CN = {
     'dz': ('الجزائر', 'Africa/Algiers'),
     'ae': ('الإمارات', 'Asia/Dubai'),
 }
+
+# Morocco runs on UTC+1 all year and drops to UTC+0 only while Ramadan lasts.
+# Neither database we can install has been reliable here (tzdata 2026.6 ships an
+# Africa/Casablanca that is UTC+0 all year), so the rule is written out and the
+# databases are not trusted for this zone. Windows come from the IANA database:
+# add the next one when it is published, the build warns before this list runs out.
+_MA_RAMADAN = [
+    (datetime(2027, 2, 7, 6, tzinfo=UTC), datetime(2027, 3, 14, 6, tzinfo=UTC)),
+]
 
 # One fixed instant and the answer every zone must give for it.
 # 2026-12-16T17:30Z is a winter evening. Morocco is UTC+1 through the winter and
@@ -36,6 +45,11 @@ def zone(key):
 
 def local(t, key):
     """Convert an aware UTC datetime into that country's local datetime."""
+    if key == 'ma':
+        for a, b in _MA_RAMADAN:
+            if a <= t < b:
+                return t.astimezone(UTC)
+        return t.astimezone(UTC) + timedelta(hours=1)
     return t.astimezone(zone(key))
 
 
@@ -102,6 +116,10 @@ def check():
                       % (got, _CHECK_INSTANT.isoformat(), _EXPECTED[k]))
                 continue
             bad.append('%s (%s): got %s, expected %s' % (k, CN[k][1], got, _EXPECTED[k]))
+    last = _MA_RAMADAN[-1][1]
+    if datetime.now(UTC) > last - timedelta(days=60):
+        print('tzutil: WARNING the Morocco Ramadan window list ends %s; add the next one'
+              % last.date().isoformat())
     if bad:
         raise SystemExit(
             'tzutil: timezone rules on this machine are wrong or stale, refusing to build.\n  '
