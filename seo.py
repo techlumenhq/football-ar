@@ -726,7 +726,7 @@ for m in ms:
       f"<div class='side'>{aim}<div>{e(m['awayAr'])}</div></div></div>"
       f"<div class='card'>📺 <b>{e(tv)}</b> — القناة الرسمية حسب الإعلانات المنشورة، تأكد من مزودك.</div>"+
       f"<h2>التوقيت</h2><div class='chips'>{chips}</div>"+mnote(m)+mcontext(m)+extra(m)+f"<p><a href='{lg_url}'>{e(m['leagueAr'])}</a> · {tl(m['home'],m['homeAr'])} · {tl(m['away'],m['awayAr'])}</p>")
-    write(f"match/{m['id']}/index.html",f"{ti} | {t:%Y-%m-%d}",d,body,ev(m))
+    write(f"match/{m['id']}/index.html",f"{ti} | {t:%Y-%m-%d}",d,body,ev(m),idx=(datetime.now(timezone.utc)-t).total_seconds()<=14*86400)  # AdSense: match older than 14 days -> noindex + out of sitemap
 # league pages
 leagues={}
 for m in ms:leagues.setdefault(m['league'],[]).append(m)
