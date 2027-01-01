@@ -18,7 +18,7 @@
   if (!document.querySelector('link[href*="lk.css"]')) {
     var css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = '/assets/lk.css?v=5';
+    css.href = '/assets/lk.css?v=6';
     document.head.appendChild(css);
   }
 
@@ -63,7 +63,7 @@
   function chip(label) {
     var b = document.createElement('button');
     b.type = 'button'; b.textContent = label;
-    b.style.cssText = 'background:#dce7f0;color:#2c3540;border:1px solid #55606d;border:0;border-radius:999px;padding:10px 16px;font:700 14px Cairo,sans-serif;box-shadow:0 4px 16px rgba(220,231,240,.25);cursor:pointer';
+    b.style.cssText = 'background:#ffd21f;color:#2c3540;border:1px solid #2c3540;border:0;border-radius:999px;padding:10px 16px;font:700 14px Cairo,sans-serif;box-shadow:0 4px 16px rgba(220,231,240,.25);cursor:pointer';
     bar.appendChild(b); return b;
   }
   // --- notifications ---
