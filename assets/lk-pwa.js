@@ -22,6 +22,24 @@
   bar.id = 'lk-pwa-bar';
   bar.style.cssText = 'position:fixed;bottom:84px;inset-inline-start:14px;z-index:60;display:flex;gap:8px;flex-direction:column';
   document.body.appendChild(bar);
+  // Old templates have no bottom tab bar, so a fixed chip covers whatever is
+  // under it. Put the chips in the flow instead, after the page content.
+  if (document.documentElement.getAttribute('data-lk-legacy')) {
+    var host = document.querySelector('main') || document.body;
+    bar.style.position = 'static';
+    bar.style.margin = '16px 14px 0';
+    bar.style.flexDirection = 'row';
+    bar.style.flexWrap = 'wrap';
+    bar.style.insetInlineStart = 'auto';
+    host.appendChild(bar);
+  }
+  // The header nav is a single scrollable row on narrow screens: keep the
+  // current page's item in view instead of leaving it clipped at the edge.
+  try {
+    var nv = document.querySelector('.top nav');
+    var on = nv && nv.querySelector('a.on, a.active');
+    if (nv && on) nv.scrollLeft = on.offsetLeft - (nv.clientWidth - on.offsetWidth) / 2;
+  } catch (e) {}
 
   // Keep the chips clear of the consent banner. The banner (#lk-consent) is
   // position:fixed bottom:0 and is about 120px tall on a 390px viewport, so a
