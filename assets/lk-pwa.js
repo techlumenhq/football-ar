@@ -4,8 +4,12 @@
 (function () {
   // New design: pages generated before 2027-01 still inline the old theme CSS.
   // Load the shared stylesheet once, and keep the dark look as the default.
+  // Dark only. A phone that still holds the value the old toggle wrote was
+  // rendering the home page light while the generated pages stayed dark, so
+  // pin the theme here as well as in lk.css and drop the stale key.
   try {
-    if (!localStorage.getItem('lk-theme')) document.documentElement.setAttribute('data-theme', 'dark');
+    document.documentElement.setAttribute('data-theme', 'dark');
+    localStorage.removeItem('lk-theme');
   } catch (e) {}
   // Old templates carry the inline style#onedark block that forces a flat
   // #101114 background; the new ones do not. Mark them before the stylesheet
@@ -14,7 +18,7 @@
   if (!document.querySelector('link[href*="lk.css"]')) {
     var css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = '/assets/lk.css?v=2';
+    css.href = '/assets/lk.css?v=3';
     document.head.appendChild(css);
   }
 
@@ -38,21 +42,16 @@
     setTimeout(upd, 400);
   })();
   var deferred = null;
+  // The chips live in the flow, never floating. As a fixed pill the row sat on
+  // top of the copy on every page (the consent banner pushed it further up, into
+  // the middle of a paragraph), so it goes at the top of the page's main column
+  // where it can push content down instead of covering it.
   var bar = document.createElement('div');
   bar.id = 'lk-pwa-bar';
-  bar.style.cssText = 'position:fixed;bottom:84px;inset-inline-start:14px;z-index:60;display:flex;gap:8px;flex-direction:column';
-  document.body.appendChild(bar);
-  // Old templates have no bottom tab bar, so a fixed chip covers whatever is
-  // under it. Put the chips in the flow instead, after the page content.
-  if (document.documentElement.getAttribute('data-lk-legacy')) {
-    var host = document.querySelector('main') || document.body;
-    bar.style.position = 'static';
-    bar.style.margin = '16px 14px 0';
-    bar.style.flexDirection = 'row';
-    bar.style.flexWrap = 'wrap';
-    bar.style.insetInlineStart = 'auto';
-    host.appendChild(bar);
-  }
+  bar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 2px';
+  var host = document.querySelector('main') || document.body;
+  if (host === document.body) document.body.appendChild(bar);
+  else host.parentNode.insertBefore(bar, host);
   // The header nav is a single scrollable row on narrow screens: keep the
   // current page's item in view instead of leaving it clipped at the edge.
   try {
@@ -61,24 +60,6 @@
     if (nv && on && on.scrollIntoView) on.scrollIntoView({inline: 'center', block: 'nearest'});
   } catch (e) {}
 
-  // Keep the chips clear of the consent banner. The banner (#lk-consent) is
-  // position:fixed bottom:0 and is about 120px tall on a 390px viewport, so a
-  // fixed bottom:84px put the chips on top of its text and its two buttons.
-  function placeBar() {
-    var c = document.getElementById('lk-consent');
-    var visible = !!(c && c.style.display !== 'none' && c.getBoundingClientRect().height > 0);
-    if (visible) { bar.style.display = 'none'; return; }
-    bar.style.display = 'flex';
-    bar.style.bottom = '84px';
-  }
-  var c0 = document.getElementById('lk-consent');
-  if (c0 && window.ResizeObserver) new ResizeObserver(placeBar).observe(c0);
-  if (c0 && window.MutationObserver) new MutationObserver(placeBar).observe(c0, { attributes: true, attributeFilter: ['style', 'class'] });
-  if (window.MutationObserver) new MutationObserver(placeBar).observe(bar, { childList: true });
-  var ticks = 0;
-  var iv = setInterval(function () { placeBar(); if (++ticks > 40) clearInterval(iv); }, 500);
-  window.addEventListener('scroll', placeBar, { passive: true });
-  window.addEventListener('load', placeBar);
   function chip(label) {
     var b = document.createElement('button');
     b.type = 'button'; b.textContent = label;
