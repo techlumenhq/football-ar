@@ -698,7 +698,17 @@ html:has(style#onedark) .top>div,html[data-lk-legacy] .top>div{max-width:100%;mi
 html:has(style#onedark) .top nav,html[data-lk-legacy] .top nav{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 20px,#000 calc(100% - 20px),transparent 100%);mask-image:linear-gradient(to left,transparent 0,#000 20px,#000 calc(100% - 20px),transparent 100%)}
 
 
-/* ---------- theme toggle: keep the glyph unmistakable ---------- */
-.tt svg{width:19px;height:19px;min-width:19px;min-height:19px;display:block;stroke:currentColor;stroke-width:2.1}
-.tt{color:var(--t)}
-html[data-theme="light"] .tt{color:#0b141c}
+/* ---------- theme toggle: removed ----------
+   The site is dark-only: light mode on the older templates is pinned by the
+   inline style#onedark block, so the button changed nothing. Hidden here as
+   well as dropped from the templates, so pages already committed without a
+   rebuild lose it too. */
+.tt{display:none!important}
+
+/* ---------- mobile nav: make the clipped item read as scrollable ---------- */
+@media(max-width:640px){
+  .top nav{
+    -webkit-mask-image:linear-gradient(to left,transparent 0,#000 28px,#000 calc(100% - 28px),transparent 100%)!important;
+    mask-image:linear-gradient(to left,transparent 0,#000 28px,#000 calc(100% - 28px),transparent 100%)!important
+  }
+}
