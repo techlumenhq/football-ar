@@ -716,10 +716,10 @@ html:has(style#onedark) .top nav,html[data-lk-legacy] .top nav{-webkit-mask-imag
 /* ---------- match rows on a phone: names wrap, never cut ---------- */
 .th b,.ta b{white-space:normal;text-overflow:clip;overflow-wrap:break-word;line-height:1.25}
 @media(max-width:640px){
-  .mr{grid-template-columns:42px minmax(0,1fr) 50px minmax(0,1fr);gap:5px;padding:10px 9px}
-  .th,.ta{font-size:13px}
-  .th a,.ta a{gap:6px}
-  .th img,.ta img{width:20px;height:20px}
+  .mr{grid-template-columns:38px minmax(0,1fr) 46px minmax(0,1fr);gap:4px;padding:10px 8px}
+  .th,.ta{font-size:12.5px;letter-spacing:-.1px}
+  .th a,.ta a{gap:5px}
+  .th img,.ta img{width:18px;height:18px}
   #list .lg{flex-wrap:wrap;row-gap:5px}
   #list .lg::after{display:none}
   #list .lg .lgn{flex:1 0 100%}
