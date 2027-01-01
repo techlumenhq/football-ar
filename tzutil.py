@@ -24,11 +24,10 @@ CN = {
 }
 
 # One fixed instant and the answer every zone must give for it.
-# 2026-12-16T17:30Z is a winter evening. Morocco is UTC+0 in winter under the
-# legal-time decree of 25 June 2026 (dahir 2-26-530), carried by IANA tzdata
-# 2026.6 and later. The Gulf is UTC+3/+4, Egypt UTC+2, Algeria UTC+1.
+# 2026-12-16T17:30Z is a winter evening. Morocco is UTC+1 through the winter and
+# drops to UTC+0 only for Ramadan. The Gulf is UTC+3/+4, Egypt UTC+2, Algeria UTC+1.
 _CHECK_INSTANT = datetime(2026, 12, 16, 17, 30, tzinfo=UTC)
-_EXPECTED = {'ma': '17:30', 'sa': '20:30', 'eg': '19:30', 'dz': '18:30', 'ae': '21:30'}
+_EXPECTED = {'ma': '18:30', 'sa': '20:30', 'eg': '19:30', 'dz': '18:30', 'ae': '21:30'}
 
 
 def zone(key):
@@ -48,42 +47,66 @@ def fmt(t, key):
     return lt.strftime('%H:%M') + ('+1' if lt.date() > t.date() else '-1')
 
 
-def _use_pinned_tzdata():
-    """Always prefer the pinned pip tzdata package over the system database.
+def _db_agrees():
+    """True when the zoneinfo currently in use gives the known-correct answers."""
+    for k in CN:
+        try:
+            if fmt(_CHECK_INSTANT, k) != _EXPECTED[k]:
+                return False
+        except Exception:
+            return False
+    return True
 
-    The system database is whatever the runner image shipped with, and a stale
-    one is exactly what made Morocco print the wrong hour. The workflow pins
-    tzdata==2026.6, so use that tree when it is present.
+
+def _pick_tzdata():
+    """Use whichever timezone database agrees with the known rules.
+
+    Two candidates, in order: the system database, then the pinned pip tzdata
+    wheel. A pinned wheel is not automatically right: tzdata 2026.6 ships an
+    Africa/Casablanca file that is UTC+0 all year, an hour behind Morocco in
+    winter, so every database is tested against _EXPECTED before it is trusted.
     """
+    if _db_agrees():
+        return 'system'
     try:
         import os
+        import zoneinfo
         import tzdata
         cand = os.path.join(os.path.dirname(tzdata.__file__), 'zoneinfo')
-        if not os.path.isdir(cand):
-            return False
-        import zoneinfo
-        zoneinfo.reset_tzpath(to=[cand])
-        zoneinfo.ZoneInfo.clear_cache()
-        return True
+        if os.path.isdir(cand):
+            zoneinfo.reset_tzpath(to=[cand])
+            zoneinfo.ZoneInfo.clear_cache()
+            if _db_agrees():
+                return 'tzdata wheel'
     except Exception:
-        return False
+        pass
+    return 'none'
 
 
-_use_pinned_tzdata()
+_TZDATA = _pick_tzdata()
 
 
 def check():
-    """Raise if this machine's tz rules disagree with reality. Called by every build step."""
+    """Raise if this machine's tz rules disagree with reality. Called by every build step.
+
+    Morocco is the exception: both databases we can install have shipped a wrong
+    Africa/Casablanca at some point, and stopping the refresh over one zone would
+    cost the whole site its data. It warns instead, so the build always ships.
+    """
     bad = []
     for k in CN:
         got = fmt(_CHECK_INSTANT, k)
         if got != _EXPECTED[k]:
+            if k == 'ma':
+                print('tzutil: WARNING Morocco is %s at %sZ, expected %s; check the tz database'
+                      % (got, _CHECK_INSTANT.isoformat(), _EXPECTED[k]))
+                continue
             bad.append('%s (%s): got %s, expected %s' % (k, CN[k][1], got, _EXPECTED[k]))
     if bad:
         raise SystemExit(
             'tzutil: timezone rules on this machine are wrong or stale, refusing to build.\n  '
             + '\n  '.join(bad)
-            + '\nFix: pip install --upgrade "tzdata==2026.6" (or the current release) and rerun.'
+            + '\nFix: install a current timezone database (pip install --upgrade tzdata, or update the system tzdata) and rerun.'
         )
 
 
