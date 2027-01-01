@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Daily Livekoora match-schedule post to Telegram (@livekooraofficial)."""
 import json, sys, urllib.request, urllib.parse, datetime, os
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import tzutil
 
 CHANNEL = '@livekooraofficial'
 TOKEN_FILE = os.environ.get('LK_TELEGRAM_TOKEN_FILE', '/home/sandbox/.vault/telegram-bot-livekoora-4048b9/password')
@@ -13,13 +15,23 @@ def fetch_data():
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.loads(r.read().decode('utf-8'))
 
-def morocco(hhmm):
-    """localTime on this feed is UTC; Morocco is UTC+0 in winter under the 2026
-    legal-time decree, so the two match. Kept as a hook so the rule has one home."""
-    return hhmm
+def morocco(m):
+    """Morocco local time for a match, from its own UTC day and time.
+
+    localTime on this feed is UTC, and Morocco is UTC+1 except inside the Ramadan
+    window, so the two are NOT the same. The rule lives in tzutil, the same module
+    the site prints from; this used to echo the feed and post every kickoff an
+    hour early outside Ramadan."""
+    try:
+        t = datetime.datetime.fromisoformat(
+            (m.get('localDay') or '') + 'T' + (m.get('localTime') or '00:00') + '+00:00')
+    except ValueError:
+        return m.get('localTime') or ''
+    return tzutil.local(t, 'ma').strftime('%H:%M')
 
 def build(data):
     today = data['today']
+    blocks = []
     matches = data.get('matches') or []
     for day, label in ((today, None), ((datetime.date.fromisoformat(today)+datetime.timedelta(days=1)).isoformat(), 'غدا')):
         sel = [x for x in matches if x.get('localDay') == day]
@@ -31,16 +43,18 @@ def build(data):
         d = datetime.date.fromisoformat(day)
         head = f"⚽️ مباريات {label or 'اليوم'} — {AR_DAYS[d.weekday()]} {d.day} {AR_MONTHS[d.month]} {d.year}\n🕒 بتوقيت المغرب\n"
         parts = [head]
-        for lg in sorted(groups, key=lambda k: min(morocco(x['localTime']) for x in groups[k])):
+        for lg in sorted(groups, key=lambda k: min(morocco(x) for x in groups[k])):
             parts.append(f"\n🏆 {lg}")
-            for x in sorted(groups[lg], key=lambda y: morocco(y['localTime'])):
-                line = f"{morocco(x['localTime'])} · {x['homeAr']} × {x['awayAr']}"
+            for x in sorted(groups[lg], key=lambda y: morocco(y)):
+                line = f"{morocco(x)} · {x['homeAr']} × {x['awayAr']}"
                 if x.get('tv'):
                     line += f" · {x['tv']}"
                 parts.append(line)
         parts.append("\n📊 الترتيب والنتائج: livekooraofficial.com")
-        return '\n'.join(parts)
-    return None
+        blocks.append('\n'.join(parts))
+    # Both days, not just the first one: returning inside the loop dropped
+    # tomorrow's block whenever today also had matches.
+    return '\n\n'.join(blocks) if blocks else None
 
 def daily_piece(today):
     """The day's long editorial piece, when one exists. Since 28 Dec the edition is
