@@ -712,3 +712,18 @@ html:has(style#onedark) .top nav,html[data-lk-legacy] .top nav{-webkit-mask-imag
     mask-image:linear-gradient(to left,#000 0,#000 calc(100% - 30px),transparent 100%)!important
   }
 }
+
+/* ---------- match rows on a phone: names wrap, never cut ---------- */
+.th b,.ta b{white-space:normal;text-overflow:clip;overflow-wrap:anywhere;line-height:1.25}
+@media(max-width:640px){
+  .th,.ta{font-size:13.5px}
+  #list .lg{flex-wrap:wrap;row-gap:5px}
+  #list .lg::after{display:none}
+  #list .lg .lgn{flex:1 0 100%}
+}
+
+/* ---------- one place per match ----------
+   The live strip at the top of the home page repeated the first row of the
+   league list below it, so the same match read as double-printed. The list
+   already carries the live state on the row itself. */
+#livenow{display:none!important}
