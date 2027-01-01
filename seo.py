@@ -22,6 +22,7 @@ def slug_legacy(t):return re.sub(r'[^a-z0-9]+','-',t.lower()).strip('-') or 'tea
 CSS=theme.CSS
 urls=[]
 FMAP={}
+SENTRY='<script src="https://js-de.sentry-cdn.com/ef4768f4baed5d9f753638db621b97f5.min.js" crossorigin="anonymous" defer></script>'
 GATAG='<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5666061164447231" crossorigin="anonymous"></script><script async src="https://www.googletagmanager.com/gtag/js?id=G-DTBRQ130KP"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("consent","default",{analytics_storage:"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",region:["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE","IS","LI","NO","GB","CH"]});gtag("js",new Date());gtag("config","G-DTBRQ130KP")</script>'
 _INLINE_AD='<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5666061164447231" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({})</script>'
 def write(path,title,desc,body,ld=None,on='',kw=None,img='',typ='website',pub='',ads=False,idx=True):
@@ -1151,6 +1152,8 @@ for _p in sorted(set(_ga.glob('news/**/index.html',recursive=True))):
         _h=_h.replace(_LOGO_NEW,_LOGO_NEW+_TT_BTN,1);_chg=True
     if _ads and '<ins class="adsbygoogle"' not in _h and '</main>' in _h:
         _h=_h.replace('</main>',_AD_UNIT+'</main>',1);_chg=True
+    if 'js-de.sentry-cdn.com' not in _h and '</head>' in _h:
+        _h=_h.replace('</head>',SENTRY+'</head>',1);_chg=True
     if _chg:open(_p,'w',encoding='utf-8').write(_h)
 # news sitemap (items from the last 2 days)
 from datetime import timedelta as _td
