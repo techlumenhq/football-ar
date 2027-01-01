@@ -1,0 +1,28 @@
+name: tests
+
+# Deliberately separate from refresh.yml. The site rebuilds every five minutes and
+# must not be able to fail on a test: a red test blocks a merge, it never blocks
+# the data refresh. Nothing here touches the refresh's article excludes.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install test dependencies
+        # tzdata is pinned to the same wheel the refresh installs, so the tests see
+        # the same Africa/Casablanca rules the live build does.
+        run: pip install pytest "tzdata==2026.6"
+      - name: Run the build tests
+        run: python3 -m pytest -q
