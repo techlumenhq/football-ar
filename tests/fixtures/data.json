@@ -1,0 +1,106 @@
+{
+ "generated": "2027-02-07T06:00:00Z",
+ "today": "2027-02-07",
+ "matches": [
+  {
+   "id": "900001",
+   "league": "PL",
+   "leagueAr": "الدوري الإنجليزي الممتاز",
+   "tv": "beIN SPORTS",
+   "date": "2027-02-07T05:30:00Z",
+   "state": "post",
+   "home": "Arsenal",
+   "homeLogo": "https://crests.football-data.org/57.png",
+   "homeScore": "2",
+   "away": "Chelsea",
+   "awayLogo": "https://crests.football-data.org/61.png",
+   "awayScore": "1",
+   "localDay": "2027-02-07",
+   "localTime": "05:30",
+   "tzs": {
+    "ma": "06:30",
+    "sa": "08:30",
+    "eg": "07:30",
+    "dz": "06:30",
+    "ae": "09:30"
+   },
+   "homeAr": "أرسنال",
+   "awayAr": "تشيلسي"
+  },
+  {
+   "id": "900002",
+   "league": "PL",
+   "leagueAr": "الدوري الإنجليزي الممتاز",
+   "tv": "",
+   "date": "2027-02-07T06:30:00Z",
+   "state": "pre",
+   "home": "Everton",
+   "homeLogo": "https://crests.football-data.org/62.png",
+   "homeScore": null,
+   "away": "Fulham",
+   "awayLogo": "https://crests.football-data.org/63.png",
+   "awayScore": null,
+   "localDay": "2027-02-07",
+   "localTime": "06:30",
+   "tzs": {
+    "ma": "06:30",
+    "sa": "08:30",
+    "eg": "07:30",
+    "dz": "06:30",
+    "ae": "09:30"
+   },
+   "homeAr": "إيفرتون",
+   "awayAr": "فولهام"
+  },
+  {
+   "id": "900003",
+   "league": "MAR",
+   "leagueAr": "البطولة الاحترافية المغربية",
+   "tv": "",
+   "date": "2027-02-08T19:00:00Z",
+   "state": "pre",
+   "home": "Wydad",
+   "homeLogo": "https://crests.football-data.org/1.png",
+   "homeScore": null,
+   "away": "Raja",
+   "awayLogo": "https://crests.football-data.org/2.png",
+   "awayScore": null,
+   "localDay": "2027-02-08",
+   "localTime": "19:00",
+   "tzs": {
+    "ma": "20:00",
+    "sa": "22:00",
+    "eg": "21:00",
+    "dz": "20:00",
+    "ae": "23:00"
+   },
+   "homeAr": "الوداد",
+   "awayAr": "الرجاء"
+  },
+  {
+   "id": "900004",
+   "league": "SPL",
+   "leagueAr": "الدوري السعودي للمحترفين",
+   "tv": "SSC",
+   "date": "2027-02-07T23:30:00Z",
+   "state": "in",
+   "home": "Al-Hilal",
+   "homeLogo": "https://crests.football-data.org/3.png",
+   "homeScore": "0",
+   "away": "Al-Nassr",
+   "awayLogo": "https://crests.football-data.org/4.png",
+   "awayScore": "0",
+   "localDay": "2027-02-07",
+   "localTime": "23:30",
+   "tzs": {
+    "ma": "00:30+1",
+    "sa": "02:30+1",
+    "eg": "01:30+1",
+    "dz": "00:30+1",
+    "ae": "03:30+1"
+   },
+   "homeAr": "الهلال",
+   "awayAr": "النصر"
+  }
+ ]
+}
